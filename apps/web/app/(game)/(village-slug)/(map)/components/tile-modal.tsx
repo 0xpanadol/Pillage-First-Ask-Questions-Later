@@ -34,8 +34,9 @@ import {
 import { useOasisBonuses } from 'app/(game)/(village-slug)/(map)/hooks/use-oasis-bonuses';
 import { useTileTroops } from 'app/(game)/(village-slug)/(map)/hooks/use-tile-troops';
 import { getReportSubject } from 'app/(game)/(village-slug)/(reports)/utils/report-subject';
-import { useMarketplaceMerchants } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/marketplace/hooks/use-marketplace-merchants';
+import { useSendResourcesObstacle } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/marketplace/hooks/use-send-resources-obstacle';
 import { Countdown } from 'app/(game)/(village-slug)/components/countdown';
+import { ReputationBadge } from 'app/(game)/(village-slug)/components/reputation-badge';
 import { Resources } from 'app/(game)/(village-slug)/components/resources';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
 import { useGameNavigation } from 'app/(game)/(village-slug)/hooks/routes/use-game-navigation';
@@ -346,9 +347,9 @@ const TileModalPlayerInfo = ({ tile }: TileModalProps) => {
           </span>
           <span>
             {t('Reputation')} -{' '}
-            {t(
-              `REPUTATIONS.${getReputation(faction).reputationLevel.toUpperCase()}`,
-            )}
+            <ReputationBadge
+              reputationLevel={getReputation(faction).reputationLevel}
+            />
           </span>
         </>
       )}
@@ -704,25 +705,10 @@ const SendResourcesAction = ({
   onSendResources,
 }: SendResourcesActionProps) => {
   const { t } = useTranslation();
-  const { marketplaceLevel, availableMerchantAmount } =
-    useMarketplaceMerchants();
+  const sendResourcesObstacle = useSendResourcesObstacle();
 
-  if (marketplaceLevel <= 0) {
-    return (
-      <Text className="text-gray-500">
-        {t(
-          'You need a Marketplace of level 1 or higher before you can send resources',
-        )}
-      </Text>
-    );
-  }
-
-  if (availableMerchantAmount <= 0) {
-    return (
-      <Text className="text-gray-500">
-        {t('You need at least 1 free merchant before you can send resources')}
-      </Text>
-    );
+  if (sendResourcesObstacle !== null) {
+    return <Text className="text-gray-500">{sendResourcesObstacle}</Text>;
   }
 
   return (

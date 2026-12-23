@@ -69,6 +69,9 @@
     "./dtos/brewery": {
       "default": "./src/dtos/brewery.ts"
     },
+    "./dtos/faction": {
+      "default": "./src/dtos/faction.ts"
+    },
     "./dtos/oasis-search": {
       "default": "./src/dtos/oasis-search.ts"
     },

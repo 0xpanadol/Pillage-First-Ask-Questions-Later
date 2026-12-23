@@ -9,6 +9,7 @@ import { BrewInformation } from './brew-information';
 import { TroopMovementConfirmationContent } from './confirmation-modal';
 import { ConquestInformation } from './conquest-information';
 import { MovementDetailRow } from './movement-detail-row';
+import { ReputationInformation } from './reputation-information';
 
 type AttackOrRaidConfirmationContentProps = Pick<
   ReturnType<typeof useAttackOrRaidForm>,
@@ -37,8 +38,10 @@ export const AttackOrRaidConfirmationContent = ({
 }: AttackOrRaidConfirmationContentProps) => {
   const { t } = useTranslation();
 
+  const isScouting = confirmationOption?.type === 'scoutingTarget';
+
   const title = (() => {
-    if (confirmationOption?.type === 'scoutingTarget') {
+    if (isScouting) {
       return t('Scouting');
     }
 
@@ -84,7 +87,11 @@ export const AttackOrRaidConfirmationContent = ({
                 className="font-medium text-right"
               />
             </MovementDetailRow>
-            {confirmationOption?.type !== 'scoutingTarget' && (
+            <ReputationInformation
+              attackTarget={attackTarget}
+              act={isScouting ? 'scouting' : formData.action}
+            />
+            {!isScouting && (
               <BrewInformation
                 formData={formData}
                 areCatapultsAiming={

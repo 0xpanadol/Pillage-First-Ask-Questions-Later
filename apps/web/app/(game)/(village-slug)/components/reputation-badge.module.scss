@@ -1,0 +1,9 @@
+.dot {
+  background-color: var(--reputation-color);
+
+  @each $reputation-level, $color in $factionReputationColors {
+    &-#{$reputation-level} {
+      --reputation-color: #{$color};
+    }
+  }
+}

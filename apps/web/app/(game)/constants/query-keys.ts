@@ -17,6 +17,7 @@ export const reportGenerationSettingsCacheKey = 'report-generation-settings';
 export const filtersCacheKey = 'filters';
 export const reportsCacheKey = 'reports';
 export const reputationsCacheKey = 'reputations';
+export const factionsCacheKey = 'factions';
 export const unitImprovementCacheKey = 'unit-improvement';
 export const unitResearchCacheKey = 'unit-research';
 export const villageListingCacheKey = 'village-listing';

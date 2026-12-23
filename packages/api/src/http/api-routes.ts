@@ -33,6 +33,7 @@ import {
   getVillageEvents,
   getVillageEventsByType,
 } from './controllers/event-controllers';
+import { getFactionOverviews } from './controllers/faction-controllers';
 import {
   addTileToFarmList,
   cloneFarmList,
@@ -350,6 +351,7 @@ export const apiRoutes = [
 
   // Reputations
   createRoute(getReputations),
+  createRoute(getFactionOverviews),
 
   // Loyalty
   createRoute(getTileLoyalty),

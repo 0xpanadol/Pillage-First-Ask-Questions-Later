@@ -1,3 +1,13 @@
+## Version 0.4.102
+
+#### Dec 23, 2026
+
+- [Feature] The Embassy now shows what every faction thinks of you, what that means for your villages and how to change
+  their mind. You can also send a gift to the closest village of a faction right from there.
+- [UIUXImprovement] You're now told how scouting, raiding or attacking a village affects your reputation before you send
+  your troops.
+- [UIUXImprovement] Player pages now show your reputation, and reputations use the same colors as the map everywhere.
+
 ## Version 0.4.101
 
 #### Dec 23, 2026

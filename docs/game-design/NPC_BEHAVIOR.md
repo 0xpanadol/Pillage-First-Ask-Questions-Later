@@ -37,6 +37,10 @@ What the player does to one village changes the opinion of its whole faction:
 
 Scouts that nobody notices don't change anything, and neither do trades or anything that happens at an oasis.
 
+All of this is shown in the Embassy, along with the size of each faction and its closest village. Gifts can be sent to
+that village right away, since it doesn't matter which village of a faction receives them. Players are also told how an
+attack affects their reputation before they send it.
+
 ## 3. Beginner's protection and aggression
 
 New game worlds start with 72 hours of beginner's protection. Until it ends, nobody attacks the player. Gifts and
@@ -135,5 +139,8 @@ the player don't recover on their own.
 - [npc-offensives.ts](../../packages/api/src/utils/npc-offensives.ts) plans attacks and retaliation,
   [npc-support.ts](../../packages/api/src/utils/npc-support.ts) reinforcements and gifts, and
   [npc-trade.ts](../../packages/api/src/utils/npc-trade.ts) trades.
+- [reputation.ts](../../packages/api/src/utils/reputation.ts) changes reputations, and the
+  [Embassy](<../../apps/web/app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/embassy/embassy-relations.tsx>)
+  explains them to the player.
 - NPC troops travel, fight and carry loot through the same events and resolvers as troops of the player.
 - An attack can be launched from _Developer tools_ at any time, even during beginner's protection.

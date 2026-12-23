@@ -7,7 +7,9 @@ import type { Route } from '@react-router/types/app/(game)/(village-slug)/(playe
 import { usePlayer } from 'app/(game)/(village-slug)/(players)/(...player-slug)/hooks/use-player';
 import { usePlayerVillages } from 'app/(game)/(village-slug)/(players)/(...player-slug)/hooks/use-player-villages';
 import { OverflowContainer } from 'app/(game)/(village-slug)/components/building-layout';
+import { ReputationBadge } from 'app/(game)/(village-slug)/components/reputation-badge';
 import { Resources } from 'app/(game)/(village-slug)/components/resources';
+import { useReputations } from 'app/(game)/(village-slug)/hooks/use-reputations';
 import { InformationPopover } from 'app/(game)/components/information-popover';
 import { Icon } from 'app/components/icon';
 import {
@@ -32,6 +34,7 @@ type PlayerDetailsProps = {
 const PlayerDetails = ({ player }: PlayerDetailsProps) => {
   const { t } = useTranslation();
   const { playerVillages } = usePlayerVillages(player.id);
+  const { getReputation } = useReputations();
 
   const totalVillages = playerVillages.length;
 
@@ -63,7 +66,7 @@ const PlayerDetails = ({ player }: PlayerDetailsProps) => {
       >
         <Text>
           {t(
-            "Review the player's tribe, faction, population, village count and village list.",
+            "Review the player's tribe, faction, reputation, population, village count and village list.",
           )}
         </Text>
       </InformationPopover>
@@ -93,6 +96,23 @@ const PlayerDetails = ({ player }: PlayerDetailsProps) => {
               <Text>{t(`FACTIONS.${player.faction.toUpperCase()}`)}</Text>
             </td>
           </tr>
+          {player.faction !== 'player' && (
+            <tr>
+              <th
+                scope="row"
+                className="p-1"
+              >
+                <Text className="text-left font-medium">{t('Reputation')}</Text>
+              </th>
+              <td className="p-1">
+                <ReputationBadge
+                  reputationLevel={
+                    getReputation(player.faction).reputationLevel
+                  }
+                />
+              </td>
+            </tr>
+          )}
           <tr>
             <th
               scope="row"

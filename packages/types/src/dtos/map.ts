@@ -61,6 +61,7 @@ export const attackTargetDtoSchema = z.strictObject({
   // Unoccupied oases have no owner.
   villageName: z.string().nullable(),
   playerName: z.string().nullable(),
+  faction: factionSchema.nullable(),
   // Players can't lose their last village.
   isLastVillage: z.boolean(),
   tribe: tribeSchema,

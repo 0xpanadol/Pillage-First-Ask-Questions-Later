@@ -1,5 +1,6 @@
 import {
   GIFTED_RESOURCES_PER_REPUTATION_POINT,
+  MAX_REPUTATION,
   reputationLevels,
 } from '@pillage-first/game-assets/reputation';
 import type { ReputationLevel } from '@pillage-first/types/models/reputation';
@@ -19,6 +20,24 @@ export const getReputationLevel = (value: number | null): ReputationLevel => {
   }
 
   return 'hated';
+};
+
+// How far away the next better level is. There's nothing better than the first.
+export const getReputationProgress = (reputation: number) => {
+  const index = entries.findIndex(([, threshold]) => reputation >= threshold);
+  const [, currentThreshold] = entries[index];
+  const [nextLevel, nextThreshold] = entries[index - 1] ?? [
+    null,
+    MAX_REPUTATION,
+  ];
+
+  return {
+    nextLevel,
+    missingReputation: nextThreshold - reputation,
+    percentage:
+      ((reputation - currentThreshold) / (nextThreshold - currentThreshold)) *
+      100,
+  };
 };
 
 export const calculateGiftReputationGain = (

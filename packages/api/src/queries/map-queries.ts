@@ -150,6 +150,7 @@ export const selectAttackTargetQuery = `
     tt.type = 'oasis' AS isOasis,
     v.name AS villageName,
     p.name AS playerName,
+    fi.faction,
     tt.type <> 'oasis'
       AND NOT EXISTS (
         SELECT 1
@@ -166,6 +167,7 @@ export const selectAttackTargetQuery = `
     LEFT JOIN villages v ON v.tile_id = t.id OR v.id = o.village_id
     LEFT JOIN players p ON p.id = v.player_id
     LEFT JOIN tribe_ids ti ON ti.id = p.tribe_id
+    LEFT JOIN faction_ids fi ON fi.id = p.faction_id
   WHERE
     t.id = $tile_id
     AND (v.id IS NOT NULL OR o.id IS NOT NULL);

@@ -301,6 +301,7 @@ describe('map-controllers', () => {
         bind: { $id: playerId },
         schema: z.string(),
       }),
+      faction: 'player',
       isLastVillage: true,
       tribe: expect.any(String),
     });
@@ -318,6 +319,7 @@ describe('map-controllers', () => {
       isOasis: true,
       villageName: null,
       playerName: null,
+      faction: null,
       isLastVillage: false,
       tribe: 'nature',
     });
