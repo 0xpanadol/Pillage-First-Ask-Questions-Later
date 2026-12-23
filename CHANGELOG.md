@@ -1,3 +1,12 @@
+## Version 0.4.105
+
+#### Dec 23, 2026
+
+- [Feature] There's a new page with an overview of all your villages. See what each of them is building, training and
+  celebrating, which attacks are on their way, and compare their resources, storages, culture points and troops.
+- [UIUXImprovement] The phone menu now has a link to all your villages.
+- [BugFix] Tabs are no longer hidden behind the "More" button when there's enough space for them.
+
 ## Version 0.4.104
 
 #### Dec 23, 2026

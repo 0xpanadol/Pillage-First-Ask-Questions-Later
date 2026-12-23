@@ -410,7 +410,9 @@ export const UnitTableWheatConsumption = ({
           className="p-2"
         >
           <div className="flex justify-end items-center gap-2">
-            <span className="text-sm font-medium">{totalWheatConsumption}</span>
+            <span className="text-sm font-medium">
+              {formatNumber(totalWheatConsumption)}
+            </span>
             <Icon
               className="size-4"
               type="unitWheatConsumption"

@@ -184,6 +184,7 @@ import {
   getVillageCulturePoints,
   rearrangeBuildingFields,
 } from './controllers/village-controllers';
+import { getPlayerVillagesOverview } from './controllers/village-overview-controllers';
 import { createRoute, type Route } from './route';
 
 export const apiRoutes = [
@@ -271,6 +272,7 @@ export const apiRoutes = [
   createRoute(getMe),
   createRoute(getPlayerBySlug),
   createRoute(getPlayerVillageListing),
+  createRoute(getPlayerVillagesOverview),
   createRoute(getPlayerVillagesWithPopulation),
   createRoute(getBrewery),
 

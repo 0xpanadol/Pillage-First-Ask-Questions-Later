@@ -73,6 +73,7 @@ export default [
                 '(game)/(village-slug)/(statistics)/page.tsx',
               ),
               route('overview', '(game)/(village-slug)/(overview)/page.tsx'),
+              route('villages', '(game)/(village-slug)/(villages)/page.tsx'),
               route('quests', '(game)/(village-slug)/(quests)/page.tsx'),
               ...prefix('reports', [
                 index('(game)/(village-slug)/(reports)/page.tsx'),

@@ -140,9 +140,27 @@ export const selectStationedTroopsByTileQuery = `
     t.tile_id = $tile_id;
 `;
 
+// Only these event payloads carry troops.
+export const troopCarryingEventTypes = `
+  'troopMovementReinforcements', 'troopMovementRelocation',
+  'troopMovementReturn', 'troopMovementFindNewVillage',
+  'troopMovementAttack', 'troopMovementRaid',
+  'troopMovementOasisOccupation', 'troopMovementAdventure',
+  'gatherersHutGatheringTrip'
+`;
+
+// Matches an event "e" with the village "v", which owns the troops it carries.
+export const isTroopOwnerOfEvent = `
+  CASE e.type
+    WHEN 'troopMovementReturn' THEN (e.meta ->> '$.targetTileId') = v.tile_id
+    WHEN 'gatherersHutGatheringTrip' THEN e.village_id = v.id
+    ELSE (e.meta ->> '$.originTileId') = v.tile_id
+  END
+`;
+
 export const selectVillageUnitCountQuery = `
   WITH village AS (
-    SELECT tile_id
+    SELECT id, tile_id
     FROM villages
     WHERE id = $village_id
   )
@@ -165,21 +183,9 @@ export const selectVillageUnitCountQuery = `
         SELECT SUM(json_extract(e.meta, '$.troops.' || $unit_id))
         FROM
           events e
-            JOIN village v
-              ON CASE e.type
-                WHEN 'troopMovementReturn' THEN (e.meta ->> '$.targetTileId') = v.tile_id
-                WHEN 'gatherersHutGatheringTrip' THEN e.village_id = $village_id
-                ELSE (e.meta ->> '$.originTileId') = v.tile_id
-              END
+            JOIN village v ON ${isTroopOwnerOfEvent}
         WHERE
-          -- Only these event payloads carry troops; use the existing type index.
-          e.type IN (
-            'troopMovementReinforcements', 'troopMovementRelocation',
-            'troopMovementReturn', 'troopMovementFindNewVillage',
-            'troopMovementAttack', 'troopMovementRaid',
-            'troopMovementOasisOccupation', 'troopMovementAdventure',
-            'gatherersHutGatheringTrip'
-          )
+          e.type IN (${troopCarryingEventTypes})
       ),
       0
     ) AS in_transit,

@@ -36,6 +36,7 @@ import {
   unitImprovementCacheKey,
   unitResearchCacheKey,
   villageListingCacheKey,
+  villagesOverviewCacheKey,
   villageTroopsCacheKey,
   villageUnitCountCacheKey,
   woundedTroopsCacheKey,
@@ -72,6 +73,7 @@ const getBattleQueryKeys = ({
     [questsCacheKey],
     [collectableQuestCountCacheKey],
     [currentVillageCacheKey],
+    [villagesOverviewCacheKey],
     [reportListingsCacheKey],
     [effectsCacheKey],
     [troopMovementsCacheKey],
@@ -96,6 +98,7 @@ export const cachesToClearOnResolve: Handlers = {
   buildingConstruction: ({ affectedVillageIds }) => {
     return [
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       ...affectedVillageIds.flatMap((villageId) => [
         [questsCacheKey, villageId],
         [eventsCacheKey, 'buildingConstruction', villageId],
@@ -111,6 +114,7 @@ export const cachesToClearOnResolve: Handlers = {
     return [
       [culturePointsCacheKey],
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [effectsCacheKey],
       ...(buildingId === 'RESIDENCE'
         ? affectedTileIds.map((tileId) => [loyaltyCacheKey, tileId])
@@ -141,6 +145,7 @@ export const cachesToClearOnResolve: Handlers = {
     return [
       [culturePointsCacheKey],
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [effectsCacheKey],
       ...(buildingId === 'RESIDENCE'
         ? affectedTileIds.map((tileId) => [loyaltyCacheKey, tileId])
@@ -164,6 +169,7 @@ export const cachesToClearOnResolve: Handlers = {
   troopTraining: ({ affectedVillageIds, affectedTileIds }) => {
     return [
       [effectsCacheKey],
+      [villagesOverviewCacheKey],
       ...getVillageUnitCountQueryKeys(affectedVillageIds),
       ...affectedTileIds.map((tileId) => [villageTroopsCacheKey, tileId]),
       ...affectedVillageIds.flatMap((villageId) => [
@@ -174,6 +180,7 @@ export const cachesToClearOnResolve: Handlers = {
   troopMovementReinforcements: ({ affectedVillageIds, affectedTileIds }) => {
     return [
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [reportListingsCacheKey],
       [effectsCacheKey],
       [troopMovementsCacheKey],
@@ -187,6 +194,7 @@ export const cachesToClearOnResolve: Handlers = {
   troopMovementRelocation: ({ affectedVillageIds, affectedTileIds }) => {
     return [
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [reportListingsCacheKey],
       [effectsCacheKey],
       [troopMovementsCacheKey],
@@ -198,6 +206,7 @@ export const cachesToClearOnResolve: Handlers = {
     return [
       [heroCacheKey],
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [troopMovementsCacheKey],
       ...getVillageUnitCountQueryKeys(affectedVillageIds),
       ...affectedTileIds.flatMap((tileId) => [
@@ -210,6 +219,7 @@ export const cachesToClearOnResolve: Handlers = {
     return [
       [culturePointsCacheKey],
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [villageListingCacheKey],
       [tilesCacheKey],
       [effectsCacheKey],
@@ -255,6 +265,7 @@ export const cachesToClearOnResolve: Handlers = {
       [heroInventoryCacheKey],
       [reportListingsCacheKey],
       [effectsCacheKey],
+      [villagesOverviewCacheKey],
       [troopMovementsCacheKey],
       [questsCacheKey],
       [collectableQuestCountCacheKey],
@@ -275,6 +286,7 @@ export const cachesToClearOnResolve: Handlers = {
     return [
       [treasuryArtifactsCacheKey],
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [effectsCacheKey],
     ];
   },
@@ -299,6 +311,7 @@ export const cachesToClearOnResolve: Handlers = {
       [questsCacheKey],
       [collectableQuestCountCacheKey],
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [reportListingsCacheKey],
       ...affectedTileIds.map((tileId) => [villageTroopsCacheKey, tileId]),
       ...affectedVillageIds.flatMap((villageId) => [
@@ -310,6 +323,7 @@ export const cachesToClearOnResolve: Handlers = {
     return [
       [heroCacheKey],
       [effectsCacheKey],
+      [villagesOverviewCacheKey],
       ...affectedTileIds.map((tileId) => [villageTroopsCacheKey, tileId]),
       ...affectedVillageIds.flatMap((villageId) => [
         [eventsCacheKey, 'heroRevival', villageId],
@@ -321,6 +335,7 @@ export const cachesToClearOnResolve: Handlers = {
       [questsCacheKey],
       [collectableQuestCountCacheKey],
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [reportListingsCacheKey],
       ...getVillageUnitCountQueryKeys(affectedVillageIds),
       ...affectedTileIds.map((tileId) => [villageTroopsCacheKey, tileId]),
@@ -333,6 +348,7 @@ export const cachesToClearOnResolve: Handlers = {
   resourceTransfer: ({ affectedVillageIds }) => {
     return [
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [reportListingsCacheKey],
       [reputationsCacheKey],
       ...affectedVillageIds.flatMap((villageId) => [
@@ -343,6 +359,7 @@ export const cachesToClearOnResolve: Handlers = {
   tradeRoute: ({ affectedVillageIds }) => {
     return [
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [reportListingsCacheKey],
       ...affectedVillageIds.flatMap((villageId) => [
         [eventsCacheKey, 'resourceTransfer', villageId],
@@ -359,6 +376,7 @@ export const cachesToClearOnResolve: Handlers = {
 
     return [
       [currentVillageCacheKey],
+      [villagesOverviewCacheKey],
       [effectsCacheKey],
       [troopMovementsCacheKey],
       ...getVillageUnitCountQueryKeys(affectedVillageIds),

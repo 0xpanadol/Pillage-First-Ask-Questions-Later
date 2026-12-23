@@ -22,6 +22,7 @@ import { PiListChecks, PiPathBold } from 'react-icons/pi';
 import { RiAuctionLine } from 'react-icons/ri';
 import { RxExit } from 'react-icons/rx';
 import {
+  TbBuildingCommunity,
   TbDotsVertical,
   TbGrave2,
   TbLock,
@@ -201,14 +202,21 @@ const PopulationLink = ({ mobile = false }: PopulationLinkProps) => {
   );
 };
 
-const VillageOverviewDesktopItem = () => {
-  const { t } = useTranslation();
+type DesktopVillageItemProps = PropsWithChildren<{
+  to: string;
+  label: string;
+}>;
 
+const DesktopVillageItem = ({
+  to,
+  label,
+  children,
+}: DesktopVillageItemProps) => {
   return (
     <NavLink
-      to="overview"
-      aria-label={t('Overview')}
-      data-tooltip-content={t('Overview')}
+      to={to}
+      aria-label={label}
+      data-tooltip-content={label}
       data-tooltip-id="general-tooltip"
       data-tooltip-delay-show={TOOLTIP_DELAY_SHOW}
       tabIndex={0}
@@ -218,7 +226,7 @@ const VillageOverviewDesktopItem = () => {
       )}
     >
       <span className="rounded-md flex items-center justify-center">
-        <CiCircleList className="text-xl" />
+        {children}
       </span>
     </NavLink>
   );
@@ -759,7 +767,18 @@ const TopNavigation = ({ onDeveloperToolsToggle }: TopNavigationProps) => {
               <Suspense fallback={null}>
                 <VillageSelect />
               </Suspense>
-              <VillageOverviewDesktopItem />
+              <DesktopVillageItem
+                to="overview"
+                label={t('Overview')}
+              >
+                <CiCircleList className="text-xl" />
+              </DesktopVillageItem>
+              <DesktopVillageItem
+                to="villages"
+                label={t('Villages')}
+              >
+                <TbBuildingCommunity className="text-xl" />
+              </DesktopVillageItem>
             </div>
             <nav className="pointer-events-none flex flex-4 justify-center w-fit lg:-translate-y-5 max-h-11 pt-1 [&_a]:pointer-events-auto">
               <ul className="hidden lg:flex gap-3 justify-center items-center">
@@ -846,6 +865,18 @@ const MobileMoreNavigation = () => {
         className="w-52 p-1"
       >
         <nav aria-label={t('More')}>
+          <PopoverClose
+            nativeButton={false}
+            render={
+              <Link
+                to="villages"
+                className={itemClassName}
+              >
+                <TbBuildingCommunity className="text-xl" />
+                <span>{t('Villages')}</span>
+              </Link>
+            }
+          />
           <PopoverClose
             nativeButton={false}
             render={

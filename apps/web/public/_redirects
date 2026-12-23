@@ -25,6 +25,7 @@
 /game/:splat/:splat/preferences                     /game/server-slug/village-slug/preferences/index.html                      200
 /game/:splat/:splat/statistics                      /game/server-slug/village-slug/statistics/index.html                       200
 /game/:splat/:splat/overview                        /game/server-slug/village-slug/overview/index.html                         200
+/game/:splat/:splat/villages                        /game/server-slug/village-slug/villages/index.html                         200
 /game/:splat/:splat/quests                          /game/server-slug/village-slug/quests/index.html                           200
 /game/:splat/:splat/reports                         /game/server-slug/village-slug/reports/index.html                          200
 /game/:splat/:splat/reports/:splat                  /game/server-slug/village-slug/reports/report-id/index.html                200

@@ -21,6 +21,7 @@ export const factionsCacheKey = 'factions';
 export const unitImprovementCacheKey = 'unit-improvement';
 export const unitResearchCacheKey = 'unit-research';
 export const villageListingCacheKey = 'village-listing';
+export const villagesOverviewCacheKey = 'villages-overview';
 export const mapFiltersCacheKey = 'map-filters';
 export const eventsCacheKey = 'events';
 export const scheduledBuildingUpgradesCacheKey = 'scheduled-building-upgrades';

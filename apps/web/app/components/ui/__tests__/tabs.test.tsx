@@ -48,8 +48,13 @@ const renderTabs = (
   const offsetWidth = vi
     .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
     .mockImplementation(function (this: HTMLElement) {
-      if (this.getAttribute('data-slot') === 'tab-list') {
+      if (this.getAttribute('data-slot') === 'tab-list-container') {
         return containerWidth;
+      }
+
+      // Collapsed lists are only as wide as their visible tabs.
+      if (this.getAttribute('data-slot') === 'tab-list') {
+        return 0;
       }
 
       if (this.getAttribute('data-slot') === 'tab-more-measure') {
@@ -123,6 +128,19 @@ describe(Tabs, () => {
     expect(result.queryByRole('button', { name: 'Inventory' })).not.toBeNull();
     expect(result.queryByRole('button', { name: 'Adventures' })).not.toBeNull();
     expect(result.queryByRole('button', { name: 'Auctions' })).not.toBeNull();
+  });
+
+  test('shows as many tabs as there is space for', async () => {
+    using result = renderTabs(300);
+
+    await waitFor(() => {
+      expect(result.queryByRole('tab', { name: 'Inventory' })).not.toBeNull();
+      expect(result.queryByRole('tab', { name: 'Adventures' })).toBeNull();
+    });
+
+    result.resize(300);
+
+    expect(result.queryByRole('tab', { name: 'Inventory' })).not.toBeNull();
   });
 
   test('selects an overflowing tab from the more menu', async () => {
