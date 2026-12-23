@@ -28,6 +28,27 @@ export type AssessBuildingRequirementsArgs =
     building: Building;
   };
 
+export const getBuildingTribe = ({
+  buildingRequirements,
+}: Pick<Building, 'buildingRequirements'>): Tribe | null => {
+  const tribeRequirement = buildingRequirements.find((requirement) => {
+    return requirement.type === 'tribe';
+  });
+
+  return tribeRequirement?.tribe ?? null;
+};
+
+// The only tribe that has something else instead of the building
+export const getExcludedBuildingTribe = ({
+  buildingRequirements,
+}: Pick<Building, 'buildingRequirements'>): Tribe | null => {
+  const excludedTribeRequirement = buildingRequirements.find((requirement) => {
+    return requirement.type === 'excluded-tribe';
+  });
+
+  return excludedTribeRequirement?.tribe ?? null;
+};
+
 const assessBuildingLevelRequirement = (
   requirement: BuildingLevelBuildingRequirement,
   maxLevelByBuildingId: BuildingRequirementAssessmentContext['maxLevelByBuildingId'],
@@ -67,6 +88,14 @@ export const isBuildingAvailableToTribe = (
   { buildingRequirements }: Building,
   tribe: Tribe | undefined,
 ): boolean => {
+  const isExcluded = buildingRequirements.some((requirement) => {
+    return requirement.type === 'excluded-tribe' && requirement.tribe === tribe;
+  });
+
+  if (isExcluded) {
+    return false;
+  }
+
   const tribeRequirements = buildingRequirements.filter((requirement) => {
     return requirement.type === 'tribe';
   });
@@ -115,6 +144,9 @@ const assessRequirement = (
     }
     case 'tribe': {
       return assessTribeRequirement(requirement, tribe);
+    }
+    case 'excluded-tribe': {
+      return requirement.tribe !== tribe;
     }
     case 'amount': {
       return assessBuildingAmountRequirement(

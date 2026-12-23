@@ -4,6 +4,7 @@ import type { Building } from '@pillage-first/types/models/building';
 import { WikiHeading } from 'app/(public)/(wiki)/components/wiki-heading';
 import { WikiMdxProvider } from 'app/(public)/(wiki)/components/wiki-mdx-provider';
 import AcademyMdx from '../mdx/academy.mdx';
+import AsclepeionMdx from '../mdx/asclepeion.mdx';
 import BreweryMdx from '../mdx/brewery.mdx';
 import CommandCenterMdx from '../mdx/command-center.mdx';
 import CrannyMdx from '../mdx/cranny.mdx';
@@ -34,6 +35,7 @@ import WaterworksMdx from '../mdx/waterworks.mdx';
 
 const notesByBuildingId = new Map<Building['id'], ComponentType>([
   ['ACADEMY', AcademyMdx],
+  ['ASCLEPEION', AsclepeionMdx],
   ['BAKERY', ResourceBoostersMdx],
   ['BARRACKS', TroopTrainingMdx],
   ['BREWERY', BreweryMdx],
@@ -64,6 +66,7 @@ const notesByBuildingId = new Map<Building['id'], ComponentType>([
   ['RALLY_POINT', RallyPointMdx],
   ['RESIDENCE', ResidenceMdx],
   ['ROMAN_WALL', WallMdx],
+  ['SPARTAN_WALL', WallMdx],
   ['SAWMILL', ResourceBoostersMdx],
   ['SMITHY', SmithyMdx],
   ['STABLE', TroopTrainingMdx],

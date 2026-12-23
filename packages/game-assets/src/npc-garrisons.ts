@@ -526,6 +526,109 @@ export const npcGarrisons = new Map<
     ]),
   ],
   [
+    'spartans',
+    new Map([
+      [
+        'xxs',
+        [
+          ['HOPLITE', 7, 22],
+          ['SHIELDSMAN', 3, 13],
+        ],
+      ],
+      [
+        'xs',
+        [
+          ['HOPLITE', 15, 50],
+          ['SHIELDSMAN', 7, 34],
+        ],
+      ],
+      [
+        'sm',
+        [
+          ['HOPLITE', 75, 145],
+          ['SHIELDSMAN', 45, 105],
+          ['SPARTAN_SCOUT', 7, 17],
+        ],
+      ],
+      [
+        'md',
+        [
+          ['HOPLITE', 145, 275],
+          ['SHIELDSMAN', 95, 200],
+          ['SPARTAN_SCOUT', 18, 50],
+          ['TWINSTEEL_THERION', 28, 90],
+          ['ELPIDA_RIDER', 15, 45],
+          ['CORINTHIAN_CRUSHER', 7, 26],
+        ],
+      ],
+      [
+        'lg',
+        [
+          ['HOPLITE', 220, 400],
+          ['SHIELDSMAN', 140, 270],
+          ['SPARTAN_SCOUT', 30, 85],
+          ['TWINSTEEL_THERION', 65, 150],
+          ['ELPIDA_RIDER', 40, 95],
+          ['CORINTHIAN_CRUSHER', 17, 58],
+          ['SPARTAN_RAM', 9, 36],
+          ['SPARTAN_CATAPULT', 7, 22],
+        ],
+      ],
+      [
+        'xl',
+        [
+          ['HOPLITE', 280, 500],
+          ['SHIELDSMAN', 180, 340],
+          ['SPARTAN_SCOUT', 40, 110],
+          ['TWINSTEEL_THERION', 85, 190],
+          ['ELPIDA_RIDER', 55, 120],
+          ['CORINTHIAN_CRUSHER', 26, 80],
+          ['SPARTAN_RAM', 16, 58],
+          ['SPARTAN_CATAPULT', 10, 30],
+        ],
+      ],
+      [
+        '2xl',
+        [
+          ['HOPLITE', 355, 600],
+          ['SHIELDSMAN', 230, 405],
+          ['SPARTAN_SCOUT', 52, 135],
+          ['TWINSTEEL_THERION', 112, 240],
+          ['ELPIDA_RIDER', 70, 150],
+          ['CORINTHIAN_CRUSHER', 36, 105],
+          ['SPARTAN_RAM', 22, 80],
+          ['SPARTAN_CATAPULT', 14, 42],
+        ],
+      ],
+      [
+        '3xl',
+        [
+          ['HOPLITE', 425, 715],
+          ['SHIELDSMAN', 275, 475],
+          ['SPARTAN_SCOUT', 64, 160],
+          ['TWINSTEEL_THERION', 140, 285],
+          ['ELPIDA_RIDER', 88, 180],
+          ['CORINTHIAN_CRUSHER', 47, 128],
+          ['SPARTAN_RAM', 30, 102],
+          ['SPARTAN_CATAPULT', 18, 54],
+        ],
+      ],
+      [
+        '4xl',
+        [
+          ['HOPLITE', 525, 865],
+          ['SHIELDSMAN', 330, 560],
+          ['SPARTAN_SCOUT', 78, 185],
+          ['TWINSTEEL_THERION', 170, 345],
+          ['ELPIDA_RIDER', 110, 220],
+          ['CORINTHIAN_CRUSHER', 60, 150],
+          ['SPARTAN_RAM', 40, 128],
+          ['SPARTAN_CATAPULT', 25, 66],
+        ],
+      ],
+    ]),
+  ],
+  [
     'natars',
     new Map([
       [

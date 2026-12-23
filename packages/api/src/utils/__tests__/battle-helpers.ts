@@ -3,6 +3,7 @@ import {
   createTestVillage,
   getTestVillage,
   removeTestTroops,
+  setTestPlayerTribe,
 } from '@pillage-first/api/testing';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import {
@@ -46,6 +47,8 @@ export const setupVillages = (database: DbFacade) => {
     resourceSite: { updatedAt: RESOLVES_AT },
   });
 
+  // Other tribes have different walls, and none of them knows how to use cages.
+  setTestPlayerTribe(database, 'gauls', NPC_ID);
   removeTestTroops(database, player.tileId);
   // Without a Rally Point, troops wouldn't be able to leave the village.
   database.exec({

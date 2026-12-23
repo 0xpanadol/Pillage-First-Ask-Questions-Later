@@ -20,6 +20,7 @@ import { SectionContent } from 'app/(game)/(village-slug)/components/building-la
 import { ErrorBag } from 'app/(game)/(village-slug)/components/error-bag';
 import { useHero } from 'app/(game)/(village-slug)/hooks/use-hero';
 import { useHeroLoadout } from 'app/(game)/(village-slug)/hooks/use-hero-loadout';
+import { useTribe } from 'app/(game)/(village-slug)/hooks/use-tribe';
 import { Text } from 'app/components/text';
 import { Button } from 'app/components/ui/button';
 
@@ -36,11 +37,13 @@ const equipmentSlots: HeroLoadoutSlot[] = [
 
 export const HeroEquipment = () => {
   const { t } = useTranslation();
+  const tribe = useTribe();
   const { isHeroUnreachable } = useHero();
   const { heroLoadout } = useHeroLoadout();
   const { unequipItem, isPending } = useHeroItemActions();
 
   const bonuses = calculateHeroEquipmentBonuses(
+    tribe,
     heroLoadout.map(({ itemId }) => getItemDefinition(itemId)),
   );
 

@@ -6,6 +6,7 @@ import { GiFist, GiShield } from 'react-icons/gi';
 import { items } from '@pillage-first/game-assets/items';
 import { calculateHeroEquipmentBonuses } from '@pillage-first/game-assets/utils/hero';
 import type { HeroItem } from '@pillage-first/types/models/hero-item';
+import type { Tribe } from '@pillage-first/types/models/tribe';
 import { HeroItemSlotIcon } from 'app/(game)/(village-slug)/(hero)/components/hero-item-icon';
 import { itemRarityClassNames } from 'app/(game)/(village-slug)/(hero)/components/item-tooltip';
 import { heroItemSlotLabels } from 'app/(game)/(village-slug)/(hero)/components/utils/hero-items';
@@ -18,12 +19,13 @@ import {
 import type { CombatSimulatorHeroItemSlot } from '../utils/combat-simulator-form';
 
 type HeroItemBonusesProps = {
+  tribe: Tribe;
   item: HeroItem;
 };
 
-const HeroItemBonuses = ({ item }: HeroItemBonusesProps) => {
+const HeroItemBonuses = ({ tribe, item }: HeroItemBonusesProps) => {
   const { power, damageReduction, experienceModifier } =
-    calculateHeroEquipmentBonuses([item]);
+    calculateHeroEquipmentBonuses(tribe, [item]);
 
   return (
     <span className="ml-auto flex shrink-0 items-center gap-2 text-muted-foreground text-xs">
@@ -47,12 +49,14 @@ const HeroItemBonuses = ({ item }: HeroItemBonusesProps) => {
 };
 
 type CombatSimulatorHeroItemSelectProps = {
+  tribe: Tribe;
   slot: CombatSimulatorHeroItemSlot;
   selectedItemId?: HeroItem['id'];
   onItemChange: (itemId?: HeroItem['id']) => void;
 };
 
 export const CombatSimulatorHeroItemSelect = ({
+  tribe,
   slot,
   selectedItemId,
   onItemChange,
@@ -126,7 +130,10 @@ export const CombatSimulatorHeroItemSelect = ({
               >
                 {t(`ITEMS.${item.name}.NAME`)}
               </span>
-              <HeroItemBonuses item={item} />
+              <HeroItemBonuses
+                item={item}
+                tribe={tribe}
+              />
             </Button>
           );
         })}

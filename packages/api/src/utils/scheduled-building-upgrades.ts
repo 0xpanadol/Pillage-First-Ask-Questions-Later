@@ -284,9 +284,9 @@ const getMissingRequirementsCancellationDetail = (
       continue;
     }
 
-    if (requirement.type === 'tribe') {
+    if (requirement.type === 'tribe' || requirement.type === 'excluded-tribe') {
       unmetRequirements.push({
-        type: 'tribe',
+        type: requirement.type,
         tribe: requirement.tribe,
       });
 

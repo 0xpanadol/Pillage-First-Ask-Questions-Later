@@ -495,6 +495,15 @@ const villageSizeToTrapperLevelMap = new Map<VillageSize | 'player', number>([
 
 const TRAPPER_FIELD_ID = 37;
 
+// Some tribes have a building of their own that serves the same purpose.
+const tribeToReplacedBuildingIdsMap = new Map<
+  Tribe,
+  ReadonlyMap<Building['id'], Building['id']>
+>([
+  ['huns', new Map([['RESIDENCE', 'COMMAND_CENTER']])],
+  ['spartans', new Map([['HOSPITAL', 'ASCLEPEION']])],
+]);
+
 const getVillageBuildingFields = (
   villageSize: VillageSize | 'player',
   tribe: Tribe,
@@ -502,13 +511,13 @@ const getVillageBuildingFields = (
   const buildingFields =
     villageSizeToVillageBuildingFieldsMap.get(villageSize)!;
   const trapperLevel = villageSizeToTrapperLevelMap.get(villageSize);
+  const replacedBuildingIds = tribeToReplacedBuildingIdsMap.get(tribe);
 
-  if (tribe === 'huns') {
-    return buildingFields.map((buildingField) => {
-      return buildingField.building_id === 'RESIDENCE'
-        ? { ...buildingField, building_id: 'COMMAND_CENTER' }
-        : buildingField;
-    });
+  if (replacedBuildingIds) {
+    return buildingFields.map(({ building_id, ...buildingField }) => ({
+      ...buildingField,
+      building_id: replacedBuildingIds.get(building_id) ?? building_id,
+    }));
   }
 
   if (tribe !== 'gauls' || trapperLevel === undefined) {

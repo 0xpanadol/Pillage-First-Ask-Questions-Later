@@ -173,6 +173,38 @@ describe('creation validation', () => {
     },
   );
 
+  test.each([
+    ['gauls', 'HOSPITAL', []],
+    ['gauls', 'ASCLEPEION', ['Building requirements are not met']],
+    ['spartans', 'HOSPITAL', ['Building requirements are not met']],
+    ['spartans', 'ASCLEPEION', []],
+  ] as const)(
+    'buildingConstruction - %s heal their troops in a building of their own: %s',
+    async (tribe, buildingId, errors) => {
+      using database = await prepareTestDatabase();
+      const { id: villageId } = getTestVillage(database);
+
+      setTestPlayerTribe(database, tribe);
+      database.exec({
+        sql: 'DELETE FROM building_fields WHERE village_id = $village_id AND field_id > 18;',
+        bind: { $village_id: villageId },
+      });
+      setTestBuildingLevel(database, villageId, 'MAIN_BUILDING', 10, 38);
+      setTestBuildingLevel(database, villageId, 'ACADEMY', 15, 20);
+
+      expect(
+        getCreationRules(
+          database,
+          createBuildingConstructionEventMock({
+            villageId,
+            buildingFieldId: 25,
+            buildingId,
+          }),
+        ).validate(Date.now()),
+      ).toStrictEqual(errors);
+    },
+  );
+
   test('isBuildingEvent - non-Romans return an error if building queue is full', async () => {
     using database = await prepareTestDatabase();
 

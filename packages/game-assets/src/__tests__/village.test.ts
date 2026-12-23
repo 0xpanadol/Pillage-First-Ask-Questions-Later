@@ -23,4 +23,25 @@ describe(buildingFieldsFactory, () => {
       ]);
     },
   );
+
+  test.each(PLAYABLE_TRIBES)(
+    'gives %s a single building that heals troops of large villages',
+    (tribe) => {
+      const healingBuildings = buildingFieldsFactory(
+        '4xl',
+        tribe,
+        '4446',
+      ).filter(({ building_id }) => {
+        return building_id === 'HOSPITAL' || building_id === 'ASCLEPEION';
+      });
+
+      expect(healingBuildings).toStrictEqual([
+        {
+          field_id: 20,
+          building_id: tribe === 'spartans' ? 'ASCLEPEION' : 'HOSPITAL',
+          level: 12,
+        },
+      ]);
+    },
+  );
 });

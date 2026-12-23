@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import {
   calculateBuildingCostForLevel,
   calculateBuildingDurationForLevel,
-  calculateBuildingEffectValues,
   calculateTotalCulturePointsForLevel,
   calculateTotalPopulationForLevel,
   getBuildingDefinition,
@@ -13,8 +12,9 @@ import type { Effect } from '@pillage-first/types/models/effect';
 import type { Server } from '@pillage-first/types/models/server';
 import { PLAYABLE_TRIBES, type Tribe } from '@pillage-first/types/models/tribe';
 import { formatNumber } from '@pillage-first/utils/format';
+import { calculateBuildingBenefits } from '@pillage-first/utils/game/building-benefits';
+import { getBuildingTribe } from '@pillage-first/utils/game/building-requirements';
 import { buildingEffectUnits } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/constants/building-benefits';
-import { combineDefenceEffects } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/utils/combine-defence-effects';
 import { formatBuildingEffectValue } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/utils/format-building-effect-value';
 import { getBuildingSpecificColumns } from 'app/(public)/(wiki)/(buildings)/(...building-slug)/utils/building-specific-columns';
 import { WikiHeading } from 'app/(public)/(wiki)/components/wiki-heading';
@@ -25,7 +25,6 @@ import {
   WikiTable,
   type WikiTableColumn,
 } from 'app/(public)/(wiki)/components/wiki-table';
-import { getBuildingTribe } from 'app/(public)/(wiki)/utils/wiki-content';
 import { formatTime } from 'app/utils/time';
 
 const getLevels = (maxLevel: number): number[] => {
@@ -74,9 +73,7 @@ export const BuildingLevelTable = ({ building }: BuildingLevelTableProps) => {
     serverSpeed;
 
   const getEffects = (level: number) => {
-    return combineDefenceEffects(
-      calculateBuildingEffectValues(building, level, tribe),
-    );
+    return calculateBuildingBenefits(building, level, tribe);
   };
 
   const effectColumns = getEffects(1).map(

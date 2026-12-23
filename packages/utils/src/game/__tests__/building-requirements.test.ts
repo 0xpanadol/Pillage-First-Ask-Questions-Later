@@ -6,11 +6,15 @@ import type {
 } from '@pillage-first/types/models/building';
 import type { BuildingField } from '@pillage-first/types/models/building-field';
 import type { BuildingEvent } from '@pillage-first/types/models/game-event';
+import { TRIBES } from '@pillage-first/types/models/tribe';
 import {
   type AssessBuildingRequirementsArgs,
   type AssessBuildingRequirementsReturn,
   type AssessedBuildingRequirement,
   assessBuildingRequirements,
+  getBuildingTribe,
+  getExcludedBuildingTribe,
+  isBuildingAvailableToTribe,
 } from '../building-requirements';
 
 const createBuilding = (
@@ -288,6 +292,29 @@ describe('building-requirements', () => {
     });
   });
 
+  describe('excluded tribe requirement', () => {
+    const hospital = createBuilding('HOSPITAL', [
+      { id: 1, type: 'excluded-tribe', tribe: 'spartans' },
+    ]);
+
+    test.each(TRIBES)('only keeps Spartans from building it: %s', (tribe) => {
+      const isAllowed = tribe !== 'spartans';
+
+      expect(
+        assessBuildingRequirements({
+          ...defaultArgs,
+          tribe,
+          building: hospital,
+        }).canBuild,
+      ).toBe(isAllowed);
+      expect(isBuildingAvailableToTribe(hospital, tribe)).toBe(isAllowed);
+    });
+
+    test('does not matter while the tribe is unknown', () => {
+      expect(isBuildingAvailableToTribe(hospital, undefined)).toBe(true);
+    });
+  });
+
   describe('amount requirement', () => {
     test('can construct the first instance of a repeatable building', () => {
       const granary = createBuilding('GRANARY', [
@@ -437,5 +464,27 @@ describe('building-requirements', () => {
 
       expect(canBuild).toBe(false);
     });
+  });
+});
+
+describe(getBuildingTribe, () => {
+  test.each([
+    ['ASCLEPEION', 'spartans'],
+    ['HOSPITAL', null],
+    ['BARRACKS', null],
+  ] as const)('%s belongs to %s', (buildingId, tribe) => {
+    expect(getBuildingTribe(getBuildingDefinition(buildingId))).toBe(tribe);
+  });
+});
+
+describe(getExcludedBuildingTribe, () => {
+  test.each([
+    ['ASCLEPEION', null],
+    ['HOSPITAL', 'spartans'],
+    ['BARRACKS', null],
+  ] as const)('%s is missing to %s', (buildingId, tribe) => {
+    expect(getExcludedBuildingTribe(getBuildingDefinition(buildingId))).toBe(
+      tribe,
+    );
   });
 });

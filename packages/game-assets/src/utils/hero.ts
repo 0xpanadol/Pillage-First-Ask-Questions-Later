@@ -20,7 +20,17 @@ export const calculateHeroAttackPower = (
   return getHeroInitialStrength(tribe) * (1 + strengthPoints) + equipmentPower;
 };
 
+const SPARTAN_WEAPON_POWER_MODIFIER = 1.5;
+
+// Nobody handles weapons like Spartans do.
+const getHeroItemPowerModifier = (tribe: Tribe, { slot }: HeroItem): number => {
+  return tribe === 'spartans' && slot === 'right-hand'
+    ? SPARTAN_WEAPON_POWER_MODIFIER
+    : 1;
+};
+
 export const calculateHeroEquipmentBonuses = (
+  tribe: Tribe,
   equippedItems: readonly HeroItem[],
 ) => {
   const bonuses = {
@@ -32,8 +42,11 @@ export const calculateHeroEquipmentBonuses = (
   };
 
   for (const item of equippedItems) {
-    for (const bonus of item.heroBonus ?? []) {
-      bonuses[bonus.attribute] += bonus.value;
+    for (const { attribute, value } of item.heroBonus ?? []) {
+      bonuses[attribute] +=
+        attribute === 'power'
+          ? value * getHeroItemPowerModifier(tribe, item)
+          : value;
     }
   }
 
@@ -75,6 +88,7 @@ const tribeToHeroRevivalCostMap = new Map<PlayableTribe, ResourceBundle>([
   ['gauls', [115, 180, 130, 75]],
   ['egyptians', [115, 180, 130, 75]],
   ['huns', [180, 130, 115, 75]],
+  ['spartans', [130, 115, 180, 75]],
 ]);
 
 export const calculateHeroRevivalCost = (

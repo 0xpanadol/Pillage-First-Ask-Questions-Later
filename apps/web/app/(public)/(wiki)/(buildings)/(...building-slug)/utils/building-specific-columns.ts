@@ -6,18 +6,10 @@ import { calculateGatherersHutPartySize } from '@pillage-first/game-assets/utils
 import type { Building } from '@pillage-first/types/models/building';
 import type { Server } from '@pillage-first/types/models/server';
 import { formatNumber } from '@pillage-first/utils/format';
-import { getBuildingDefence } from '@pillage-first/utils/game/combat';
 import type { WikiTableColumn } from 'app/(public)/(wiki)/components/wiki-table';
 import { formatTime } from 'app/utils/time';
 
 type ServerSpeed = Server['configuration']['speed'];
-
-const administrationBuildingDefenceColumn: WikiTableColumn<number> = {
-  id: 'defence',
-  header: 'Defence',
-  renderCell: (level) =>
-    formatNumber(getBuildingDefence('gauls', 0, level).flatDefence),
-};
 
 const columnsByBuildingId = new Map<
   Building['id'],
@@ -34,8 +26,6 @@ const columnsByBuildingId = new Map<
       },
     ],
   ],
-  ['RESIDENCE', () => [administrationBuildingDefenceColumn]],
-  ['COMMAND_CENTER', () => [administrationBuildingDefenceColumn]],
   [
     'TOWN_HALL',
     (serverSpeed) => [

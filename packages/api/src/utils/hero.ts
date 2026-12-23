@@ -13,7 +13,7 @@ import {
 } from '@pillage-first/types/dtos/hero';
 import type { CombatResult } from '@pillage-first/types/models/combat';
 import { heroSchema } from '@pillage-first/types/models/hero';
-import { tribeSchema } from '@pillage-first/types/models/tribe';
+import { type Tribe, tribeSchema } from '@pillage-first/types/models/tribe';
 import { villageSchema } from '@pillage-first/types/models/village';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { updateHeroAfterBattleQuery } from '../queries/battle-queries';
@@ -148,7 +148,11 @@ export const removeHeroInventoryItem = (
   });
 };
 
-const getHeroEquipmentBonuses = (database: DbFacade, heroId: number) => {
+const getHeroEquipmentBonuses = (
+  database: DbFacade,
+  heroId: number,
+  tribe: Tribe,
+) => {
   const equippedItems = database.selectObjects({
     sql: 'SELECT item_id FROM hero_equipped_items WHERE hero_id = $hero_id',
     bind: { $hero_id: heroId },
@@ -156,6 +160,7 @@ const getHeroEquipmentBonuses = (database: DbFacade, heroId: number) => {
   });
 
   return calculateHeroEquipmentBonuses(
+    tribe,
     equippedItems.map(({ item_id }) => getItemDefinition(item_id)),
   );
 };
@@ -221,7 +226,11 @@ export const updateHeroEquipmentBonuses = (
     schema: heroAttackPowerRowSchema,
   })!;
 
-  const equipmentBonuses = getHeroEquipmentBonuses(database, heroId);
+  const equipmentBonuses = getHeroEquipmentBonuses(
+    database,
+    heroId,
+    hero.tribe,
+  );
   const now = Date.now();
 
   const { health, nextHealthRegenerationAt, speed } = getHeroHealthStateAt(

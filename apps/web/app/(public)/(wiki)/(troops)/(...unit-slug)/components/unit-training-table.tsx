@@ -11,7 +11,7 @@ import {
 } from 'app/(public)/(wiki)/components/wiki-table';
 import {
   calculateTrainingDuration,
-  isHealableUnit,
+  getHealingBuildingId,
 } from 'app/(public)/(wiki)/utils/unit-training';
 import { formatTime } from 'app/utils/time';
 
@@ -29,6 +29,7 @@ export const UnitTrainingTable = ({
   serverSpeed,
 }: UnitTrainingTableProps) => {
   const { t } = useTranslation('public');
+  const healingBuildingId = getHealingBuildingId(unit);
 
   const createColumn = (
     buildingId: Building['id'],
@@ -62,8 +63,8 @@ export const UnitTrainingTable = ({
           ...getTrainingBuildingIds(unit).map((buildingId) =>
             createColumn(buildingId),
           ),
-          ...(isHealableUnit(unit)
-            ? [createColumn('HOSPITAL', HEALING_DURATION_MODIFIER)]
+          ...(healingBuildingId
+            ? [createColumn(healingBuildingId, HEALING_DURATION_MODIFIER)]
             : []),
         ]}
         rows={levels}

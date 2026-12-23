@@ -305,6 +305,10 @@ const scheduledConstructionCancellationReasonDetailSchema =
             tribe: tribeSchema,
           }),
           z.strictObject({
+            type: z.literal('excluded-tribe'),
+            tribe: tribeSchema,
+          }),
+          z.strictObject({
             type: z.literal('amount'),
             // null represents an unlimited allowance (Infinity is not JSON-safe).
             amount: z.int().positive().nullable(),

@@ -11,11 +11,11 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import {
   type CalculatedCumulativeEffect,
-  calculateBuildingEffectValues,
   getBuildingDataForLevel,
   getBuildingDefinition,
 } from '@pillage-first/game-assets/utils/buildings';
 import type { Building } from '@pillage-first/types/models/building';
+import { calculateBuildingBenefits } from '@pillage-first/utils/game/building-benefits';
 import {
   type AssessedBuildingRequirement,
   assessBuildingRequirements,
@@ -23,7 +23,6 @@ import {
 import { VillageBuildingLink } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/village-building-link';
 import { buildingEffectUnits } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/constants/building-benefits';
 import { BuildingFieldContext } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/providers/building-field-context';
-import { combineDefenceEffects } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/utils/combine-defence-effects';
 import { formatBuildingEffectValue } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/utils/format-building-effect-value';
 import { useBuildingActions } from 'app/(game)/(village-slug)/(village)/hooks/use-building-actions';
 import { ErrorBag } from 'app/(game)/(village-slug)/components/error-bag';
@@ -257,9 +256,7 @@ export const BuildingBenefits = () => {
     nextLevelCulturePoints,
   } = getBuildingDataForLevel(buildingId, virtualLevel);
 
-  const effectsToShow = combineDefenceEffects(
-    calculateBuildingEffectValues(building, actualLevel, tribe),
-  );
+  const effectsToShow = calculateBuildingBenefits(building, actualLevel, tribe);
 
   return (
     <section className="flex flex-col gap-2 justify-center">

@@ -253,6 +253,7 @@
   "Buy": "Buy",
   "Buy items": "Buy items",
   "cages": "Cages",
+  "Can't be built by {{tribeName}}.": "Can't be built by {{tribeName}}.",
   "Can't stand in the same village as a {{buildingName}}.": "Can't stand in the same village as a {{buildingName}}.",
   "Cancel": "Cancel",
   "Cancel building construction": "Cancel building construction",

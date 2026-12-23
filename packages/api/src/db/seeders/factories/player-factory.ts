@@ -32,7 +32,7 @@ const npcPlayerFactory = ({
 
   const tribe = seededRandomArrayElement<Tribe>(
     prng,
-    tribeSchema.exclude(['spartans', 'nature']).options,
+    tribeSchema.exclude(['nature']).options,
   );
 
   return {

@@ -713,6 +713,11 @@ export const buildings: Building[] = [
         buildingId: 'ACADEMY',
         level: 15,
       },
+      {
+        id: 4,
+        type: 'excluded-tribe',
+        tribe: 'spartans',
+      },
     ],
     baseBuildingCost: [320, 280, 420, 360],
     buildingCostCoefficient: 1.28,

@@ -1,18 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { wallDefenceByTribe } from '@pillage-first/game-assets/buildings';
 import { getWallBuildingId } from '@pillage-first/game-assets/village';
-import type { Tribe } from '@pillage-first/types/models/tribe';
+import { TRIBES } from '@pillage-first/types/models/tribe';
 import { formatNumber, formatPercentage } from '@pillage-first/utils/format';
 import { getBuildingDefence } from '@pillage-first/utils/game/combat';
 import { WikiBuildingLink } from 'app/(public)/(wiki)/components/wiki-building-link';
 import { WikiTable } from 'app/(public)/(wiki)/components/wiki-table';
-import { wikiTribes } from 'app/(public)/(wiki)/utils/wiki-content';
 
 const WALL_LEVEL = 20;
 
-const tribesWithWalls: Tribe[] = wikiTribes.filter(
-  (tribe) => tribe !== 'nature',
-);
+const tribesWithWalls = TRIBES.filter((tribe) => tribe !== 'nature');
 
 export const WallsTable = () => {
   const { t } = useTranslation('public');

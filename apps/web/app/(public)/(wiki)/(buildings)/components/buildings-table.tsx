@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import type { Building } from '@pillage-first/types/models/building';
 import { BuildingRequirementList } from 'app/(public)/(wiki)/(buildings)/components/building-requirement-list';
+import { BuildingTribe } from 'app/(public)/(wiki)/(buildings)/components/building-tribe';
 import { WikiBuildingLink } from 'app/(public)/(wiki)/components/wiki-building-link';
 import { WikiTable } from 'app/(public)/(wiki)/components/wiki-table';
-import {
-  getBuildingTribe,
-  wikiBuildings,
-} from 'app/(public)/(wiki)/utils/wiki-content';
+import { wikiBuildings } from 'app/(public)/(wiki)/utils/wiki-content';
 
 type BuildingsTableProps = {
   category: Building['category'];
@@ -14,7 +12,6 @@ type BuildingsTableProps = {
 
 export const BuildingsTable = ({ category }: BuildingsTableProps) => {
   const { t } = useTranslation('public');
-  const { t: tAssets } = useTranslation();
 
   return (
     <WikiTable
@@ -28,11 +25,7 @@ export const BuildingsTable = ({ category }: BuildingsTableProps) => {
         {
           id: 'tribe',
           header: t('Tribe'),
-          renderCell: (building) => {
-            const tribe = getBuildingTribe(building);
-
-            return tribe ? tAssets(`TRIBES.${tribe.toUpperCase()}`) : t('All');
-          },
+          renderCell: (building) => <BuildingTribe building={building} />,
         },
         {
           id: 'level',

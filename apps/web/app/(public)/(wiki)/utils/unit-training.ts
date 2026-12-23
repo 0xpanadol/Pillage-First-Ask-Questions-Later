@@ -12,8 +12,12 @@ export const isTrainableUnit = ({ tribe }: Unit): boolean => {
   return PLAYABLE_TRIBES.includes(tribe as PlayableTribe);
 };
 
-export const isHealableUnit = (unit: Unit): boolean => {
-  return calculateHospitalizedAmount(unit, 100, 'HOSPITAL') > 0;
+export const getHealingBuildingId = (unit: Unit): Building['id'] | null => {
+  if (calculateHospitalizedAmount(unit, 100, 'HOSPITAL') === 0) {
+    return null;
+  }
+
+  return unit.tribe === 'spartans' ? 'ASCLEPEION' : 'HOSPITAL';
 };
 
 export const calculateTrainingDuration = (

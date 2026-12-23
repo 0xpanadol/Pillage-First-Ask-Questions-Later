@@ -474,6 +474,22 @@ describe('conquering a village', () => {
     ).toStrictEqual([0, 1, 21]);
   });
 
+  test('takes buildings away from Spartans that they have a better version of', async () => {
+    using database = await prepareTestDatabase();
+    const { player, npc } = setupFall(database);
+
+    setTestBuildingLevel(database, npc.id, 'BARRACKS', 12, 21);
+    setTestBuildingLevel(database, npc.id, 'HOSPITAL', 10, 22);
+    setTestPlayerTribe(database, 'spartans');
+
+    attack(database, player, npc.tileId, administrators);
+
+    expect(getBuildings(database, npc.tileId)).toStrictEqual([
+      [21, 'BARRACKS', 12],
+      [40, 'SPARTAN_WALL', 0],
+    ]);
+  });
+
   test('keeps cages of prisoners that are let go', async () => {
     using database = await prepareTestDatabase();
     const { player, npc } = setupFall(database);
@@ -481,7 +497,6 @@ describe('conquering a village', () => {
       playerId: 3,
     });
 
-    setTestPlayerTribe(database, 'gauls', NPC_ID);
     setTestBuildingLevel(database, npc.id, 'TRAPPER', 10, 20);
     changeTrapperCageAmount(database, npc.id, 50);
     trapTroops(database, npc.id, bystander.tileId, { PHALANX: 20 });
@@ -510,7 +525,6 @@ describe('conquering a village', () => {
     using database = await prepareTestDatabase();
     const { player, npc } = setupFall(database);
 
-    setTestPlayerTribe(database, 'gauls', NPC_ID);
     setTestBuildingLevel(database, npc.id, 'TRAPPER', 5, 20);
     setTestBuildingLevel(database, npc.id, 'GAUL_WALL', 3, 40);
 

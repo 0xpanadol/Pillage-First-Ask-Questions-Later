@@ -1,3 +1,19 @@
+## Version 0.4.114
+
+#### Dec 23, 2026
+
+- [Feature] Spartans are now a playable tribe. Their troops are strong but expensive, they live behind a Defensive Wall,
+  and swords give their heroes 50% more strength.
+- [Feature] Spartans build the Asclepeion instead of the Hospital. It saves 60% of the troops which could be wounded
+  instead of 40%, is easier to reach and produces more culture points. A Spartan who conquers a village loses its
+  Hospital.
+- [Feature] New game worlds now also have Spartan villages, with garrisons of their own.
+- [UIUXImprovement] Walls, the Residence and the Command Center now show how much they add to the defence of their
+  village, together with the next level and in the upgrade benefits of all levels.
+- [UIUXImprovement] The wiki now covers Spartans, their troops and their buildings, and shows the defence of walls at
+  every level.
+- [BugFix] Hoplites, Spartan Catapults and Ephors now have the right cost, training time and wheat upkeep.
+
 ## Version 0.4.113
 
 #### Dec 23, 2026

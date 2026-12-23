@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { PLAYABLE_TRIBES } from '@pillage-first/types/models/tribe';
 import {
   egyptianUnits,
   gaulUnits,
@@ -29,6 +30,19 @@ import {
 describe('units', () => {
   const mockUnitId = 'PRAETORIAN';
   const mockUnit = romanUnits.find((u) => u.id === mockUnitId)!;
+
+  test.each(PLAYABLE_TRIBES)('%s can train one unit of every tier', (tribe) => {
+    const units = getUnitsByTribe(tribe);
+
+    expect(units.map(({ tier }) => tier).toSorted()).toStrictEqual(
+      romanUnits.map(({ tier }) => tier).toSorted(),
+    );
+
+    for (const { id, baseRecruitmentCost, baseRecruitmentDuration } of units) {
+      expect(Math.min(...baseRecruitmentCost), id).toBeGreaterThan(0);
+      expect(baseRecruitmentDuration, id).toBeGreaterThan(0);
+    }
+  });
 
   test('getUnitData returns unit by id', () => {
     expect(getUnitDefinition(mockUnitId)).toStrictEqual(mockUnit);

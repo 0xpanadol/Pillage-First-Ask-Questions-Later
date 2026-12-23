@@ -6,13 +6,11 @@ import {
   type PlayableTribe,
 } from '@pillage-first/types/models/tribe';
 import { formatNumber } from '@pillage-first/utils/format';
+import { getBuildingTribe } from '@pillage-first/utils/game/building-requirements';
 import { WikiBuildingLink } from 'app/(public)/(wiki)/components/wiki-building-link';
 import { WikiIconLabel } from 'app/(public)/(wiki)/components/wiki-icon-label';
 import { WikiTable } from 'app/(public)/(wiki)/components/wiki-table';
-import {
-  getBuildingTribe,
-  wikiBuildings,
-} from 'app/(public)/(wiki)/utils/wiki-content';
+import { wikiBuildings } from 'app/(public)/(wiki)/utils/wiki-content';
 
 const getSpecialBuildings = (tribe: PlayableTribe) => {
   const wallBuildingId = getWallBuildingId(tribe);

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Building } from '@pillage-first/types/models/building';
+import { TRIBES } from '@pillage-first/types/models/tribe';
 import {
   type BuildingUnit,
   getDependentUnits,
@@ -8,7 +9,6 @@ import {
 import { WikiFact, WikiFacts } from 'app/(public)/(wiki)/components/wiki-facts';
 import { WikiHeading } from 'app/(public)/(wiki)/components/wiki-heading';
 import { WikiUnitLink } from 'app/(public)/(wiki)/components/wiki-unit-link';
-import { wikiTribes } from 'app/(public)/(wiki)/utils/wiki-content';
 
 type BuildingUnitListProps = {
   units: BuildingUnit[];
@@ -18,7 +18,7 @@ const BuildingUnitList = ({ units }: BuildingUnitListProps) => {
   const { t } = useTranslation('public');
   const { t: tAssets } = useTranslation();
 
-  const tribes = wikiTribes.filter((tribe) =>
+  const tribes = TRIBES.filter((tribe) =>
     units.some(({ unit }) => unit.tribe === tribe),
   );
 

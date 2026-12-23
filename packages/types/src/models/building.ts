@@ -22,6 +22,13 @@ export type TribeBuildingRequirement = {
   tribe: Tribe;
 };
 
+// The tribe has a building of its own that serves the same purpose.
+export type ExcludedTribeBuildingRequirement = {
+  id: number;
+  type: 'excluded-tribe';
+  tribe: Tribe;
+};
+
 export type AmountBuildingRequirement = {
   id: number;
   type: 'amount';
@@ -39,6 +46,7 @@ export type BuildingRequirement =
   | BuildingLevelBuildingRequirement
   | AlternativeBuildingRequirement
   | TribeBuildingRequirement
+  | ExcludedTribeBuildingRequirement
   | AmountBuildingRequirement
   | ConflictBuildingRequirement;
 

@@ -5,8 +5,9 @@ import {
   getTestVillage,
   prepareTestDatabase,
   removeTestTroops,
+  setTestPlayerTribe,
 } from '@pillage-first/api/testing';
-import { silverItem } from '@pillage-first/game-assets/items';
+import { items, silverItem } from '@pillage-first/game-assets/items';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import {
   createTroopMovementAdventureEventMock,
@@ -830,6 +831,37 @@ describe('hero-controllers', () => {
       });
 
       expect(inventory).toBeUndefined();
+    });
+
+    test('should let Spartans get more strength out of their swords', async () => {
+      using database = await prepareTestDatabase();
+
+      const { id: itemId } = items.find(({ name }) => name === 'RARE_SWORD')!;
+
+      setTestPlayerTribe(database, 'spartans');
+      database.exec({
+        sql: `
+          INSERT INTO hero_inventory (hero_id, item_id, amount)
+          SELECT id, $item_id, 1 FROM heroes WHERE player_id = $player_id;
+        `,
+        bind: { $item_id: String(itemId), $player_id: playerId },
+      });
+
+      equipHeroItem(
+        database,
+        createControllerArgs<'/me/hero/equipped-items', 'patch'>({
+          path: { playerId },
+          body: { itemId, amount: 1 },
+        }),
+      );
+
+      expect(
+        database.selectValue({
+          sql: 'SELECT base_attack_power FROM heroes WHERE player_id = $player_id;',
+          bind: { $player_id: playerId },
+          schema: z.number(),
+        }),
+      ).toBe(80 + 675);
     });
 
     test('should move existing item to inventory when equipping a different one', async () => {

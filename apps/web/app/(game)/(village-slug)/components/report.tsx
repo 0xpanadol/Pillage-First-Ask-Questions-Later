@@ -1512,6 +1512,18 @@ export const ScheduledConstructionCancellationReportTable = () => {
                       );
                     }
 
+                    if (requirement.type === 'excluded-tribe') {
+                      return (
+                        <li key={`${requirement.type}:${requirement.tribe}`}>
+                          {t("Can't be built by {{tribeName}}.", {
+                            tribeName: t(
+                              `TRIBES.${requirement.tribe.toUpperCase()}`,
+                            ),
+                          })}
+                        </li>
+                      );
+                    }
+
                     if (requirement.type === 'conflict') {
                       return (
                         <li

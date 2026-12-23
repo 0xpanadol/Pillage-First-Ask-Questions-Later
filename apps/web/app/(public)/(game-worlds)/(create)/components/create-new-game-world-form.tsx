@@ -14,7 +14,7 @@ import {
   npcVillageNameNouns,
 } from '@pillage-first/game-assets/village';
 import { editableGameplaySettingsSchema } from '@pillage-first/types/models/gameplay-settings';
-import { tribeSchema } from '@pillage-first/types/models/tribe';
+import { playableTribeSchema } from '@pillage-first/types/models/tribe';
 import { env } from '@pillage-first/utils/env';
 import { useBrowserStorageQuota } from 'app/(public)/(game-worlds)/(create)/hooks/use-browser-storage-quota';
 import type {
@@ -66,7 +66,7 @@ const createServerFormSchema = z.strictObject({
   }),
   playerConfiguration: z.strictObject({
     name: z.string().min(1, { error: 'Player name is required' }),
-    tribe: tribeSchema,
+    tribe: playableTribeSchema,
   }),
   gameplaySettings: editableGameplaySettingsSchema,
 });
@@ -438,6 +438,7 @@ export const CreateNewGameWorldForm = () => {
                             <SelectItem value="teutons">Teutons</SelectItem>
                             <SelectItem value="huns">Huns</SelectItem>
                             <SelectItem value="egyptians">Egyptians</SelectItem>
+                            <SelectItem value="spartans">Spartans</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />

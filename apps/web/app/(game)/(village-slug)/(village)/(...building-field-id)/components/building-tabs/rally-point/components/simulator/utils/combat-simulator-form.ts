@@ -163,7 +163,7 @@ export const calculateSimulatorHeroStats = (
     }
   }
 
-  const bonuses = calculateHeroEquipmentBonuses(equippedItems);
+  const bonuses = calculateHeroEquipmentBonuses(tribe, equippedItems);
 
   return {
     health: values.hp,

@@ -78,6 +78,9 @@
     "./game/calculate-current-resources": {
       "default": "./src/game/calculate-current-resources.ts"
     },
+    "./game/building-benefits": {
+      "default": "./src/game/building-benefits.ts"
+    },
     "./game/building-requirements": {
       "default": "./src/game/building-requirements.ts"
     },

@@ -175,6 +175,7 @@ export const CombatSimulatorHero = ({
                 key={slot}
                 selectedItemId={heroStats.itemIdsBySlot[slot]}
                 slot={slot}
+                tribe={tribe}
                 onItemChange={(itemId) => handleItemChange(slot, itemId)}
               />
             ))}

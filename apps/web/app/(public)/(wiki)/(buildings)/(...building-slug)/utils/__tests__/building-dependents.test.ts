@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { PLAYABLE_TRIBES } from '@pillage-first/types/models/tribe';
 import {
   getDependentBuildings,
   getDependentUnits,
@@ -30,7 +31,7 @@ describe(getTrainedUnits, () => {
     const trainedUnits = getTrainedUnits('BARRACKS');
 
     expect(new Set(trainedUnits.map(({ unit }) => unit.tribe))).toStrictEqual(
-      new Set(['gauls', 'romans', 'teutons', 'egyptians', 'huns']),
+      new Set(PLAYABLE_TRIBES),
     );
     expect(
       trainedUnits.every(({ unit }) => unit.category === 'infantry'),

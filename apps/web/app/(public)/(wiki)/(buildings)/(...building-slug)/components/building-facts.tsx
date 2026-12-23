@@ -2,10 +2,10 @@ import { useTranslation } from 'react-i18next';
 import type { Building } from '@pillage-first/types/models/building';
 import { getDependentBuildings } from 'app/(public)/(wiki)/(buildings)/(...building-slug)/utils/building-dependents';
 import { BuildingRequirementList } from 'app/(public)/(wiki)/(buildings)/components/building-requirement-list';
+import { BuildingTribe } from 'app/(public)/(wiki)/(buildings)/components/building-tribe';
 import { WikiBuildingLink } from 'app/(public)/(wiki)/components/wiki-building-link';
 import { WikiFact, WikiFacts } from 'app/(public)/(wiki)/components/wiki-facts';
 import { WikiLink } from 'app/(public)/(wiki)/components/wiki-link';
-import { getBuildingTribe } from 'app/(public)/(wiki)/utils/wiki-content';
 
 // Fields are a part of the village from the very beginning.
 const isResourceField = ({ category }: Building): boolean => {
@@ -24,10 +24,8 @@ type BuildingFactsProps = {
 
 export const BuildingFacts = ({ building }: BuildingFactsProps) => {
   const { t } = useTranslation('public');
-  const { t: tAssets } = useTranslation();
   const { id, buildingRequirements, maxLevel } = building;
 
-  const tribe = getBuildingTribe(building);
   const conflictingBuildings = buildingRequirements.filter((requirement) => {
     return requirement.type === 'conflict';
   });
@@ -56,13 +54,9 @@ export const BuildingFacts = ({ building }: BuildingFactsProps) => {
   return (
     <WikiFacts>
       <WikiFact label={t('Tribe')}>
-        {tribe ? (
-          <WikiLink to="/wiki/tribes">
-            {tAssets(`TRIBES.${tribe.toUpperCase()}`)}
-          </WikiLink>
-        ) : (
-          t('All tribes')
-        )}
+        <WikiLink to="/wiki/tribes">
+          <BuildingTribe building={building} />
+        </WikiLink>
       </WikiFact>
       <WikiFact label={t('Highest level')}>{maxLevel}</WikiFact>
       <WikiFact label={t('Amount per village')}>{amountPerVillage}</WikiFact>

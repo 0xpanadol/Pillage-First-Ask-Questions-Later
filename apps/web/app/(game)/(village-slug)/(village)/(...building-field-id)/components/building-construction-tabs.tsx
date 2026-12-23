@@ -4,7 +4,10 @@ import { LuSearch } from 'react-icons/lu';
 import { buildings } from '@pillage-first/game-assets/buildings';
 import type { Building } from '@pillage-first/types/models/building';
 import { partition } from '@pillage-first/utils/array';
-import { assessBuildingRequirements } from '@pillage-first/utils/game/building-requirements';
+import {
+  assessBuildingRequirements,
+  isBuildingAvailableToTribe,
+} from '@pillage-first/utils/game/building-requirements';
 import {
   BuildingActions,
   BuildingBenefits,
@@ -86,12 +89,15 @@ const BuildingConstructionList = ({
         return true;
       }
 
+      if (!isBuildingAvailableToTribe(building, tribe)) {
+        return false;
+      }
+
       for (const assessment of buildingConstructionReadinessAssessment.assessedRequirements) {
         if (
-          (assessment.type === 'tribe' && assessment.tribe !== tribe) ||
-          (assessment.type === 'amount' &&
-            assessment.amount === 1 &&
-            !assessment.fulfilled)
+          assessment.type === 'amount' &&
+          assessment.amount === 1 &&
+          !assessment.fulfilled
         ) {
           return false;
         }

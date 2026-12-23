@@ -23,7 +23,7 @@ import {
 import { useIntl } from 'app/hooks/use-intl';
 import { formatDuration } from 'app/utils/time';
 
-const overviewTribes = tribeSchema.exclude(['nature', 'spartans']).options;
+const overviewTribes = tribeSchema.exclude(['nature']).options;
 
 const formatStatisticValue = (value: number, total: number) => {
   const percentage = total === 0 ? 0 : value / total;

@@ -1,12 +1,38 @@
 import { describe, expect, test } from 'vitest';
+import { items } from '../../items';
 import {
   calculateHealthRegenerationInterval,
   calculateHeroAttributePoints,
+  calculateHeroEquipmentBonuses,
   calculateHeroLevel,
   calculateHeroLevelExperience,
   calculateHeroRevivalCost,
   calculateHeroRevivalTime,
 } from '../hero';
+
+describe(calculateHeroEquipmentBonuses, () => {
+  const equippedItems = items.filter(({ name }) => {
+    return name === 'RARE_SWORD' || name === 'RARE_PLATE_BODY_ARMOR';
+  });
+
+  test('adds up bonuses of all items', () => {
+    expect(
+      calculateHeroEquipmentBonuses('romans', equippedItems),
+    ).toStrictEqual({
+      power: 900,
+      speed: 0,
+      damageReduction: 0,
+      experienceModifier: 0,
+      healthRegeneration: 0,
+    });
+  });
+
+  test('makes swords stronger in the hands of Spartans, but not their armor', () => {
+    expect(calculateHeroEquipmentBonuses('spartans', equippedItems).power).toBe(
+      1.5 * 450 + 450,
+    );
+  });
+});
 
 describe(calculateHeroAttributePoints, () => {
   test.each([

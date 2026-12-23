@@ -1123,7 +1123,7 @@
     "COMMON_SWORD": {
       "NAME": "Worn Sword",
       "NAME_other": "Worn Sword",
-      "DESCRIPTION": "Increases hero's strength by 150."
+      "DESCRIPTION": "Increases hero's strength by 150, or by 225 if they are a Spartan."
     },
     "COMMON_SHIELD": {
       "NAME": "Worn Shield",
@@ -1133,7 +1133,7 @@
     "UNCOMMON_SWORD": {
       "NAME": "Sturdy Sword",
       "NAME_other": "Sturdy Sword",
-      "DESCRIPTION": "Increases hero's strength by 300."
+      "DESCRIPTION": "Increases hero's strength by 300, or by 450 if they are a Spartan."
     },
     "UNCOMMON_SHIELD": {
       "NAME": "Sturdy Shield",
@@ -1143,7 +1143,7 @@
     "RARE_SWORD": {
       "NAME": "Reinforced Sword",
       "NAME_other": "Reinforced Sword",
-      "DESCRIPTION": "Increases hero's strength by 450."
+      "DESCRIPTION": "Increases hero's strength by 450, or by 675 if they are a Spartan."
     },
     "RARE_SHIELD": {
       "NAME": "Reinforced Shield",
