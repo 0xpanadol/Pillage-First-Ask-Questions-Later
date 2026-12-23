@@ -51,7 +51,7 @@ describe('npcActivity', () => {
       schema: z.strictObject({ createdAt: z.number(), speed: z.number() }),
     })!;
 
-    expect(getGameplaySettings(database)).toStrictEqual({
+    expect(getGameplaySettings(database)).toMatchObject({
       npcAggression: 'normal',
       protectionEndsAt: createdAt + BEGINNERS_PROTECTION_DURATION / speed,
     });

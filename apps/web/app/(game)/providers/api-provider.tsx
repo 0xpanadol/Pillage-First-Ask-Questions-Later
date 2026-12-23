@@ -1,8 +1,7 @@
-import { type QueryKey, useQueryClient } from '@tanstack/react-query';
+import { type QueryFilters, useQueryClient } from '@tanstack/react-query';
 import { debounce } from 'moderndash';
 import { type PropsWithChildren, useEffect, useMemo } from 'react';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
-import type { EventApiNotificationEvent } from '@pillage-first/types/api-events';
 import type { Server } from '@pillage-first/types/models/server';
 import { useApiWorker } from 'app/(game)/hooks/use-api-worker';
 import { useUpdateGameWorldListing } from 'app/(game)/hooks/use-update-game-world-listing';
@@ -11,9 +10,13 @@ import {
   type ApiContextReturn,
 } from 'app/(game)/providers/api-context';
 import { cachesToClearOnResolve } from 'app/(game)/providers/constants/caches-to-clear-on-resolve';
-import { isEventResolvedSuccessfullyNotificationMessageEvent } from 'app/(game)/providers/guards/api-notification-event-guards';
+import {
+  isCaughtUpNotificationMessageEvent,
+  isEventResolvedSuccessfullyNotificationMessageEvent,
+} from 'app/(game)/providers/guards/api-notification-event-guards';
 import { createTypedApiClient } from 'app/(game)/providers/utils/typed-api-client';
 import { createWorkerFetcher } from 'app/(game)/providers/utils/worker-fetch';
+import { gameWorldQueryFilters } from 'app/(game)/utils/game-world-queries';
 import { reportError } from 'app/instrumentation/report-error';
 
 type ApiProviderProps = {
@@ -41,15 +44,13 @@ export const ApiProvider = ({
       ReturnType<typeof debounce>
     >();
 
-    const makeDebouncedInvalidator = (keyId: string, resolvedKey: QueryKey) => {
+    const makeDebouncedInvalidator = (keyId: string, filters: QueryFilters) => {
       const fn = async () => {
         try {
-          await queryClient.invalidateQueries({
-            queryKey: resolvedKey,
-          });
+          await queryClient.invalidateQueries(filters);
         } catch (error) {
           reportError(error, 'Failed to invalidate query', {
-            queryKey: JSON.stringify(resolvedKey),
+            queryKey: keyId,
             source: 'ApiProvider',
           });
         }
@@ -61,7 +62,19 @@ export const ApiProvider = ({
       return debounced;
     };
 
-    const handleMessage = (event: MessageEvent<EventApiNotificationEvent>) => {
+    const invalidateDebounced = (keyId: string, filters: QueryFilters) => {
+      const debounced =
+        debouncedInvalidators.get(keyId) ??
+        makeDebouncedInvalidator(keyId, filters);
+      debounced();
+    };
+
+    const handleMessage = (event: MessageEvent) => {
+      if (isCaughtUpNotificationMessageEvent(event)) {
+        invalidateDebounced('caught-up', gameWorldQueryFilters);
+        return;
+      }
+
       if (!isEventResolvedSuccessfullyNotificationMessageEvent(event)) {
         return;
       }
@@ -73,12 +86,7 @@ export const ApiProvider = ({
       const cachesToClear = cachesToClearOnResolve[type](gameEvent);
 
       for (const queryKey of cachesToClear) {
-        const keyId = JSON.stringify(queryKey);
-
-        const debounced =
-          debouncedInvalidators.get(keyId) ??
-          makeDebouncedInvalidator(keyId, queryKey);
-        debounced();
+        invalidateDebounced(JSON.stringify(queryKey), { queryKey });
       }
     };
 

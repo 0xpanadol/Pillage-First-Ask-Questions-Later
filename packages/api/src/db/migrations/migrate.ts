@@ -1,4 +1,4 @@
-import { DEFAULT_NPC_AGGRESSION } from '@pillage-first/game-assets/npc';
+import { defaultGameplaySettings } from '@pillage-first/game-assets/npc';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import type { EditableGameplaySettings } from '@pillage-first/types/models/gameplay-settings';
 import type { Server } from '@pillage-first/types/models/server';
@@ -166,7 +166,7 @@ export const migrateAndSeed = (
   database: DbFacade,
   server: Server,
   {
-    gameplaySettings = { npcAggression: DEFAULT_NPC_AGGRESSION },
+    gameplaySettings = defaultGameplaySettings,
     onProgress,
   }: MigrateAndSeedOptions = {},
 ): void => {

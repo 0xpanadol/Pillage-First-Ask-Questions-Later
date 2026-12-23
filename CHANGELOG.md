@@ -1,3 +1,16 @@
+## Version 0.4.106
+
+#### Dec 23, 2026
+
+- [Feature] You can now go on vacation. Pause your game world in the preferences for as long as you like, and everything
+  continues right where you left it once you're back.
+- [Feature] You can now skip up to a day at once, if you're not in the mood to wait.
+- [Feature] You can now turn off attacks while you're away. Nobody attacks you while the game is closed, and troops that
+  would arrive in the meantime turn around.
+- [UIUXImprovement] Coming back to a game world that was left open, for example after your computer was asleep, no
+  longer buries you in notifications.
+- [UIUXImprovement] Statistics now show the age of your game world instead of the date it was created.
+
 ## Version 0.4.105
 
 #### Dec 23, 2026

@@ -1,9 +1,15 @@
-import type { NpcAggression } from '@pillage-first/types/models/gameplay-settings';
+import type {
+  EditableGameplaySettings,
+  NpcAggression,
+} from '@pillage-first/types/models/gameplay-settings';
 import type { ReputationLevel } from '@pillage-first/types/models/reputation';
 
 const HOUR_IN_MILLISECONDS = 60 * 60 * 1000;
 
-export const DEFAULT_NPC_AGGRESSION: NpcAggression = 'normal';
+export const defaultGameplaySettings: EditableGameplaySettings = {
+  npcAggression: 'normal',
+  areAttacksWhileAwayEnabled: true,
+};
 
 // All durations are divided by the speed of the game world.
 export const BEGINNERS_PROTECTION_DURATION = 72 * HOUR_IN_MILLISECONDS;

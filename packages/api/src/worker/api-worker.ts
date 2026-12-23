@@ -14,6 +14,7 @@ import {
   scheduleNextEvent,
 } from '../http/events/scheduler/scheduler';
 import { createSchedulerDataSource } from '../http/events/scheduler/scheduler-data-source';
+import { assertWorldAcceptsRequest } from '../http/paused-world-guard';
 import { matchRoute } from '../http/route-matcher';
 import { closeWorkerDatabase, openWorkerDatabase } from './database';
 import {
@@ -111,6 +112,8 @@ globalThis.addEventListener('message', async (event: MessageEvent) => {
           body: parsedBody,
           url: rawUrl,
         } = matchRoute(url, method, body, data.context);
+
+        assertWorldAcceptsRequest(database, controller);
 
         const result = controller(database, {
           context,

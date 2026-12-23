@@ -22,7 +22,7 @@ export const useGameplaySettings = () => {
   const { mutate: updateGameplaySettings } = useMutation<
     void,
     Error,
-    EditableGameplaySettings
+    Partial<EditableGameplaySettings>
   >({
     mutationFn: async (body) => {
       await apiClient.patch('/gameplay-settings', { body });

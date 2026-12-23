@@ -57,6 +57,8 @@ can be changed in Preferences at any time. Attacks that are already on their way
 
 Game worlds that were created before this setting existed start with _Normal_ aggression and a fresh protection.
 
+Players can also choose not to be attacked while they're away. See [WORLD_TIME.md](WORLD_TIME.md) for details.
+
 ## 4. Activity
 
 NPC players act together, once every 1 to 3 hours. This is a single `npcActivity` event that schedules the next one, no

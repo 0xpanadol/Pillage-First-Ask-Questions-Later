@@ -11,6 +11,7 @@ type EventKey =
   | 'event:success'
   | 'event:error'
   | 'event:created'
+  | 'event:caught-up'
   | 'scheduled-building-construction:cancelled';
 
 export type ApiNotificationEvent = {

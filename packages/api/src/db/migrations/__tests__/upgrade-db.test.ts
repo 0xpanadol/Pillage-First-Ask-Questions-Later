@@ -22,7 +22,12 @@ const selectTableTriggersQuery =
   "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = $table ORDER BY name;";
 
 // Tests start from the newest schema, so later changes are undone first.
+const undoWorldTime = `
+  ALTER TABLE gameplay_settings DROP COLUMN paused_at;
+  ALTER TABLE gameplay_settings DROP COLUMN are_attacks_while_away_enabled;
+`;
 const undoBreweryCelebrations = `
+  ${undoWorldTime}
   DROP TABLE brewery_celebrations;
 `;
 const undoTradeOffers = `
@@ -60,14 +65,15 @@ const undoScoutedPlayers = `
 
 const getTableState = (database: DbFacade, table: string) => {
   return {
-    // Columns added to an existing table aren't put on their own line
+    // Adding and dropping columns doesn't keep the original formatting
     definition: database
       .selectValue({
         sql: selectTableDefinitionQuery,
         bind: { $table: table },
         schema: z.string(),
       })!
-      .replaceAll(/\s+/g, ' '),
+      .replaceAll(/\s+/g, ' ')
+      .replaceAll(' )', ')'),
     triggers: database.selectValues({
       sql: selectTableTriggersQuery,
       bind: { $table: table },
@@ -223,7 +229,9 @@ describe(upgradeDb, () => {
     expect(getTableState(database, 'gameplay_settings')).toEqual(expectedState);
     expect(getGameplaySettings(database)).toStrictEqual({
       npcAggression: 'normal',
+      areAttacksWhileAwayEnabled: true,
       protectionEndsAt: now + protectionDuration,
+      pausedAt: null,
     });
     expect(
       database.selectObjects({
@@ -283,5 +291,18 @@ describe(upgradeDb, () => {
     expect(getTableState(database, 'brewery_celebrations')).toEqual(
       expectedState,
     );
+  });
+
+  test('0.4.106 allows game worlds to be paused', async () => {
+    using database = await prepareTestDatabase();
+    const expectedState = getTableState(database, 'gameplay_settings');
+    const expectedSettings = getGameplaySettings(database);
+
+    database.execMulti({ sql: undoWorldTime });
+
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.105'));
+
+    expect(getTableState(database, 'gameplay_settings')).toEqual(expectedState);
+    expect(getGameplaySettings(database)).toStrictEqual(expectedSettings);
   });
 });

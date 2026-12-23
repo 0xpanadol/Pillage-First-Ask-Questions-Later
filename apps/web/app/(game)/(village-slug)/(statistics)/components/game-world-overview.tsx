@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { factionSchema } from '@pillage-first/types/models/faction';
 import { tribeSchema } from '@pillage-first/types/models/tribe';
@@ -9,6 +8,7 @@ import {
   Section,
   SectionContent,
 } from 'app/(game)/(village-slug)/components/building-layout';
+import { useCountdown } from 'app/(game)/(village-slug)/hooks/use-countdown';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
 import { InformationPopover } from 'app/(game)/components/information-popover';
 import { Text } from 'app/components/text';
@@ -20,6 +20,8 @@ import {
   TableHeaderCell,
   TableRow,
 } from 'app/components/ui/table';
+import { useIntl } from 'app/hooks/use-intl';
+import { formatDuration } from 'app/utils/time';
 
 const overviewTribes = tribeSchema.exclude(['nature', 'spartans']).options;
 
@@ -29,14 +31,31 @@ const formatStatisticValue = (value: number, total: number) => {
   return `${formatNumber(value)} (${formatPercentage(percentage, false)})`;
 };
 
+type GameWorldAgeProps = {
+  createdAt: number;
+};
+
+// Calendar dates don't mean much to a game world whose time can be paused and
+// skipped.
+const GameWorldAge = ({ createdAt }: GameWorldAgeProps) => {
+  const intl = useIntl();
+  const currentTime = useCountdown();
+  const ageInMinutes = Math.floor((currentTime - createdAt) / 60_000);
+
+  return (
+    <Text>
+      {formatDuration(ageInMinutes * 60_000, intl, {
+        omitZeroSeconds: true,
+        spellOutDays: true,
+      })}
+    </Text>
+  );
+};
+
 export const GameWorldOverview = () => {
   const { t } = useTranslation();
   const { server } = useServer();
   const { gameWorldOverviewStatistics } = useGameWorldOverview();
-
-  const serverStartDate = useMemo(() => {
-    return new Date(server.createdAt).toLocaleDateString();
-  }, [server.createdAt]);
 
   return (
     <Section>
@@ -66,10 +85,10 @@ export const GameWorldOverview = () => {
             </TableRow>
             <TableRow>
               <TableHeaderCell className="border-r-0 text-left">
-                <Text>{t('Start date')}</Text>
+                <Text>{t('Age')}</Text>
               </TableHeaderCell>
               <TableCell className="text-left">
-                <Text>{serverStartDate}</Text>
+                <GameWorldAge createdAt={server.createdAt} />
               </TableCell>
             </TableRow>
             <TableRow>

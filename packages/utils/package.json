@@ -24,6 +24,9 @@
     "./reputation": {
       "default": "./src/reputation.ts"
     },
+    "./presence": {
+      "default": "./src/presence.ts"
+    },
     "./random": {
       "default": "./src/random.ts"
     },

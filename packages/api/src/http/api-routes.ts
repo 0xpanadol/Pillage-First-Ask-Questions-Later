@@ -185,12 +185,20 @@ import {
   rearrangeBuildingFields,
 } from './controllers/village-controllers';
 import { getPlayerVillagesOverview } from './controllers/village-overview-controllers';
+import {
+  pauseWorld,
+  resumeWorld,
+  skipWorldTime,
+} from './controllers/world-time-controllers';
 import { createRoute, type Route } from './route';
 
 export const apiRoutes = [
   // Server
   createRoute(getServer),
   createRoute(getSerializedServerDatabase),
+  createRoute(pauseWorld),
+  createRoute(resumeWorld),
+  createRoute(skipWorldTime),
 
   // Developer Tools
   createRoute(getDeveloperSettings),

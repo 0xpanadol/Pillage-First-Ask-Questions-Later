@@ -32,6 +32,7 @@ import {
   isUnitResearchEvent,
 } from '@pillage-first/utils/guards/event';
 import { tileIdToCoordinates } from '@pillage-first/utils/map';
+import { isPlayerAwayAt } from '@pillage-first/utils/presence';
 import { usePlayerVillageListing } from 'app/(game)/(village-slug)/hooks/use-player-village-listing';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
 import { useApiWorker } from 'app/(game)/hooks/use-api-worker';
@@ -713,6 +714,11 @@ export const Notifier = ({ serverSlug }: NotifierProps) => {
             const { id, info, variant } = notification;
             await notify(id, info, variant);
           }
+          return;
+        }
+
+        // Nobody needs to hear about everything that started without them.
+        if (isPlayerAwayAt(data.startsAt)) {
           return;
         }
 

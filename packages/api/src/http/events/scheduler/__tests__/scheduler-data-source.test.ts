@@ -4,6 +4,7 @@ import { prepareTestDatabase } from '@pillage-first/api/testing';
 import { createTrapperCageProductionEventMock } from '@pillage-first/mocks/event';
 import type { EventApiNotificationEvent } from '@pillage-first/types/api-events';
 import { insertEvents } from '../../../../utils/insert-events';
+import { pauseWorld } from '../../../../utils/world-time';
 import * as notifications from '../../../../worker/notification-port';
 import { resolveEvent } from '../../resolve-event';
 import { resetSchedulerForTesting, scheduleNextEvent } from '../scheduler';
@@ -13,17 +14,20 @@ import {
 } from '../scheduler-data-source';
 import { triggerKick } from '../scheduler-signal';
 
+const NOW = Date.now();
+
 vi.mock('../../resolve-event', () => ({ resolveEvent: vi.fn() }));
 
 const message = (
   id: number,
   eventKey: 'event:success' | 'event:error' = 'event:success',
+  resolvesAt = NOW,
 ): EventApiNotificationEvent => ({
   ...createTrapperCageProductionEventMock({
     id,
     batchId: `test-batch-${id}`,
     villageId: 1,
-    startsAt: 1000,
+    startsAt: resolvesAt - 1000,
     duration: 1000,
   }),
   eventKey,
@@ -238,6 +242,22 @@ test('getNextEvent includes overdue events and breaks ties by ID', async () => {
   expect(context.source.getNextEvent()).toStrictEqual({ id, resolvesAt: 1000 });
 });
 
+test('a paused game world has nothing to resolve', async () => {
+  using context = await setup();
+
+  insertEvents(context.database, [
+    createTrapperCageProductionEventMock({
+      villageId: 1,
+      startsAt: 0,
+      duration: 1000,
+    }),
+  ]);
+  pauseWorld(context.database, 500);
+
+  expect(context.source.getPastEventIds(1000)).toStrictEqual([]);
+  expect(context.source.getNextEvent()).toBeNull();
+});
+
 test('getNextEvent returns null for an empty queue', async () => {
   using context = await setup();
 
@@ -404,6 +424,33 @@ test('publishes batch notifications in resolution order', async () => {
   expect(
     context.post.mock.calls.map(([notification]) => notification),
   ).toStrictEqual([message(3), message(1), message(2)]);
+});
+
+test('announces everything that was missed at once', async () => {
+  using context = await setup();
+  const missedAt = NOW - 60_000;
+
+  context.resolver.mockImplementation((_tx, id, notify) => {
+    notify?.(message(id, 'event:success', id === 4 ? NOW : missedAt));
+  });
+  context.source.resolveEvents([1, 2, 3, 4]);
+
+  expect(
+    context.post.mock.calls.map(([notification]) => notification),
+  ).toStrictEqual([message(4), { eventKey: 'event:caught-up' }]);
+});
+
+test('announces failures even if they were missed', async () => {
+  using context = await setup();
+  const failure = message(1, 'event:error', NOW - 60_000);
+
+  context.resolver.mockImplementation((_tx, _id, notify) => {
+    notify?.(failure);
+    throw new Error('Resolver failed');
+  });
+
+  expect(() => context.source.resolveEvents([1])).toThrow();
+  expect(context.post).toHaveBeenCalledExactlyOnceWith(failure);
 });
 
 test('consumes event IDs lazily between resolutions', async () => {

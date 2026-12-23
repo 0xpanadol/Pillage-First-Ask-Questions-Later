@@ -12,12 +12,13 @@ export const gameplaySettingsSeeder = (
   }: Pick<Server, 'createdAt'> & {
     configuration: Pick<Server['configuration'], 'speed'>;
   },
-  { npcAggression }: EditableGameplaySettings,
+  { npcAggression, areAttacksWhileAwayEnabled }: EditableGameplaySettings,
 ): void => {
   database.exec({
     sql: insertGameplaySettingsQuery,
     bind: {
       $npc_aggression: npcAggression,
+      $are_attacks_while_away_enabled: Number(areAttacksWhileAwayEnabled),
       $protection_ends_at:
         createdAt + BEGINNERS_PROTECTION_DURATION / configuration.speed,
     },

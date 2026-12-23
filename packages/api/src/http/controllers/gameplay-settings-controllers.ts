@@ -2,7 +2,7 @@ import {
   editableGameplaySettingsSchema,
   gameplaySettingsSchema,
 } from '@pillage-first/types/models/gameplay-settings';
-import { updateNpcAggressionQuery } from '../../queries/gameplay-settings-queries';
+import { updateGameplaySettingsQuery } from '../../queries/gameplay-settings-queries';
 import { getGameplaySettings as selectGameplaySettings } from '../../utils/gameplay-settings';
 import { createController } from '../controller';
 
@@ -16,11 +16,17 @@ export const updateGameplaySettings = createController(
   'patch',
   {
     summary: 'Update gameplay settings',
-    requestBody: editableGameplaySettingsSchema,
+    requestBody: editableGameplaySettingsSchema.partial(),
   },
-)(({ database, body: { npcAggression } }) => {
+)(({ database, body: { npcAggression, areAttacksWhileAwayEnabled } }) => {
   database.exec({
-    sql: updateNpcAggressionQuery,
-    bind: { $npc_aggression: npcAggression },
+    sql: updateGameplaySettingsQuery,
+    bind: {
+      $npc_aggression: npcAggression ?? null,
+      $are_attacks_while_away_enabled:
+        areAttacksWhileAwayEnabled === undefined
+          ? null
+          : Number(areAttacksWhileAwayEnabled),
+    },
   });
 });

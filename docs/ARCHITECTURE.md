@@ -85,4 +85,4 @@ to infer request and response types for each route. To add a route, follow the
 The worker sends asynchronous notifications through a separate
 [notification port](../packages/api/src/worker/notification-port.ts) established during worker initialization.
 When a game event resolves successfully, `ApiProvider` uses the notification to invalidate the affected React Query
-cache entries.
+cache entries. Everything is invalidated at once after the scheduler catches up with events the player missed.

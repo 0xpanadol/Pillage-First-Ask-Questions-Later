@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { WorldTimePreferences } from 'app/(game)/(village-slug)/(preferences)/components/world-time-preferences';
 import {
   Section,
   SectionContent,
@@ -15,6 +16,7 @@ import {
   SelectValue,
 } from 'app/components/ui/select';
 import { Separator } from 'app/components/ui/separator';
+import { Switch } from 'app/components/ui/switch';
 import { useNpcAggressionOptions } from 'app/hooks/use-npc-aggression-options';
 
 type BeginnersProtectionStatusProps = {
@@ -42,7 +44,11 @@ const BeginnersProtectionStatus = ({
 export const GameplayPreferences = () => {
   const { t } = useTranslation();
   const {
-    gameplaySettings: { npcAggression, protectionEndsAt },
+    gameplaySettings: {
+      npcAggression,
+      areAttacksWhileAwayEnabled,
+      protectionEndsAt,
+    },
     updateGameplaySettings,
   } = useGameplaySettings();
   const npcAggressionOptions = useNpcAggressionOptions();
@@ -98,6 +104,28 @@ export const GameplayPreferences = () => {
         <Separator orientation="horizontal" />
         <div className="flex gap-2">
           <Text className="flex flex-4 gap-1 flex-col">
+            <span className="font-medium">
+              {t("Attacks while you're away")}
+            </span>
+            <span>
+              {t(
+                'Other players also attack while the game is closed. Turn this off and they stay at home until you are back. Troops that would arrive before that turn around.',
+              )}
+            </span>
+          </Text>
+          <div className="flex flex-1 justify-end items-center">
+            <Switch
+              aria-label={t("Attacks while you're away")}
+              checked={areAttacksWhileAwayEnabled}
+              onCheckedChange={(checked) => {
+                updateGameplaySettings({ areAttacksWhileAwayEnabled: checked });
+              }}
+            />
+          </div>
+        </div>
+        <Separator orientation="horizontal" />
+        <div className="flex gap-2">
+          <Text className="flex flex-4 gap-1 flex-col">
             <span className="font-medium">{t("Beginner's protection")}</span>
             <span>
               {t(
@@ -110,6 +138,7 @@ export const GameplayPreferences = () => {
           </div>
         </div>
       </SectionContent>
+      <WorldTimePreferences />
     </Section>
   );
 };

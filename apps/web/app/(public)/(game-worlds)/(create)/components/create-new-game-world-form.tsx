@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { LuRefreshCcw } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
-import { DEFAULT_NPC_AGGRESSION } from '@pillage-first/game-assets/npc';
+import { defaultGameplaySettings } from '@pillage-first/game-assets/npc';
 import {
   npcVillageNameAdjectives,
   npcVillageNameNouns,
@@ -44,6 +44,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from 'app/components/ui/select';
+import { Switch } from 'app/components/ui/switch';
 import { useNpcAggressionOptions } from 'app/hooks/use-npc-aggression-options';
 import { pushGameWorldCreated } from 'app/instrumentation/product-events';
 import { reportError } from 'app/instrumentation/report-error';
@@ -213,9 +214,7 @@ export const CreateNewGameWorldForm = () => {
         name: 'Player',
         tribe: 'gauls',
       },
-      gameplaySettings: {
-        npcAggression: DEFAULT_NPC_AGGRESSION,
-      },
+      gameplaySettings: defaultGameplaySettings,
     },
   });
 
@@ -479,6 +478,30 @@ export const CreateNewGameWorldForm = () => {
                               ({ value }) => value === npcAggression,
                             )?.description
                           }{' '}
+                          You can change this at any time in the preferences.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="gameplaySettings.areAttacksWhileAwayEnabled"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <FormLabel>Attacks while you're away</FormLabel>
+                          <FormControl>
+                            <Switch
+                              disabled={isPending || isSuccess}
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </div>
+                        <FormDescription>
+                          Other players also attack while the game is closed.
                           You can change this at any time in the preferences.
                         </FormDescription>
                         <FormMessage />

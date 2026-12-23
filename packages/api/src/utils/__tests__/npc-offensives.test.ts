@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { prepareTestDatabase } from '@pillage-first/api/testing';
 import { resolveEvent } from '../../http/events/resolve-event';
 import { createEvents } from '../create-event';
@@ -12,6 +12,7 @@ import { getVillageFactionReputation } from '../reputation';
 import { calculateMovementDuration } from '../troop-movements';
 import { getReports, getTroops } from './battle-helpers';
 import {
+  forbidAttacksWhileAway,
   getEvents,
   mockRandom,
   NOW,
@@ -45,6 +46,10 @@ const getOffensives = (database: Database) => [
   ...getEvents(database, 'troopMovementAttack'),
   ...getEvents(database, 'troopMovementRaid'),
 ];
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe(launchNpcOffensives, () => {
   test('raids a village with half of the offensive units', async () => {
@@ -134,6 +139,10 @@ describe(launchNpcOffensives, () => {
       prepare: (database: Database) => setAggression(database, 'peaceful'),
     },
     {
+      reason: 'the player is away',
+      prepare: forbidAttacksWhileAway,
+    },
+    {
       reason: 'the attacker would be too large',
       prepare: (
         database: Database,
@@ -180,6 +189,61 @@ describe(launchNpcOffensives, () => {
     setPopulation(database, enemy.tileId, 300);
 
     expect(launch(database, RAID)).toHaveLength(1);
+  });
+
+  test('only leaves the player alone for as long as they are away', async () => {
+    using database = await prepareTestDatabase();
+    setupNeighbours(database);
+
+    vi.useFakeTimers({ now: NOW });
+    forbidAttacksWhileAway(database);
+
+    expect(launch(database, RAID)).toHaveLength(1);
+  });
+
+  test.each([
+    { rolls: RAID, offensive: 'raid' },
+    { rolls: ATTACK, offensive: 'attack' },
+    { rolls: SCOUTING, offensive: 'scouting party' },
+  ])(
+    'turns an $offensive back if it arrives while the player is away',
+    async ({ rolls }) => {
+      using database = await prepareTestDatabase();
+      const { home, enemy } = setupNeighbours(database);
+
+      launch(database, rolls);
+      forbidAttacksWhileAway(database);
+
+      const [{ id, troops, resolvesAt, duration }] = getOffensives(database);
+
+      resolveEvent(database, id);
+
+      expect(getReports(database)).toHaveLength(0);
+      expect(getTroops(database, home.tileId)).not.toMatchObject(troops);
+      expect(getEvents(database, 'troopMovementReturn')).toMatchObject([
+        {
+          targetTileId: enemy.tileId,
+          troops,
+          startsAt: resolvesAt,
+          duration,
+        },
+      ]);
+    },
+  );
+
+  test('goes through if the player is there when it arrives', async () => {
+    using database = await prepareTestDatabase();
+    setupNeighbours(database);
+
+    launch(database, RAID);
+    forbidAttacksWhileAway(database);
+
+    const [{ id, resolvesAt }] = getOffensives(database);
+
+    vi.useFakeTimers({ now: resolvesAt });
+    resolveEvent(database, id);
+
+    expect(getReports(database)).toHaveLength(1);
   });
 
   test('ends up in a report of the player', async () => {
@@ -244,6 +308,16 @@ describe(retaliate, () => {
     const neighbours = setupNeighbours(database);
 
     provoke(database, neighbours, 0, neighbours.enemy.id);
+
+    expect(getOffensives(database)).toHaveLength(0);
+  });
+
+  test('never happens while the player is away and wants to be left alone', async () => {
+    using database = await prepareTestDatabase();
+    const neighbours = setupNeighbours(database);
+
+    forbidAttacksWhileAway(database);
+    provoke(database, neighbours, 0);
 
     expect(getOffensives(database)).toHaveLength(0);
   });

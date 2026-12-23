@@ -96,6 +96,12 @@ export const setAggression = (
   });
 };
 
+export const forbidAttacksWhileAway = (database: DbFacade): void => {
+  database.exec({
+    sql: 'UPDATE gameplay_settings SET are_attacks_while_away_enabled = 0;',
+  });
+};
+
 export const setHomeTroops = (
   database: DbFacade,
   tileId: number,

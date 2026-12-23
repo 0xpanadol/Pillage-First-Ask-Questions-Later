@@ -1,3 +1,4 @@
+import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import { getUnitDefinition } from '@pillage-first/game-assets/utils/units';
 import type { UnitId } from '@pillage-first/types/models/unit';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
@@ -15,6 +16,7 @@ import { selectVillageIdAndTileIdQuery } from '../queries/village-queries';
 import { getAnimalCaptureErrors, resolveAnimalCapture } from './animal-capture';
 import { resolveBattle } from './battle';
 import type { OffensiveMovement, OffensiveMovementType } from './combat';
+import { isPlayerLeftAloneAt } from './gameplay-settings';
 import { resolveScouting } from './scouting';
 import { getCatapultTargetErrors } from './siege';
 import {
@@ -100,8 +102,13 @@ export const resolveOffensiveMovement = (
   event: OffensiveMovement,
   createEvents: CreateEvents,
 ): ResolverResult => {
-  const { villageId, targetTileId, scoutingTarget, heroOasisAnimalAction } =
-    event;
+  const {
+    villageId,
+    targetTileId,
+    scoutingTarget,
+    heroOasisAnimalAction,
+    resolvesAt,
+  } = event;
 
   const target = database.selectObject({
     sql: selectVillageIdAndTileIdQuery,
@@ -110,12 +117,15 @@ export const resolveOffensiveMovement = (
   })!;
 
   const isTargetGone = target.tileType !== 'oasis' && target.villageId === null;
-  const isOwnTarget =
-    target.villageId !== null &&
-    getVillagePlayerId(database, target.villageId) ===
-      getVillagePlayerId(database, villageId);
+  const defenderId =
+    target.villageId === null
+      ? null
+      : getVillagePlayerId(database, target.villageId);
+  const isOwnTarget = defenderId === getVillagePlayerId(database, villageId);
+  const isTargetLeftAlone =
+    defenderId === PLAYER_ID && isPlayerLeftAloneAt(database, resolvesAt);
 
-  if (isTargetGone || isOwnTarget) {
+  if (isTargetGone || isOwnTarget || isTargetLeftAlone) {
     return turnBackTroops(database, createEvents, event);
   }
 

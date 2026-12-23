@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { itemsMap } from '@pillage-first/game-assets/items';
 import {
-  DEFAULT_NPC_AGGRESSION,
+  defaultGameplaySettings,
   NPC_RECOVERY_INTERVAL,
 } from '@pillage-first/game-assets/npc';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
@@ -1111,9 +1111,7 @@ export const upgradeDb = (
       const start = { createdAt: Date.now(), configuration: { speed } };
 
       tx.execMulti({ sql: createGameplaySettingsTable });
-      gameplaySettingsSeeder(tx, start, {
-        npcAggression: DEFAULT_NPC_AGGRESSION,
-      });
+      gameplaySettingsSeeder(tx, start, defaultGameplaySettings);
       eventsSeeder(tx, start);
 
       tx.exec({
@@ -1157,6 +1155,25 @@ export const upgradeDb = (
       tx.execMulti({ sql: createBreweryCelebrationsTable });
 
       setupGlobalWriteTriggers(tx);
+    });
+  });
+
+  migrate('0.4.106', (db) => {
+    db.transaction((tx) => {
+      // Older migrations create gameplay_settings using the current schema.
+      const hasPausedAt = tx.selectValue({
+        sql: "SELECT COUNT(*) FROM pragma_table_info('gameplay_settings') WHERE name = 'paused_at';",
+        schema: numberSchema,
+      });
+
+      if (!hasPausedAt) {
+        tx.exec({
+          sql: 'ALTER TABLE gameplay_settings ADD COLUMN are_attacks_while_away_enabled INTEGER NOT NULL DEFAULT 1 CHECK (are_attacks_while_away_enabled IN (0, 1));',
+        });
+        tx.exec({
+          sql: 'ALTER TABLE gameplay_settings ADD COLUMN paused_at INTEGER;',
+        });
+      }
     });
   });
 

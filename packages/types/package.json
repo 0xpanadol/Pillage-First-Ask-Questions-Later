@@ -24,6 +24,9 @@
     "./dtos/preferences": {
       "default": "./src/dtos/preferences.ts"
     },
+    "./dtos/world-time": {
+      "default": "./src/dtos/world-time.ts"
+    },
     "./dtos/village": {
       "default": "./src/dtos/village.ts"
     },

@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { LuCheck, LuChevronDown, LuChevronUp } from 'react-icons/lu';
 
-export const Select = <T extends string = string>({
+export const Select = <T extends string | number = string>({
   onValueChange,
   children,
   items,
@@ -219,9 +219,11 @@ export const SelectSeparator = ({
 
 function collectItems(
   children: ReactNode,
-): { value: string; label: ReactNode }[] {
+): { value: string | number; label: ReactNode }[] {
   return Children.toArray(children).flatMap((child) => {
-    if (!isValidElement<{ value?: string; children?: ReactNode }>(child)) {
+    if (
+      !isValidElement<{ value?: string | number; children?: ReactNode }>(child)
+    ) {
       return [];
     }
     if (child.type === SelectItem && child.props.value !== undefined) {

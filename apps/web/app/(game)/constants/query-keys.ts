@@ -61,3 +61,4 @@ export const tradeRoutesCacheKey = 'trade-routes';
 export const tradeOffersCacheKey = 'trade-offers';
 export const nearbyTradeOffersCacheKey = 'nearby-trade-offers';
 export const gameplaySettingsCacheKey = 'gameplay-settings';
+export const apiWorkerCacheKey = 'api-worker';

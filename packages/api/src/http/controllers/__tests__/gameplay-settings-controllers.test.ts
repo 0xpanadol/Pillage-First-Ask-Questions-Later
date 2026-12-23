@@ -7,27 +7,34 @@ import {
 import { createControllerArgs } from './utils/controller-args';
 
 describe('gameplay-settings-controllers', () => {
-  test('updateGameplaySettings should only change how aggressive NPC players are', async () => {
-    using database = await prepareTestDatabase();
+  test.each([
+    { npcAggression: 'peaceful' },
+    { areAttacksWhileAwayEnabled: false },
+    { npcAggression: 'aggressive', areAttacksWhileAwayEnabled: false },
+  ] as const)(
+    'updateGameplaySettings should only change what it is asked to: %o',
+    async (body) => {
+      using database = await prepareTestDatabase();
 
-    const args = createControllerArgs<'/gameplay-settings'>({});
-    const { npcAggression, protectionEndsAt } = getGameplaySettings(
-      database,
-      args,
-    );
+      const args = createControllerArgs<'/gameplay-settings'>({});
+      const settings = getGameplaySettings(database, args);
 
-    expect(npcAggression).toBe('normal');
+      expect(settings).toStrictEqual({
+        npcAggression: 'normal',
+        areAttacksWhileAwayEnabled: true,
+        protectionEndsAt: expect.any(Number),
+        pausedAt: null,
+      });
 
-    updateGameplaySettings(
-      database,
-      createControllerArgs<'/gameplay-settings', 'patch'>({
-        body: { npcAggression: 'peaceful' },
-      }),
-    );
+      updateGameplaySettings(
+        database,
+        createControllerArgs<'/gameplay-settings', 'patch'>({ body }),
+      );
 
-    expect(getGameplaySettings(database, args)).toStrictEqual({
-      npcAggression: 'peaceful',
-      protectionEndsAt,
-    });
-  });
+      expect(getGameplaySettings(database, args)).toStrictEqual({
+        ...settings,
+        ...body,
+      });
+    },
+  );
 });

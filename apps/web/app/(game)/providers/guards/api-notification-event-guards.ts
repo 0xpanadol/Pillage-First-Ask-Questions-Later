@@ -31,6 +31,15 @@ export const isEventCreatedNotificationMessageEvent = (
   );
 };
 
+export const isCaughtUpNotificationMessageEvent = (
+  event: MessageEvent,
+): event is MessageEvent<ApiNotificationEvent> => {
+  return (
+    isNotificationMessageEvent(event) &&
+    event.data.eventKey === 'event:caught-up'
+  );
+};
+
 export const isScheduledBuildingConstructionCancelledNotificationMessageEvent =
   (
     event: MessageEvent,
