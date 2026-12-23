@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { calculateGatherersHutGatheringResources } from '@pillage-first/game-assets/utils/gatherers-hut';
+import { getItemDefinition } from '@pillage-first/game-assets/utils/items';
 import type {
   ApiNotificationEvent,
   EventApiNotificationEvent,
@@ -14,6 +15,7 @@ import { formatNumber } from '@pillage-first/utils/format';
 import {
   isAdventureTroopMovementEvent,
   isAnimalCageProductionEvent,
+  isArtifactActivationEvent,
   isAttackTroopMovementEvent,
   isBuildingLevelChangeEvent,
   isFindNewVillageTroopMovementEvent,
@@ -268,6 +270,21 @@ const getEventResolvedInfo = (
     };
   }
 
+  if (isArtifactActivationEvent(event)) {
+    const villageName = playerVillagesMap.get(event.villageId)!;
+    const artifact = getItemDefinition(event.itemId);
+    const artifactName = t(`ITEMS.${artifact.name}.NAME`);
+
+    return {
+      toastTitle: t('{{artifactName}} activated in {{villageName}}', {
+        artifactName,
+        villageName,
+      }),
+      browserEnabledByDefault: true,
+      body: t(`ITEMS.${artifact.name}.DESCRIPTION`),
+    };
+  }
+
   return;
 };
 
@@ -444,6 +461,19 @@ const getEventCreatedInfo = (
           villageName,
         },
       ),
+    };
+  }
+
+  if (isArtifactActivationEvent(event)) {
+    const villageName = playerVillagesMap.get(event.villageId)!;
+    const artifact = getItemDefinition(event.itemId);
+    const artifactName = t(`ITEMS.${artifact.name}.NAME`);
+
+    return {
+      toastTitle: t('{{artifactName}} activation started in {{villageName}}', {
+        artifactName,
+        villageName,
+      }),
     };
   }
 

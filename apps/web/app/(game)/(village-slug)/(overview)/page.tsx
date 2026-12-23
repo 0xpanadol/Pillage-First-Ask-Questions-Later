@@ -19,6 +19,7 @@ import { MerchantMovementTable } from 'app/(game)/(village-slug)/components/merc
 import { SmithyImprovementTable } from 'app/(game)/(village-slug)/components/smithy-improvement-table';
 import { TownHallCelebrationTable } from 'app/(game)/(village-slug)/components/town-hall-celebration-table';
 import { TroopTrainingTable } from 'app/(game)/(village-slug)/components/troop-training-table';
+import { VillageArtifactTable } from 'app/(game)/(village-slug)/components/village-artifact-table';
 import { VillageConstructionTable } from 'app/(game)/(village-slug)/components/village-construction-table';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
 import { useCageProductionQueue } from 'app/(game)/(village-slug)/hooks/use-cage-production-queue';
@@ -56,6 +57,7 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
     doesHuntersLodgeExist,
     doesGatherersHutExist,
     doesTownHallExist,
+    doesTreasuryExist,
     mainBuilding,
   ] = useMemo(() => {
     const fields = currentVillage.buildingFields;
@@ -67,6 +69,7 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
     let hasHuntersLodgeBuilding = false;
     let hasGatherersHutBuilding = false;
     let hasTownHallBuilding = false;
+    let hasTreasuryBuilding = false;
     let mainBuilding: (typeof fields)[number] | undefined;
 
     for (const field of fields) {
@@ -75,6 +78,10 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
       switch (id) {
         case 'TOWN_HALL': {
           hasTownHallBuilding = true;
+          break;
+        }
+        case 'TREASURY': {
+          hasTreasuryBuilding = true;
           break;
         }
         case 'ACADEMY': {
@@ -116,6 +123,7 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
       hasHuntersLodgeBuilding,
       hasGatherersHutBuilding,
       hasTownHallBuilding,
+      hasTreasuryBuilding,
       mainBuilding,
     ] as const;
   }, [currentVillage.buildingFields]);
@@ -129,6 +137,7 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
   const huntersLodgeName = t('BUILDINGS.HUNTERS_LODGE.NAME');
   const gatherersHutName = t('BUILDINGS.GATHERERS_HUT.NAME');
   const townHallName = t('BUILDINGS.TOWN_HALL.NAME');
+  const treasuryName = t('BUILDINGS.TREASURY.NAME');
 
   const title = `${t('Overview')} | Pillage First! - ${serverSlug} - ${villageSlug}`;
 
@@ -141,7 +150,7 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
       >
         <Text>
           {t(
-            'Village overview allows you to track construction queue, active troop training, smithy and academy queues, monitor merchant availability and movements, hunting parties, gathering expeditions and ongoing celebrations.',
+            'Village overview allows you to track construction queue, active troop training, smithy and academy queues, monitor merchant availability and movements, hunting parties, gathering expeditions, ongoing celebrations and the artifact in the Treasury.',
           )}
         </Text>
       </InformationPopover>
@@ -314,6 +323,19 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
             </span>
           )}
           {doesTownHallExist && <TownHallCelebrationTable />}
+        </SectionContent>
+        <Separator orientation="horizontal" />
+        <SectionContent>
+          <Text as="h2">{treasuryName}</Text>
+          {!doesTreasuryExist && (
+            <span>
+              {t(
+                'You need to build the {{buildingName}} before you can activate artifacts.',
+                { buildingName: treasuryName },
+              )}
+            </span>
+          )}
+          {doesTreasuryExist && <VillageArtifactTable />}
         </SectionContent>
         {tribe === 'teutons' && (
           <>

@@ -716,7 +716,7 @@
     "TREASURY": {
       "NAME": "Treasury",
       "NAME_other": "Treasuries",
-      "DESCRIPTION": "The riches of your empire are kept in the Treasury. A Treasury can only store one artefact at a time. You need a Treasury at level 10 for a small artefact, or level 20 for a great one."
+      "DESCRIPTION": "The riches of your empire are kept in the Treasury. A Treasury can only hold one artifact at a time. You need a Treasury at level 10 for a weathered artifact, level 15 for a honed one and level 20 for a Natarian one."
     },
     "TOURNAMENT_SQUARE": {
       "NAME": "Tournament Square",

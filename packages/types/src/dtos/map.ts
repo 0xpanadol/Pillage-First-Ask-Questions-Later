@@ -74,13 +74,6 @@ export const mapTileOasisBonusDtoSchema = z.strictObject({
   bonus: z.number(),
 });
 
-export const mapTileWorldItemDtoSchema = z.strictObject({
-  id: z.number(),
-  coordinates: coordinatesSchema,
-  distance: z.number(),
-  amount: z.number(),
-});
-
 export const mapMarkerDtoSchema = z.strictObject({
   icon: mapMarkerIconSchema,
   tileId: tileIdSchema,

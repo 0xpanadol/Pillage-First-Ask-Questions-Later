@@ -68,7 +68,10 @@ export const getTravelDuration = (
   database: DbFacade,
   event: EventCreationArgs<TroopMovementEventType>,
 ) => {
-  const { villageId, targetTileId, originTileId, troops } = event;
+  const { type, villageId, targetTileId, originTileId, troops } = event;
+
+  // Troops are as fast on their way home as they were when they left it.
+  const isReturning = type === 'troopMovementReturn';
 
   const { effects, mapSize, heroSpeed } = database.selectObject({
     sql: selectTroopTravelDurationInputsQuery,
@@ -76,8 +79,8 @@ export const getTravelDuration = (
     schema: troopTravelDurationInputsRowSchema,
   })!;
   return calculateTravelDuration({
-    targetTileId,
-    originTileId,
+    targetTileId: isReturning ? originTileId : targetTileId,
+    originTileId: isReturning ? targetTileId : originTileId,
     mapSize,
     troops,
     effects,

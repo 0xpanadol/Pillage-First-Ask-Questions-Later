@@ -223,6 +223,15 @@ export const createAnimalCageProductionEventMock = (
   });
 };
 
+export const createArtifactActivationEventMock = (
+  overrides: Partial<GameEvent<'artifactActivation'>> = {},
+): GameEvent<'artifactActivation'> => {
+  return createGameEventMock('artifactActivation', {
+    itemId: 10_001,
+    ...overrides,
+  });
+};
+
 export const createHuntersLodgeHuntEventMock = (
   overrides: Partial<GameEvent<'huntersLodgeHunt'>> = {},
 ): GameEvent<'huntersLodgeHunt'> => {

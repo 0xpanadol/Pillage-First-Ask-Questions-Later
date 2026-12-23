@@ -248,6 +248,15 @@ export const updateWheatProductionByTroopsAndTileIdEffectQuery = `
     AND tile_id = $tile_id;
 `;
 
+export const deleteArtifactEffectsQuery = `
+  DELETE FROM effects
+  WHERE
+    tile_id = $tile_id
+    AND source_id = (
+      SELECT id FROM effect_source_ids WHERE source = 'artifact'
+    );
+`;
+
 export const deleteBuildingEffectsQuery = `
   DELETE FROM effects
   WHERE

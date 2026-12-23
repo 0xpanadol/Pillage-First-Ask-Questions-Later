@@ -26,6 +26,7 @@ export const eventsCacheKey = 'events';
 export const scheduledBuildingUpgradesCacheKey = 'scheduled-building-upgrades';
 export const mapMarkersCacheKey = 'map-markers';
 export const artifactsInVicinityCacheKey = 'artifacts-in-vicinity';
+export const treasuryArtifactsCacheKey = 'treasury-artifacts';
 export const adventurePointsCacheKey = 'adventure-points';
 export const gatherersHutExpeditionsCacheKey = 'gatherers-hut-expeditions';
 export const bookmarksCacheKey = 'bookmarks';

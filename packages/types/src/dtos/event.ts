@@ -8,6 +8,7 @@ import {
   heroOasisAnimalActionSchema,
   scoutingTargetSchema,
 } from '../models/game-event';
+import { heroItemSchema } from '../models/hero-item';
 import { resourceBundleSchema, resourcesSchema } from '../models/resource';
 import {
   nonEmptyTroopAmountsSchema,
@@ -136,6 +137,11 @@ export const createEventDtoSchema = z.discriminatedUnion('type', [
     ...villageEventSchema,
     batchId: z.string().min(1),
     amount: z.int().positive(),
+  }),
+  z.strictObject({
+    type: z.literal('artifactActivation'),
+    ...villageEventSchema,
+    itemId: heroItemSchema.shape.id,
   }),
   z.strictObject({
     type: z.literal('huntersLodgeHunt'),

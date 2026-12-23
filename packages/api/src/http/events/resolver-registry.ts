@@ -1,6 +1,7 @@
 import type { GameEventType } from '@pillage-first/types/models/game-event';
 import type { EventResolver } from './resolver';
 import { animalCageProductionResolver } from './resolvers/animal-cage-production-resolver';
+import { artifactActivationResolver } from './resolvers/artifact-activation-resolver';
 import { buildingConstructionResolver } from './resolvers/building-construction-resolver';
 import { buildingDestructionResolver } from './resolvers/building-destruction-resolver';
 import { buildingLevelChangeResolver } from './resolvers/building-level-change-resolver';
@@ -50,6 +51,7 @@ const gameEventResolvers: GameEventResolverMap = {
   unitImprovement: unitImprovementResolver,
   animalCageProduction: animalCageProductionResolver,
   trapperCageProduction: trapperCageProductionResolver,
+  artifactActivation: artifactActivationResolver,
   huntersLodgeHunt: huntersLodgeHuntResolver,
   gatherersHutGatheringTrip: gatherersHutGatheringTripResolver,
   resourceTransfer: resourceTransferResolver,

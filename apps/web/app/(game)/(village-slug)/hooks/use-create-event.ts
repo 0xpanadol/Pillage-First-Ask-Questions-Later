@@ -26,7 +26,11 @@ export const useCreateEvent = <T extends GameEventType>(eventType: T) => {
   const { currentVillage } = useCurrentVillage();
   const { apiClient } = use(ApiContext);
 
-  const { mutate: createEvent } = useMutation<void, Error, SendEventArgs<T>>({
+  const { mutate: createEvent, isPending } = useMutation<
+    void,
+    Error,
+    SendEventArgs<T>
+  >({
     mutationFn: async (args) => {
       const { cachesToClearImmediately: _, ...eventBody } = args;
 
@@ -56,5 +60,6 @@ export const useCreateEvent = <T extends GameEventType>(eventType: T) => {
 
   return {
     createEvent,
+    isPending,
   };
 };

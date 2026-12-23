@@ -1,3 +1,18 @@
+## Version 0.4.103
+
+#### Dec 23, 2026
+
+- [Feature] Artifacts now work. Place one in the Treasury of a village and the whole village benefits from it as soon as
+  it's activated. The rarer the artifact, the larger the Treasury has to be.
+- [Feature] Artifacts aren't safe forever. Your hero takes the artifact back if its Treasury gets too small, and whoever
+  conquers the village gets the artifact as well.
+- [UIUXImprovement] The Treasury now only lists artifacts of other players, together with their owner, their effect and
+  the Treasury level you need for them. You can filter them by effect and rarity.
+- [UIUXImprovement] The village overview now shows the artifact of your village, and your hero's inventory tells you what
+  you need to use the ones you have.
+- [BugFix] Troops are now as fast on their way home as they were on their way there. Tournament Squares used to speed up
+  only one of the two.
+
 ## Version 0.4.102
 
 #### Dec 23, 2026

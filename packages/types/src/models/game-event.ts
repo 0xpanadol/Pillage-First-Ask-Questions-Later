@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { type Building, buildingIdSchema } from './building';
 import type { BuildingField } from './building-field';
 import type { TroopTrainingDurationEffectId } from './effect';
+import type { HeroItem } from './hero-item';
 import type { ResourceBundle, Resources } from './resource';
 import type { Tile } from './tile';
 import type { TroopAmounts } from './troop';
@@ -48,6 +49,10 @@ type AnimalCageProductionEvent = {
 type TrapperCageProductionEvent = {
   batchId: string;
   amount: number;
+};
+
+type ArtifactActivationEvent = {
+  itemId: HeroItem['id'];
 };
 
 type HuntersLodgeHuntEvent = {
@@ -152,6 +157,7 @@ export const gameEventTypeSchema = z.enum([
   'unitImprovement',
   'animalCageProduction',
   'trapperCageProduction',
+  'artifactActivation',
   'huntersLodgeHunt',
   'gatherersHutGatheringTrip',
   'oasisRepopulation',
@@ -184,6 +190,7 @@ export type GameEventTypeToEventArgsMap<T extends GameEventType> = {
   unitImprovement: UnitImprovementEvent & VillageGameEvent;
   animalCageProduction: AnimalCageProductionEvent & VillageGameEvent;
   trapperCageProduction: TrapperCageProductionEvent & VillageGameEvent;
+  artifactActivation: ArtifactActivationEvent & VillageGameEvent;
   huntersLodgeHunt: HuntersLodgeHuntEvent & VillageGameEvent;
   gatherersHutGatheringTrip: GatherersHutGatheringTripEvent & VillageGameEvent;
   troopMovementReinforcements: BaseTroopMovementEvent & VillageGameEvent;

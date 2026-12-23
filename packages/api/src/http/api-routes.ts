@@ -1,5 +1,10 @@
 import { match } from 'path-to-regexp';
 import {
+  getArtifactsAroundVillage,
+  getPlayerTreasuryArtifacts,
+  removeTreasuryArtifact,
+} from './controllers/artifact-controllers';
+import {
   getBookmarks,
   updateBookmark,
 } from './controllers/bookmark-controllers';
@@ -179,7 +184,6 @@ import {
   getVillageCulturePoints,
   rearrangeBuildingFields,
 } from './controllers/village-controllers';
-import { getArtifactsAroundVillage } from './controllers/world-items-controllers';
 import { createRoute, type Route } from './route';
 
 export const apiRoutes = [
@@ -314,8 +318,10 @@ export const apiRoutes = [
   createRoute(getMapFilters),
   createRoute(updateMapFilter),
 
-  // World Items
+  // Artifacts
   createRoute(getArtifactsAroundVillage),
+  createRoute(getPlayerTreasuryArtifacts),
+  createRoute(removeTreasuryArtifact),
 
   // Bookmarks
   createRoute(getBookmarks),

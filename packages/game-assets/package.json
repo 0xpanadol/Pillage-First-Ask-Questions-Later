@@ -54,6 +54,9 @@
     "./loot-tables": {
       "default": "./src/loot-tables.ts"
     },
+    "./utils/artifacts": {
+      "default": "./src/utils/artifacts.ts"
+    },
     "./utils/troops": {
       "default": "./src/utils/troops.ts"
     },

@@ -165,6 +165,12 @@ export const isTrapperCageProductionEvent = (
   return event.type === 'trapperCageProduction';
 };
 
+export const isArtifactActivationEvent = (
+  event: GameEvent,
+): event is GameEvent<'artifactActivation'> => {
+  return event.type === 'artifactActivation';
+};
+
 export const isHuntersLodgeHuntEvent = (
   event: GameEvent,
 ): event is GameEvent<'huntersLodgeHunt'> => {

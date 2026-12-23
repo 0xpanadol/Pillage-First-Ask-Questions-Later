@@ -66,6 +66,9 @@
     "./dtos/loyalty": {
       "default": "./src/dtos/loyalty.ts"
     },
+    "./dtos/artifact": {
+      "default": "./src/dtos/artifact.ts"
+    },
     "./dtos/brewery": {
       "default": "./src/dtos/brewery.ts"
     },

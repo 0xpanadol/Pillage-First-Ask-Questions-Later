@@ -39,6 +39,7 @@ import {
   selectVillageBuildingLevelQuery,
   selectVillageTileIdQuery,
 } from '../queries/village-queries';
+import { returnArtifactOfDamagedTreasury } from './artifacts';
 import { updatePlayerCulturePointsAt } from './culture-points';
 import { materializeLoyaltyAt } from './loyalty';
 import { updateOasisEffectsForVillage } from './oasis';
@@ -624,6 +625,10 @@ export const applyBuildingLevelChange = (
     updateOasisEffectsForVillage(database, villageId);
   }
 
+  if (buildingId === 'TREASURY') {
+    returnArtifactOfDamagedTreasury(database, villageId, level, resolvesAt);
+  }
+
   const hasCapacityEffects = effects.some(({ effectId }) => {
     return effectId === 'warehouseCapacity' || effectId === 'granaryCapacity';
   });
@@ -683,6 +688,10 @@ export const destroyBuilding = (
 
   if (buildingId === 'WATERWORKS') {
     updateOasisEffectsForVillage(database, villageId);
+  }
+
+  if (buildingId === 'TREASURY') {
+    returnArtifactOfDamagedTreasury(database, villageId, 0, resolvesAt);
   }
 
   // Resources that no longer fit are lost.

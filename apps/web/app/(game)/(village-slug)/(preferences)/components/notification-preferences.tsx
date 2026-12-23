@@ -103,6 +103,11 @@ const PerEventNotificationMatrix = ({
           label: t('Hunting party returned'),
         },
         {
+          id: 'event-resolved:artifactActivation',
+          label: t('Artifact activated'),
+          browserEnabledByDefault: true,
+        },
+        {
           id: 'scheduled-building-construction-cancelled',
           label: t('Queued construction cancelled'),
         },
@@ -162,6 +167,10 @@ const PerEventNotificationMatrix = ({
         {
           id: 'event-started:animalCageProduction',
           label: t('Animal cages queued'),
+        },
+        {
+          id: 'event-started:artifactActivation',
+          label: t('Artifact activation started'),
         },
       ],
     },

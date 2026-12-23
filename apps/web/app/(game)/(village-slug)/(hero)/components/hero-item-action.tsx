@@ -1,14 +1,18 @@
 import { type ComponentType, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { getRequiredTreasuryLevel } from '@pillage-first/game-assets/utils/artifacts';
 import type { HeroItem } from '@pillage-first/types/models/hero-item';
 import { ItemAmountButton } from 'app/(game)/(village-slug)/(hero)/components/item-amount-button';
 import { useHeroItemActions } from 'app/(game)/(village-slug)/(hero)/hooks/use-hero-item-actions';
+import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
 import { useHero } from 'app/(game)/(village-slug)/hooks/use-hero';
 import { useLoyalty } from 'app/(game)/(village-slug)/hooks/use-loyalty';
 import { usePlayerVillageListing } from 'app/(game)/(village-slug)/hooks/use-player-village-listing';
 import { Text } from 'app/components/text';
 import { Button } from 'app/components/ui/button';
 import { ConfirmationDialog } from 'app/components/ui/confirmation-dialog';
+import { buttonVariants } from 'app/components/ui/cvas/button-cva';
 
 type HeroItemActionProps = {
   item: HeroItem;
@@ -158,6 +162,39 @@ const BookOfWisdomAction = ({ item }: HeroItemActionProps) => {
   );
 };
 
+const ArtifactAction = ({ item }: HeroItemActionProps) => {
+  const { t } = useTranslation();
+  const { currentVillage } = useCurrentVillage();
+
+  const requiredLevel = getRequiredTreasuryLevel(item);
+  const treasury = currentVillage.buildingFields.find(
+    ({ buildingId, level }) => {
+      return buildingId === 'TREASURY' && level >= requiredLevel;
+    },
+  );
+
+  if (!treasury) {
+    return (
+      <Text
+        variant="muted"
+        className="max-w-28 shrink-0 text-center text-xs leading-4"
+      >
+        {t('Requires Treasury level {{level}}', { level: requiredLevel })}
+      </Text>
+    );
+  }
+
+  return (
+    <Link
+      to={`../village/${treasury.id}?tab=artifacts`}
+      relative="path"
+      className={buttonVariants({ size: 'sm' })}
+    >
+      {t('BUILDINGS.TREASURY.NAME')}
+    </Link>
+  );
+};
+
 const actionByItemName: Partial<
   Record<HeroItem['name'], ComponentType<HeroItemActionProps>>
 > = {
@@ -169,11 +206,16 @@ const actionByItemName: Partial<
   LOYALTY_SEAL: LoyaltySealAction,
 };
 
+const getActionComponent = ({ name, slot, category }: HeroItem) => {
+  if (category === 'artifact') {
+    return ArtifactAction;
+  }
+
+  return slot === 'non-equipable' ? actionByItemName[name] : EquipItemAction;
+};
+
 export const HeroItemAction = ({ item, amount }: HeroItemActionProps) => {
-  const Action =
-    item.slot === 'non-equipable'
-      ? actionByItemName[item.name]
-      : EquipItemAction;
+  const Action = getActionComponent(item);
 
   return Action ? (
     <Action

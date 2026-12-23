@@ -31,6 +31,7 @@ import {
   tradeRoutesCacheKey,
   trappedTroopsCacheKey,
   trapperCagesCacheKey,
+  treasuryArtifactsCacheKey,
   troopMovementsCacheKey,
   unitImprovementCacheKey,
   unitResearchCacheKey,
@@ -115,6 +116,9 @@ export const cachesToClearOnResolve: Handlers = {
         ? affectedTileIds.map((tileId) => [loyaltyCacheKey, tileId])
         : []),
       ...(buildingId === 'BREWERY' ? [[breweryCacheKey]] : []),
+      ...(buildingId === 'TREASURY'
+        ? [[treasuryArtifactsCacheKey], [heroInventoryCacheKey]]
+        : []),
       ...(buildingId === 'TRAPPER'
         ? affectedVillageIds.map((villageId) => [
             trapperCagesCacheKey,
@@ -142,6 +146,9 @@ export const cachesToClearOnResolve: Handlers = {
         ? affectedTileIds.map((tileId) => [loyaltyCacheKey, tileId])
         : []),
       ...(buildingId === 'BREWERY' ? [[breweryCacheKey]] : []),
+      ...(buildingId === 'TREASURY'
+        ? [[treasuryArtifactsCacheKey], [heroInventoryCacheKey]]
+        : []),
       ...(buildingId === 'TRAPPER'
         ? affectedVillageIds.map((villageId) => [
             trapperCagesCacheKey,
@@ -223,6 +230,7 @@ export const cachesToClearOnResolve: Handlers = {
       // Buildings can be destroyed and whole villages can be lost or conquered.
       [culturePointsCacheKey],
       [breweryCacheKey],
+      [treasuryArtifactsCacheKey],
       [eventsCacheKey],
       [scheduledBuildingUpgradesCacheKey],
       [villageListingCacheKey],
@@ -262,6 +270,13 @@ export const cachesToClearOnResolve: Handlers = {
   },
   unitImprovement: () => {
     return [[unitImprovementCacheKey], [eventsCacheKey, 'unitImprovement']];
+  },
+  artifactActivation: () => {
+    return [
+      [treasuryArtifactsCacheKey],
+      [currentVillageCacheKey],
+      [effectsCacheKey],
+    ];
   },
   animalCageProduction: ({ affectedVillageIds }) => {
     return [

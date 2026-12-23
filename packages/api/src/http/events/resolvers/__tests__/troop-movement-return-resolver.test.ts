@@ -4,7 +4,11 @@ import {
   getTestVillage,
   prepareTestDatabase,
 } from '@pillage-first/api/testing';
-import { createTroopMovementReturnEventMock } from '@pillage-first/mocks/event';
+import {
+  createTroopMovementReinforcementsEventMock,
+  createTroopMovementReturnEventMock,
+} from '@pillage-first/mocks/event';
+import { setupActiveArtifact } from '../../../../utils/__tests__/artifact-helpers';
 import { getCreationRules } from '../../../../utils/__tests__/event-resolver-helpers';
 import { createEvents } from '../../../../utils/create-event';
 import { getTileIdByCoordinates } from './troop-movement-helpers';
@@ -23,6 +27,44 @@ describe('creation validation', () => {
         }),
       ).validate(Date.now()),
     ).toStrictEqual([]);
+  });
+});
+
+describe('event duration', () => {
+  test('is as short as the way there, no matter what made it shorter', async () => {
+    using database = await prepareTestDatabase();
+    const village = getTestVillage(database);
+    const troops = { LEGIONNAIRE: 1 };
+    const targetTileId = getTileIdByCoordinates(database, { x: 30, y: 30 });
+
+    const getDuration = () => {
+      return getCreationRules(
+        database,
+        createTroopMovementReturnEventMock({
+          villageId: village.id,
+          originTileId: targetTileId,
+          targetTileId: village.tileId,
+          originalMovementType: 'troopMovementReinforcements',
+          troops,
+        }),
+      ).duration(0);
+    };
+    const regularDuration = getDuration();
+
+    setupActiveArtifact(database, village, 'RARE_ARTIFACT_UNIT_SPEED', 0);
+
+    expect(getDuration()).toBeCloseTo(regularDuration / 1.15);
+    expect(getDuration()).toBe(
+      getCreationRules(
+        database,
+        createTroopMovementReinforcementsEventMock({
+          villageId: village.id,
+          originTileId: village.tileId,
+          targetTileId,
+          troops,
+        }),
+      ).duration(0),
+    );
   });
 });
 
