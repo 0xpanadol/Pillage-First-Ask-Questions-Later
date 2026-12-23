@@ -257,7 +257,13 @@ describe('a horse drinking trough', () => {
     setTestIdleTroops(database, 'EQUITES_CAESARIS', 5000, home.tileId);
     setTroopUpkeep(database, home.tileId, 15_000);
 
-    attack(database, npc, home.tileId, { GAUL_CATAPULT: 500, SWORDSMAN: 500 });
+    attack(
+      database,
+      npc,
+      home.tileId,
+      { GAUL_CATAPULT: 500, SWORDSMAN: 500 },
+      { catapultTargets: ['HORSE_DRINKING_TROUGH'] },
+    );
 
     const survivors = getTroops(database, home.tileId);
     const level = getVillageBuildingLevel(
