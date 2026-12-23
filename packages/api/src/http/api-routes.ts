@@ -146,6 +146,13 @@ import {
 } from './controllers/statistics-controllers';
 import { getVillageStorage } from './controllers/storage-controllers';
 import {
+  acceptNearbyTradeOffer,
+  deleteTradeOffer,
+  listNearbyTradeOffers,
+  listTradeOffers,
+  postTradeOffer,
+} from './controllers/trade-offer-controllers';
+import {
   disbandTrappedTroops,
   getTrappedTroops,
   getTrapperCageStats,
@@ -290,6 +297,11 @@ export const apiRoutes = [
   createRoute(listTradeRoutes),
   createRoute(setTradeRoutePaused),
   createRoute(deleteTradeRoute),
+  createRoute(listNearbyTradeOffers),
+  createRoute(acceptNearbyTradeOffer),
+  createRoute(listTradeOffers),
+  createRoute(postTradeOffer),
+  createRoute(deleteTradeOffer),
 
   // Map Filters
   createRoute(getMapFilters),

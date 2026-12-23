@@ -6,6 +6,7 @@ import {
 import type { Unit } from '@pillage-first/types/models/unit';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { isScout } from '@pillage-first/utils/game/scouting';
+import { randomFloat } from '@pillage-first/utils/math';
 import { selectHomeTroopsQuery } from '../queries/npc-queries';
 import { troopAmountsJsonSchema } from './zod/npc-schemas';
 
@@ -37,9 +38,9 @@ export const getHomeTroops = (
 export const pickTroops = (
   troops: TroopAmounts,
   isSuitable: (unit: Unit) => boolean,
-  [minShare, maxShare]: readonly [min: number, max: number],
+  shareInterval: readonly [min: number, max: number],
 ): TroopAmounts => {
-  const share = minShare + Math.random() * (maxShare - minShare);
+  const share = randomFloat(...shareInterval);
   const pickedTroops: TroopAmounts = {};
 
   for (const [unitId, amount] of troopEntries(troops)) {

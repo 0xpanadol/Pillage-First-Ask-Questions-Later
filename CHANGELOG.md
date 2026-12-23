@@ -1,3 +1,13 @@
+## Version 0.4.100
+
+#### Dec 23, 2026
+
+- [Feature] You can now trade with other players in your Marketplace. Browse offers of nearby players, filter and sort
+  them, and accept the ones you like. The better your reputation with a faction, the better its prices.
+- [Feature] You can now post your own trade offers. Nearby players look through them every few hours and accept those
+  that are worth it. You're notified once somebody does.
+- [BugFix] Factions that like you no longer wait until your beginner's protection ends before they send you gifts.
+
 ## Version 0.4.99
 
 #### Dec 23, 2026

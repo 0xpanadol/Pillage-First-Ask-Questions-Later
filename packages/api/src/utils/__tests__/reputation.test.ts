@@ -128,8 +128,15 @@ describe('hostile acts', () => {
   });
 });
 
-describe('gifts', () => {
-  test('of the player are remembered', async () => {
+describe('resources sent by the player', () => {
+  test.each([
+    {
+      type: 'gifts',
+      isTraded: false,
+      gain: Math.floor(520 / GIFTED_RESOURCES_PER_REPUTATION_POINT),
+    },
+    { type: 'traded resources', isTraded: true, gain: 0 },
+  ])('$type change reputation by $gain', async ({ isTraded, gain }) => {
     using database = await prepareTestDatabase();
     const { home, enemy } = setup(database);
 
@@ -150,13 +157,12 @@ describe('gifts', () => {
       merchantAmount: 1,
       repeatRemaining: 0,
       repeatResources: { wood: 300, clay: 200, iron: 0, wheat: 20 },
+      ...(isTraded && { tradeOfferVillageId: enemy.id }),
     });
 
     const [transfer] = getEvents(database, 'resourceTransfer');
     resolveEvent(database, transfer.id);
 
-    expect(getReputation(database, 'npc7')).toBe(
-      START + Math.floor(520 / GIFTED_RESOURCES_PER_REPUTATION_POINT),
-    );
+    expect(getReputation(database, 'npc7')).toBe(START + gain);
   });
 });

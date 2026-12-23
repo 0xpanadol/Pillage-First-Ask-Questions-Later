@@ -36,6 +36,30 @@ export const NPC_MIN_ARMY_SIZE = 5;
 
 export const NPC_SCOUTING_CHANCE = 0.15;
 
+export const NPC_NEARBY_TRADE_OFFER_AMOUNT = 40;
+export const NPC_TRADE_OFFER_MIN_DURATION = 2 * HOUR_IN_MILLISECONDS;
+export const NPC_TRADE_OFFER_MAX_DURATION = 24 * HOUR_IN_MILLISECONDS;
+
+// NPC players never offer more than this share of what they have.
+export const NPC_MAX_TRADED_STOCK_SHARE = 0.5;
+export const npcTradeAmountShare = [0.2, 1] as const;
+
+// How many NPC players consider an offer of the player each time they act.
+export const NPC_MAX_BUYERS_PER_TRADE_OFFER = 3;
+
+// How much NPC players want to receive for each resource they give away.
+// Factions that aren't listed don't trade with the player.
+export const npcTradeRatios = new Map<
+  ReputationLevel,
+  readonly [min: number, max: number]
+>([
+  ['neutral', [1.2, 2]],
+  ['friendly', [1.1, 1.6]],
+  ['respected', [1, 1.4]],
+  ['honored', [0.9, 1.2]],
+  ['ecstatic', [0.8, 1.1]],
+]);
+
 type AggressionRules = {
   // How likely it is for a village to be targeted each time NPC players act.
   offensiveChance: number;

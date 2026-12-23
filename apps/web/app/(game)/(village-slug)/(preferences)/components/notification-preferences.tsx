@@ -62,6 +62,10 @@ const PerEventNotificationMatrix = ({
           id: 'gift-sent',
           label: t('Gift from an ally'),
         },
+        {
+          id: 'trade-offer-accepted',
+          label: t('One of your trade offers was accepted'),
+        },
       ],
     },
     {

@@ -96,6 +96,7 @@ import createScoutingReportUnitsTable from '../schemas/scouting-report-units-sch
 import createScoutingReportsTable from '../schemas/scouting-reports-schema.sql?raw';
 import createServersTable from '../schemas/servers-schema.sql?raw';
 import createTilesTable from '../schemas/tiles-schema.sql?raw';
+import createTradeOffersTable from '../schemas/trade-offers-schema.sql?raw';
 import createTradeReportsTable from '../schemas/trade-reports-schema.sql?raw';
 import createTradeRoutesTable from '../schemas/trade-routes-schema.sql?raw';
 import createTrappedTroopsTable from '../schemas/trapped-troops-schema.sql?raw';
@@ -416,6 +417,7 @@ export const migrateAndSeed = (
     // Events
     db.execMulti({ sql: createEventsTable });
     db.execMulti({ sql: createTradeRoutesTable });
+    db.execMulti({ sql: createTradeOffersTable });
     eventsSeeder(db, server);
 
     // Scheduled building upgrades

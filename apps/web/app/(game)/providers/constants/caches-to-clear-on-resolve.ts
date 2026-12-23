@@ -15,6 +15,7 @@ import {
   heroInventoryCacheKey,
   heroLoadoutCacheKey,
   loyaltyCacheKey,
+  nearbyTradeOffersCacheKey,
   oasisAnimalFinderCacheKey,
   occupiableOasisInRangeCacheKey,
   questsCacheKey,
@@ -24,6 +25,7 @@ import {
   sentReinforcementsCacheKey,
   tilesCacheKey,
   tileTroopsCacheKey,
+  tradeOffersCacheKey,
   tradeRoutesCacheKey,
   trappedTroopsCacheKey,
   trapperCagesCacheKey,
@@ -72,6 +74,7 @@ const getBattleQueryKeys = ({
     [troopMovementsCacheKey],
     [oasisAnimalFinderCacheKey],
     [reputationsCacheKey],
+    [nearbyTradeOffersCacheKey],
     ...getVillageUnitCountQueryKeys(affectedVillageIds),
     ...affectedVillageIds.flatMap((villageId) => [
       [woundedTroopsCacheKey, villageId],
@@ -219,6 +222,7 @@ export const cachesToClearOnResolve: Handlers = {
       [scheduledBuildingUpgradesCacheKey],
       [villageListingCacheKey],
       [tradeRoutesCacheKey],
+      [tradeOffersCacheKey],
       [farmListsCacheKey],
     ];
   },
@@ -338,10 +342,9 @@ export const cachesToClearOnResolve: Handlers = {
       [troopMovementsCacheKey],
       ...getVillageUnitCountQueryKeys(affectedVillageIds),
       ...affectedTileIds.map((tileId) => [villageTroopsCacheKey, tileId]),
-      ...affectedVillageIds.map((villageId) => [
-        eventsCacheKey,
-        'resourceTransfer',
-        villageId,
+      ...affectedVillageIds.flatMap((villageId) => [
+        [eventsCacheKey, 'resourceTransfer', villageId],
+        [tradeOffersCacheKey, villageId],
       ]),
     ];
   },

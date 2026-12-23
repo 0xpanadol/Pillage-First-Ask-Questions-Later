@@ -1,4 +1,4 @@
-import { BEGINNERS_PROTECTION_DURATION } from '@pillage-first/game-assets/npc';
+import { NPC_ACTIVITY_MAX_INTERVAL } from '@pillage-first/game-assets/npc';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import type { Server } from '@pillage-first/types/models/server';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
@@ -20,11 +20,10 @@ export const eventsSeeder = (
     GameEvent['villageId'] | null,
     string | null,
   ][] = [
-    // NPC players start acting once the player isn't protected anymore.
     [
       'npcActivity',
       createdAt,
-      BEGINNERS_PROTECTION_DURATION / configuration.speed,
+      NPC_ACTIVITY_MAX_INTERVAL / configuration.speed,
       null,
       null,
     ],

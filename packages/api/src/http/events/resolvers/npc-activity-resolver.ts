@@ -10,6 +10,7 @@ import {
   recallNpcReinforcements,
   sendNpcGift,
 } from '../../../utils/npc-support';
+import { buyFromPlayer } from '../../../utils/npc-trade';
 import { getServerSpeed } from '../../../utils/server';
 import { coercedBooleanSchema } from '../../../utils/zod/primitive-schemas';
 import { defineEventResolver } from '../resolver';
@@ -41,6 +42,7 @@ export const npcActivityResolver = defineEventResolver<'npcActivity'>(
       playerVillages,
       resolvesAt,
     );
+    const sellers = buyFromPlayer(database, createEvents, resolvesAt);
     const targetedVillages = launchNpcOffensives(
       database,
       createEvents,
@@ -54,9 +56,11 @@ export const npcActivityResolver = defineEventResolver<'npcActivity'>(
       startsAt: resolvesAt,
     });
 
-    const affectedVillages = giftedVillage
-      ? [...targetedVillages, giftedVillage]
-      : targetedVillages;
+    const affectedVillages = [
+      ...targetedVillages,
+      ...sellers,
+      ...(giftedVillage ? [giftedVillage] : []),
+    ];
 
     return {
       affectedVillageIds: [

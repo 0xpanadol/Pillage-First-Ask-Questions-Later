@@ -538,14 +538,35 @@ const getIncomingNotification = (
     };
   }
 
+  const body = t('Merchants are on their way from coordinates ({{x}}|{{y}})', {
+    x,
+    y,
+  });
+
+  if (event.tradeOfferVillageId === undefined) {
+    return {
+      id: 'gift-sent',
+      info: {
+        toastTitle: t('A gift is on its way to {{villageName}}', {
+          villageName,
+        }),
+        body,
+      },
+    };
+  }
+
+  // The player already knows about offers that they accepted themselves.
+  if (event.tradeOfferVillageId !== event.targetVillageId) {
+    return;
+  }
+
   return {
-    id: 'gift-sent',
+    id: 'trade-offer-accepted',
     info: {
-      toastTitle: t('A gift is on its way to {{villageName}}', { villageName }),
-      body: t('Merchants are on their way from coordinates ({{x}}|{{y}})', {
-        x,
-        y,
+      toastTitle: t('A trade offer of {{villageName}} was accepted', {
+        villageName,
       }),
+      body,
     },
   };
 };

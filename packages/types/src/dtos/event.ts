@@ -66,6 +66,7 @@ const resourceTransferEventSchema = {
   merchantAmount: z.int().positive(),
   repeatRemaining: z.number().int().min(0).max(4),
   repeatResources: resourcesSchema,
+  tradeOfferVillageId: z.int().positive().optional(),
 };
 
 const troopTrainingDurationEffectIdSchema = effectIdSchema.extract([

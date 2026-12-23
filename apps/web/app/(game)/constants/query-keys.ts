@@ -54,4 +54,6 @@ export const trapperCagesCacheKey = 'trapper-cages';
 export const trappedTroopsCacheKey = 'trapped-troops';
 export const culturePointsCacheKey = 'culture-points';
 export const tradeRoutesCacheKey = 'trade-routes';
+export const tradeOffersCacheKey = 'trade-offers';
+export const nearbyTradeOffersCacheKey = 'nearby-trade-offers';
 export const gameplaySettingsCacheKey = 'gameplay-settings';

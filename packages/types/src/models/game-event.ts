@@ -86,6 +86,8 @@ type BaseMerchantMovementEvent = BaseMerchantRouteEvent & {
   merchantAmount: number;
   repeatRemaining: number;
   repeatResources: Resources;
+  // Village whose trade offer is being fulfilled. Everything else is a gift.
+  tradeOfferVillageId?: Village['id'];
 };
 
 type TradeRouteEvent = {

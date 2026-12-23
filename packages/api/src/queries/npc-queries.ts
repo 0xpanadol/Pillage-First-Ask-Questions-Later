@@ -38,6 +38,12 @@ export const selectPlayerVillageQuery = `
 
 // Tiles are numbered row by row, so a range of them narrows down the villages
 // before their coordinates are looked up.
+export const isNpcVillageWithinReach = `
+  v.tile_id BETWEEN $first_tile_id AND $last_tile_id
+  AND v.player_id <> $player_id
+  AND (t.x - $x) * (t.x - $x) + (t.y - $y) * (t.y - $y) <= $reach * $reach
+`;
+
 export const selectNpcNeighboursQuery = `
   SELECT
     v.id,
@@ -54,10 +60,7 @@ export const selectNpcNeighboursQuery = `
       CROSS JOIN faction_reputation fr
         ON fr.player_id = $player_id
         AND fr.target_faction_id = p.faction_id
-  WHERE
-    v.tile_id BETWEEN $first_tile_id AND $last_tile_id
-    AND v.player_id <> $player_id
-    AND (t.x - $x) * (t.x - $x) + (t.y - $y) * (t.y - $y) <= $reach * $reach;
+  WHERE ${isNpcVillageWithinReach};
 `;
 
 export const selectHomeTroopsQuery = `

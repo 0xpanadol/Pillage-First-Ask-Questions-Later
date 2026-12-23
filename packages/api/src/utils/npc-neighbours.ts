@@ -34,29 +34,34 @@ export const getPlayerVillage = (database: DbFacade, villageId: number) => {
   });
 };
 
-export const getNpcNeighbours = (database: DbFacade, { x, y }: Coordinates) => {
+// NPC players only deal with villages of the player that are close to them.
+export const getNpcReachBindings = (
+  database: DbFacade,
+  { x, y }: Coordinates,
+) => {
   const mapSize = database.selectValue({
     sql: 'SELECT map_size FROM servers;',
     schema: mapSizeSchema,
   })!;
   const reach = Math.floor(mapSize * NPC_REACH);
 
+  return {
+    $player_id: PLAYER_ID,
+    $x: x,
+    $y: y,
+    $reach: reach,
+    $first_tile_id: coordinatesToTileId(
+      { x: x - reach, y: y + reach },
+      mapSize,
+    ),
+    $last_tile_id: coordinatesToTileId({ x: x + reach, y: y - reach }, mapSize),
+  };
+};
+
+export const getNpcNeighbours = (database: DbFacade, { x, y }: Coordinates) => {
   const neighbours = database.selectObjects({
     sql: selectNpcNeighboursQuery,
-    bind: {
-      $player_id: PLAYER_ID,
-      $x: x,
-      $y: y,
-      $reach: reach,
-      $first_tile_id: coordinatesToTileId(
-        { x: x - reach, y: y + reach },
-        mapSize,
-      ),
-      $last_tile_id: coordinatesToTileId(
-        { x: x + reach, y: y - reach },
-        mapSize,
-      ),
-    },
+    bind: getNpcReachBindings(database, { x, y }),
     schema: npcNeighbourRowSchema,
   });
 

@@ -1,7 +1,7 @@
 import type { VillageOption } from '../utils/villages';
 
 type VillageLabelProps = {
-  village: VillageOption;
+  village: Pick<VillageOption, 'name' | 'coordinates'>;
 };
 
 export const VillageLabel = ({ village }: VillageLabelProps) => {

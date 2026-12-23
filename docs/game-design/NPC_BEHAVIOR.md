@@ -14,16 +14,16 @@ All numbers live in [npc.ts](../../packages/game-assets/src/npc.ts),
 Every NPC player belongs to a faction, and each faction has its own opinion of the player. It's a number between 0 and
 64,000 that decides if a faction helps, ignores or attacks the player.
 
-| Reputation | Starts at | Behavior                       |
-|------------|-----------|--------------------------------|
-| Ecstatic   | 63,000    | sends reinforcements and gifts |
-| Honored    | 57,000    | sends reinforcements and gifts |
-| Respected  | 48,000    | sends reinforcements and gifts |
-| Friendly   | 45,000    | sends reinforcements and gifts |
-| Neutral    | 42,000    | stays out of it                |
-| Unfriendly | 39,000    | raids                          |
-| Hostile    | 36,000    | raids and attacks              |
-| Hated      | 0         | raids and attacks              |
+| Reputation | Starts at | Behavior                               |
+|------------|-----------|----------------------------------------|
+| Ecstatic   | 63,000    | trades, sends reinforcements and gifts |
+| Honored    | 57,000    | trades, sends reinforcements and gifts |
+| Respected  | 48,000    | trades, sends reinforcements and gifts |
+| Friendly   | 45,000    | trades, sends reinforcements and gifts |
+| Neutral    | 42,000    | trades                                 |
+| Unfriendly | 39,000    | raids                                  |
+| Hostile    | 36,000    | raids and attacks                      |
+| Hated      | 0         | raids and attacks                      |
 
 What the player does to one village changes the opinion of its whole faction:
 
@@ -35,12 +35,12 @@ What the player does to one village changes the opinion of its whole faction:
 | Conquering or destroying a village      | -1,500              |
 | Sending resources to a village          | +1 per 50 resources |
 
-Scouts that nobody notices don't change anything, and neither does anything that happens at an oasis.
+Scouts that nobody notices don't change anything, and neither do trades or anything that happens at an oasis.
 
 ## 3. Beginner's protection and aggression
 
-New game worlds start with 72 hours of beginner's protection. Until it ends, nobody attacks the player. Allies aren't
-affected by it.
+New game worlds start with 72 hours of beginner's protection. Until it ends, nobody attacks the player. Gifts and
+trades aren't affected by it.
 
 After that, the aggression of other players decides how dangerous they are. It's picked when a game world is created and
 can be changed in Preferences at any time. Attacks that are already on their way aren't called back.
@@ -62,7 +62,8 @@ Each time they act:
 
 1. Allies whose help is no longer needed go home.
 2. One village of the player may receive a gift.
-3. Every village of the player may become the target of an attack, up to 5 at once.
+3. Trade offers of the player may be accepted.
+4. Every village of the player may become the target of an attack, up to 5 at once.
 
 Only villages within 30% of the size of the map take any notice of the player.
 
@@ -109,6 +110,11 @@ are fed by the village they protect, and return home the next time NPC players a
 A gift is 10 - 25% of the resources of an ally, limited by what its free merchants can carry. Gifts that wouldn't even
 fill a single merchant aren't sent.
 
+### Trading
+
+Everyone who has nothing against the player trades with them. The better the reputation, the better the prices. See
+[MARKETPLACE.md](MARKETPLACE.md) for details.
+
 ## 5. Garrisons and recovery
 
 The garrison of an NPC village depends on its tribe and its size, and is always the same for the same seed. Whenever a
@@ -127,6 +133,7 @@ the player don't recover on their own.
   [npc-recovery-resolver.ts](../../packages/api/src/http/events/resolvers/npc-recovery-resolver.ts) are the only two
   entry points.
 - [npc-offensives.ts](../../packages/api/src/utils/npc-offensives.ts) plans attacks and retaliation,
-  [npc-support.ts](../../packages/api/src/utils/npc-support.ts) reinforcements and gifts.
+  [npc-support.ts](../../packages/api/src/utils/npc-support.ts) reinforcements and gifts, and
+  [npc-trade.ts](../../packages/api/src/utils/npc-trade.ts) trades.
 - NPC troops travel, fight and carry loot through the same events and resolvers as troops of the player.
 - An attack can be launched from _Developer tools_ at any time, even during beginner's protection.

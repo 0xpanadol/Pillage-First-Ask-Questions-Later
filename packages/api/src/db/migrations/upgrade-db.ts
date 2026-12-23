@@ -52,6 +52,7 @@ import createReportTagsTable from '../schemas/report-tags-schema.sql?raw';
 import createScoutingReportAttackerUnitsTable from '../schemas/scouting-report-attacker-units-schema.sql?raw';
 import createScoutingReportStructuresTable from '../schemas/scouting-report-structures-schema.sql?raw';
 import createScoutingReportUnitsTable from '../schemas/scouting-report-units-schema.sql?raw';
+import createTradeOffersTable from '../schemas/trade-offers-schema.sql?raw';
 import createTradeRoutesTable from '../schemas/trade-routes-schema.sql?raw';
 import createTrappedTroopsTable from '../schemas/trapped-troops-schema.sql?raw';
 import createTrapperCagesTable from '../schemas/trapper-cages-schema.sql?raw';
@@ -1128,6 +1129,23 @@ export const upgradeDb = (
           $player_id: PLAYER_ID,
         },
       });
+
+      setupGlobalWriteTriggers(tx);
+    });
+  });
+
+  migrate('0.4.100', (db) => {
+    db.transaction((tx) => {
+      tx.execMulti({ sql: createTradeOffersTable });
+
+      // NPC players used to wait until the player wasn't protected anymore.
+      const speed = tx.selectValue({
+        sql: 'SELECT speed FROM servers',
+        schema: speedSchema,
+      })!;
+
+      tx.exec({ sql: "DELETE FROM events WHERE type = 'npcActivity';" });
+      eventsSeeder(tx, { createdAt: Date.now(), configuration: { speed } });
 
       setupGlobalWriteTriggers(tx);
     });

@@ -15,6 +15,9 @@
     "./dtos/combat": {
       "default": "./src/dtos/combat.ts"
     },
+    "./models/trade-offer": {
+      "default": "./src/models/trade-offer.ts"
+    },
     "./models/trade-route": {
       "default": "./src/models/trade-route.ts"
     },

@@ -49,7 +49,7 @@ const marketplaceVillageMerchantStatsWithTargetSchema = z.strictObject({
   targetVillageTileId: villageSchema.shape.tileId.nullable(),
 });
 
-const merchantMovementStatsSchema = z.strictObject({
+export const merchantMovementStatsSchema = z.strictObject({
   tribe: tribeSchema,
   mapSize: numberSchema,
   speed: speedSchema,
@@ -159,19 +159,11 @@ export const getMerchantAmount = (
   return Math.ceil(getTotalResourceAmount(resources) / merchantCapacity);
 };
 
-export const getMerchantMovementDurationByVillageId = (
-  database: DbFacade,
-  villageId: Village['id'],
+export const calculateMerchantMovementDuration = (
+  { tribe, mapSize, speed }: z.infer<typeof merchantMovementStatsSchema>,
   originTileId: number,
   targetTileId: number,
 ) => {
-  const { tribe, mapSize, speed } = database.selectObject({
-    sql: selectMerchantMovementStatsByVillageIdQuery,
-    bind: {
-      $village_id: villageId,
-    },
-    schema: merchantMovementStatsSchema,
-  })!;
   const { merchantSpeed } = merchantsMap.get(tribe)!;
 
   const distance = calculateDistanceBetweenTiles(
@@ -181,6 +173,23 @@ export const getMerchantMovementDurationByVillageId = (
   );
 
   return (distance / (merchantSpeed * speed)) * 3_600_000;
+};
+
+export const getMerchantMovementDurationByVillageId = (
+  database: DbFacade,
+  villageId: Village['id'],
+  originTileId: number,
+  targetTileId: number,
+) => {
+  const stats = database.selectObject({
+    sql: selectMerchantMovementStatsByVillageIdQuery,
+    bind: {
+      $village_id: villageId,
+    },
+    schema: merchantMovementStatsSchema,
+  })!;
+
+  return calculateMerchantMovementDuration(stats, originTileId, targetTileId);
 };
 
 export const getVillageMerchantStats = (

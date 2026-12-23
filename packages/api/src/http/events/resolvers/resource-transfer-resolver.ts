@@ -29,6 +29,7 @@ const resolveResourceTransfer: Resolver<GameEvent<'resourceTransfer'>> = (
     merchantAmount,
     repeatRemaining,
     repeatResources,
+    tradeOfferVillageId,
     resolvesAt,
   } = event;
 
@@ -112,11 +113,14 @@ const resolveResourceTransfer: Resolver<GameEvent<'resourceTransfer'>> = (
       targetTileId,
       resources,
     });
-    changeVillageFactionReputation(
-      database,
-      targetVillageId,
-      calculateGiftReputationGain(getTotalResourceAmount(resources)),
-    );
+
+    if (tradeOfferVillageId === undefined) {
+      changeVillageFactionReputation(
+        database,
+        targetVillageId,
+        calculateGiftReputationGain(getTotalResourceAmount(resources)),
+      );
+    }
   }
 
   if (ownsTargetVillage) {
@@ -190,7 +194,7 @@ export const resourceTransferResolver = defineEventResolver<'resourceTransfer'>(
         return ['Target village does not exist'];
       }
 
-      // NPC players only exchange gifts with the player.
+      // NPC players only send resources to the player.
       if (
         targetVillage.playerId !== village.playerId &&
         ![village.playerId, targetVillage.playerId].includes(PLAYER_ID)

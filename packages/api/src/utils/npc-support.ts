@@ -9,6 +9,7 @@ import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import type { Resources } from '@pillage-first/types/models/resource';
 import { getTroopAmount } from '@pillage-first/types/models/troop';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
+import { randomFloat } from '@pillage-first/utils/math';
 import {
   randomArrayElement,
   randomWeightedArrayElement,
@@ -147,10 +148,9 @@ const pickGift = (
 ): Resources => {
   const { currentWood, currentClay, currentIron, currentWheat } =
     calculateResourceSiteResourcesAt(database, tileId, timestamp);
-  const [minShare, maxShare] = npcGiftShare;
   const stock = currentWood + currentClay + currentIron + currentWheat;
   const share = Math.min(
-    minShare + Math.random() * (maxShare - minShare),
+    randomFloat(...npcGiftShare),
     stock > 0 ? capacity / stock : 0,
   );
 

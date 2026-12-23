@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import {
   calculateDistanceBetweenPoints,
   calculateProgressPercentage,
+  randomFloat,
   randomInt,
   roundToN,
   roundToNDecimalPoints,
@@ -72,5 +73,20 @@ describe('math utils', () => {
 
       expect(randomInt(2, 20)).toBe(20);
     });
+  });
+
+  describe(randomFloat, () => {
+    test.each([
+      [0, 0.5],
+      [0.5, 1.25],
+      [1, 2],
+    ])(
+      'should return a number in the requested range for %d',
+      (value, expected) => {
+        using _random = vi.spyOn(Math, 'random').mockReturnValue(value);
+
+        expect(randomFloat(0.5, 2)).toBe(expected);
+      },
+    );
   });
 });

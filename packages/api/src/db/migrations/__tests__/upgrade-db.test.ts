@@ -3,11 +3,13 @@ import { z } from 'zod';
 import { prepareTestDatabase } from '@pillage-first/api/testing';
 import {
   BEGINNERS_PROTECTION_DURATION,
+  NPC_ACTIVITY_MAX_INTERVAL,
   NPC_RECOVERY_INTERVAL,
 } from '@pillage-first/game-assets/npc';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { encodeAppVersionToDatabaseUserVersion } from '@pillage-first/utils/version';
 import { raid, setupVillages } from '../../../utils/__tests__/battle-helpers';
+import { getEvents } from '../../../utils/__tests__/npc-helpers';
 import { getGameplaySettings } from '../../../utils/gameplay-settings';
 import { occupyOasisForVillage } from '../../../utils/oasis';
 import { insertScoutingReport } from '../../../utils/report';
@@ -20,7 +22,11 @@ const selectTableTriggersQuery =
   "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = $table ORDER BY name;";
 
 // Tests start from the newest schema, so later changes are undone first.
+const undoTradeOffers = `
+  DROP TABLE trade_offers;
+`;
 const undoGameplaySettings = `
+  ${undoTradeOffers}
   DROP TABLE gameplay_settings;
   DELETE FROM events WHERE type = 'npcActivity';
 `;
@@ -229,7 +235,7 @@ describe(upgradeDb, () => {
       {
         type: 'npcActivity',
         starts_at: now,
-        duration: protectionDuration,
+        duration: NPC_ACTIVITY_MAX_INTERVAL / 3,
         village_id: null,
       },
       {
@@ -238,6 +244,27 @@ describe(upgradeDb, () => {
         duration: NPC_RECOVERY_INTERVAL / 3,
         village_id: npc.id,
       },
+    ]);
+  });
+
+  test('0.4.100 lets NPC players act while the player is still protected', async () => {
+    using database = await prepareTestDatabase();
+    const now = 1_000_000;
+    const expectedState = getTableState(database, 'trade_offers');
+
+    vi.useFakeTimers({ now });
+    database.execMulti({
+      sql: `
+        ${undoTradeOffers}
+        UPDATE events SET duration = ${BEGINNERS_PROTECTION_DURATION} WHERE type = 'npcActivity';
+      `,
+    });
+
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.99'));
+
+    expect(getTableState(database, 'trade_offers')).toEqual(expectedState);
+    expect(getEvents(database, 'npcActivity')).toMatchObject([
+      { startsAt: now, duration: NPC_ACTIVITY_MAX_INTERVAL },
     ]);
   });
 });

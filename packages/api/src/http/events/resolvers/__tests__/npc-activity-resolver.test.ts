@@ -1,6 +1,10 @@
 import { describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { prepareTestDatabase } from '@pillage-first/api/testing';
+import {
+  prepareTestDatabase,
+  setTestBuildingLevel,
+  setTestVillageResources,
+} from '@pillage-first/api/testing';
 import {
   BEGINNERS_PROTECTION_DURATION,
   NPC_ACTIVITY_MAX_INTERVAL,
@@ -17,6 +21,10 @@ import {
 } from '../../../../utils/__tests__/npc-helpers';
 import { createEvents } from '../../../../utils/create-event';
 import { getGameplaySettings } from '../../../../utils/gameplay-settings';
+import {
+  createTradeOffer,
+  getVillageTradeOffers,
+} from '../../../../utils/trade-offers';
 import { resolveEvent } from '../../resolve-event';
 
 const HOUR = 60 * 60 * 1000;
@@ -35,21 +43,23 @@ const selectNextEvent = (database: DbFacade) => {
 };
 
 describe('npcActivity', () => {
-  test('starts as soon as the player is no longer protected', async () => {
+  test('starts long before the player is no longer protected', async () => {
     using database = await prepareTestDatabase();
 
     const { createdAt, speed } = database.selectObject({
       sql: 'SELECT created_at AS createdAt, speed FROM servers;',
       schema: z.strictObject({ createdAt: z.number(), speed: z.number() }),
     })!;
-    const protectionEndsAt = createdAt + BEGINNERS_PROTECTION_DURATION / speed;
 
     expect(getGameplaySettings(database)).toStrictEqual({
       npcAggression: 'normal',
-      protectionEndsAt,
+      protectionEndsAt: createdAt + BEGINNERS_PROTECTION_DURATION / speed,
     });
     expect(getEvents(database, 'npcActivity')).toMatchObject([
-      { villageId: null, resolvesAt: protectionEndsAt },
+      {
+        villageId: null,
+        resolvesAt: createdAt + NPC_ACTIVITY_MAX_INTERVAL / speed,
+      },
     ]);
   });
 
@@ -120,6 +130,46 @@ describe('npcActivity', () => {
     expect(getEvents(database, 'troopMovementRaid')).toMatchObject([
       { targetTileId: home.tileId, startsAt: activity.resolvesAt },
     ]);
+  });
+
+  test('lets NPC players buy what the player offers', async () => {
+    using database = await prepareTestDatabase();
+    const { home, ally } = setupNeighbours(database);
+    const { id, resolvesAt } = getNpcActivity(database);
+    const resources = { wood: 700, clay: 700, iron: 700, wheat: 700 };
+
+    setAggression(database, 'peaceful');
+
+    for (const { id: villageId, tileId } of [home, ally]) {
+      setTestBuildingLevel(database, villageId, 'MARKETPLACE', 1, 32);
+      setTestVillageResources(database, tileId, resources, resolvesAt);
+    }
+
+    createTradeOffer(database, home.id, {
+      offeredResource: 'wood',
+      offeredAmount: 500,
+      requestedResource: 'clay',
+      requestedAmount: 100,
+    });
+
+    // Nobody is in the mood for gifts, but everyone wants a bargain.
+    using _random = mockRandom(0.99, 0);
+
+    const notify = vi.fn<NonNullable<Parameters<typeof resolveEvent>[2]>>();
+
+    resolveEvent(database, id, notify);
+
+    expect(notify).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        affectedVillageIds: [home.id],
+        affectedTileIds: [home.tileId],
+      }),
+    );
+    expect(getEvents(database, 'resourceTransfer')).toMatchObject([
+      { targetVillageId: home.id, tradeOfferVillageId: home.id },
+      { villageId: home.id, tradeOfferVillageId: home.id },
+    ]);
+    expect(getVillageTradeOffers(database, home.id)).toStrictEqual([]);
   });
 
   test('keeps going for weeks without the player', async () => {
