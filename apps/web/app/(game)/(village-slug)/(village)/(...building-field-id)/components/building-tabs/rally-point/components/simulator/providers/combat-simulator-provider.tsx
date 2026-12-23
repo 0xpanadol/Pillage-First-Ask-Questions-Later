@@ -19,13 +19,13 @@ import type { PlayableTribe, Tribe } from '@pillage-first/types/models/tribe';
 import type { UnitId } from '@pillage-first/types/models/unit';
 import { useTribe } from 'app/(game)/(village-slug)/hooks/use-tribe';
 import { parseCombatSimulatorPrefill } from 'app/(game)/(village-slug)/utils/combat-simulator-params';
-import type {
-  CombatSimulatorFormDefender,
-  CombatSimulatorFormParticipant,
-  CombatSimulatorFormReinforcement,
-  CombatSimulatorFormState,
-  CombatSimulatorHeroFormValues,
-  CombatSimulatorHeroItemSlot,
+import {
+  type CombatSimulatorFormDefender,
+  type CombatSimulatorFormParticipant,
+  type CombatSimulatorFormReinforcement,
+  type CombatSimulatorFormState,
+  type CombatSimulatorHeroFormValues,
+  isHeroIncluded,
 } from '../utils/combat-simulator-form';
 import {
   CombatSimulatorContext,
@@ -41,11 +41,8 @@ const DEFAULT_HERO_STATS = {
   itemIdsBySlot: {},
 } satisfies CombatSimulatorHeroFormValues;
 
-const heroItemSlots = new Set<CombatSimulatorHeroItemSlot>([
-  'right-hand',
-  'left-hand',
-  'torso',
-]);
+// Far more than anyone can train, but small enough for the numbers of the report to stay exact.
+const MAX_TROOP_AMOUNT = 9_999_999;
 
 const createEmptyTroops = (tribe: Tribe, includeHero = true): CombatTroop[] => {
   const units = includeHero
@@ -70,7 +67,7 @@ const clampInteger = (value: number, min: number, max: number) => {
 const normalizeTroops = (troops: CombatTroop[]): CombatTroop[] => {
   return troops.map((troop) => ({
     ...troop,
-    amount: clampInteger(troop.amount, 0, Number.MAX_SAFE_INTEGER),
+    amount: clampInteger(troop.amount, 0, MAX_TROOP_AMOUNT),
     smithyImprovementLevel: clampInteger(troop.smithyImprovementLevel, 0, 20),
   }));
 };
@@ -78,20 +75,27 @@ const normalizeTroops = (troops: CombatTroop[]): CombatTroop[] => {
 const normalizeHeroStats = (
   heroStats: CombatSimulatorHeroFormValues,
 ): CombatSimulatorHeroFormValues => {
-  const itemIdsBySlot = Object.fromEntries(
-    Object.entries(heroStats.itemIdsBySlot).filter(([slot, itemId]) => {
-      return heroItemSlots.has(slot as CombatSimulatorHeroItemSlot) && itemId;
-    }),
-  ) as CombatSimulatorHeroFormValues['itemIdsBySlot'];
-
   return {
     ...heroStats,
     hp: clampInteger(heroStats.hp, 1, 100),
     strength: clampInteger(heroStats.strength, 0, 100),
     attackBonus: clampInteger(heroStats.attackBonus, 0, 100),
     defenceBonus: clampInteger(heroStats.defenceBonus, 0, 100),
-    itemIdsBySlot,
   };
+};
+
+const setTroopAmount = (
+  troops: CombatTroop[],
+  unitId: UnitId,
+  amount: number,
+): CombatTroop[] => {
+  return troops.map((troop) => {
+    if (troop.unitId === unitId) {
+      return { ...troop, amount: clampInteger(amount, 0, MAX_TROOP_AMOUNT) };
+    }
+
+    return troop;
+  });
 };
 
 const setTroopSmithyImprovementLevel = (
@@ -111,21 +115,22 @@ const setTroopSmithyImprovementLevel = (
   });
 };
 
-const getHeroAmount = (troops: CombatTroop[]) => {
-  return troops.find((troop) => troop.unitId === 'HERO')?.amount ?? 0;
-};
-
-const setHeroAmount = (
+const setIsHeroIncluded = (
   troops: CombatTroop[],
-  amount: number,
+  isIncluded: boolean,
 ): CombatTroop[] => {
-  return troops.map((troop) =>
-    troop.unitId === 'HERO' ? { ...troop, amount } : troop,
-  );
+  return setTroopAmount(troops, 'HERO', isIncluded ? 1 : 0);
 };
 
-const removeHeroTroop = (troops: CombatTroop[]) => {
-  return troops.filter((troop) => troop.unitId !== 'HERO');
+// Only units belong to a tribe, so the hero stays.
+const createTroopsForTribe = (
+  tribe: Tribe,
+  previousTroops: CombatTroop[],
+): CombatTroop[] => {
+  return setIsHeroIncluded(
+    createEmptyTroops(tribe),
+    isHeroIncluded(previousTroops),
+  );
 };
 
 const createParticipant = <TVillage,>(
@@ -223,37 +228,39 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
       }
 
       if (prevState.playerRole === 'attacker') {
-        const heroAmount = getHeroAmount(prevState.attacker.troops);
-
         return {
           ...prevState,
           playerRole: 'defender',
           attacker: {
             ...prevState.attacker,
-            troops: setHeroAmount(prevState.attacker.troops, 0),
+            troops: setIsHeroIncluded(prevState.attacker.troops, false),
             heroStats: { ...DEFAULT_HERO_STATS },
           },
           defender: {
             ...prevState.defender,
-            troops: setHeroAmount(prevState.defender.troops, heroAmount),
+            troops: setIsHeroIncluded(
+              prevState.defender.troops,
+              isHeroIncluded(prevState.attacker.troops),
+            ),
             heroStats: prevState.attacker.heroStats,
           },
         };
       }
-
-      const heroAmount = getHeroAmount(prevState.defender.troops);
 
       return {
         ...prevState,
         playerRole: 'attacker',
         attacker: {
           ...prevState.attacker,
-          troops: setHeroAmount(prevState.attacker.troops, heroAmount),
+          troops: setIsHeroIncluded(
+            prevState.attacker.troops,
+            isHeroIncluded(prevState.defender.troops),
+          ),
           heroStats: prevState.defender.heroStats,
         },
         defender: {
           ...prevState.defender,
-          troops: setHeroAmount(prevState.defender.troops, 0),
+          troops: setIsHeroIncluded(prevState.defender.troops, false),
           heroStats: { ...DEFAULT_HERO_STATS },
         },
       };
@@ -266,7 +273,7 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
       attacker: {
         ...prevState.attacker,
         tribe,
-        troops: createEmptyTroops(tribe),
+        troops: createTroopsForTribe(tribe, prevState.attacker.troops),
         village: {
           ...prevState.attacker.village,
           brewery:
@@ -287,7 +294,7 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
         defender: {
           ...prevState.defender,
           tribe,
-          troops: createEmptyTroops(tribe),
+          troops: createTroopsForTribe(tribe, prevState.defender.troops),
           village: {
             wallLevel:
               tribe === 'nature' ? 0 : prevState.defender.village.wallLevel,
@@ -320,6 +327,32 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
       defender: { ...prevState.defender, troops: normalizeTroops(troops) },
     }));
   }, []);
+
+  const setAttackerTroopAmount = useCallback(
+    (unitId: UnitId, amount: number) => {
+      setState((prevState) => ({
+        ...prevState,
+        attacker: {
+          ...prevState.attacker,
+          troops: setTroopAmount(prevState.attacker.troops, unitId, amount),
+        },
+      }));
+    },
+    [],
+  );
+
+  const setDefenderTroopAmount = useCallback(
+    (unitId: UnitId, amount: number) => {
+      setState((prevState) => ({
+        ...prevState,
+        defender: {
+          ...prevState.defender,
+          troops: setTroopAmount(prevState.defender.troops, unitId, amount),
+        },
+      }));
+    },
+    [],
+  );
 
   const setAttackerSmithyImprovementLevel = useCallback(
     (unitId: UnitId, smithyImprovementLevel: number) => {
@@ -573,14 +606,15 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
     [updateReinforcement],
   );
 
-  const setDefenderReinforcementTroops = useCallback(
+  const setDefenderReinforcementTroopAmount = useCallback(
     (
       reinforcementId: CombatSimulatorFormReinforcement['id'],
-      troops: CombatTroop[],
+      unitId: UnitId,
+      amount: number,
     ) => {
       updateReinforcement(reinforcementId, (reinforcement) => ({
         ...reinforcement,
-        troops: removeHeroTroop(normalizeTroops(troops)),
+        troops: setTroopAmount(reinforcement.troops, unitId, amount),
       }));
     },
     [updateReinforcement],
@@ -622,6 +656,8 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
       setDefenderTribe,
       setAttackerTroops,
       setDefenderTroops,
+      setAttackerTroopAmount,
+      setDefenderTroopAmount,
       setAttackerSmithyImprovementLevel,
       setDefenderSmithyImprovementLevel,
       setAttackerHeroStats,
@@ -638,7 +674,7 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
       addDefenderReinforcement,
       removeDefenderReinforcement,
       setDefenderReinforcementTribe,
-      setDefenderReinforcementTroops,
+      setDefenderReinforcementTroopAmount,
       setDefenderReinforcementSmithyImprovementLevel,
       clearDefenderReinforcementData,
     }),
@@ -650,6 +686,8 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
       setDefenderTribe,
       setAttackerTroops,
       setDefenderTroops,
+      setAttackerTroopAmount,
+      setDefenderTroopAmount,
       setAttackerSmithyImprovementLevel,
       setDefenderSmithyImprovementLevel,
       setAttackerHeroStats,
@@ -666,7 +704,7 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
       addDefenderReinforcement,
       removeDefenderReinforcement,
       setDefenderReinforcementTribe,
-      setDefenderReinforcementTroops,
+      setDefenderReinforcementTroopAmount,
       setDefenderReinforcementSmithyImprovementLevel,
       clearDefenderReinforcementData,
     ],

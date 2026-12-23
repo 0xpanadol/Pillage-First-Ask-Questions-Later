@@ -1,6 +1,10 @@
 import { describe, expect, test, vi } from 'vitest';
 import { silverItem } from '@pillage-first/game-assets/items';
-import { defineLootTable, rollLootTable } from '../loot-table';
+import {
+  defineLootTable,
+  getLootTableDrops,
+  rollLootTable,
+} from '../loot-table';
 
 const mockRandom = (rolls: number[]) => {
   const random = vi.spyOn(Math, 'random').mockReturnValue(0);
@@ -11,6 +15,34 @@ const mockRandom = (rolls: number[]) => {
 
   return random;
 };
+
+describe(getLootTableDrops, () => {
+  test('multiplies the chances of nested tables', () => {
+    const drops = getLootTableDrops(
+      defineLootTable([
+        { percentage: 40, result: { itemId: 1, amount: 1 } },
+        {
+          percentage: 20,
+          table: defineLootTable([
+            { percentage: 25, result: { itemId: 2, amount: [3, 5] } },
+            {
+              percentage: 75,
+              table: defineLootTable([
+                { percentage: 10, result: { itemId: 3, amount: 1 } },
+              ]),
+            },
+          ]),
+        },
+      ]),
+    );
+
+    expect(drops).toStrictEqual([
+      { percentage: 40, result: { itemId: 1, amount: 1 } },
+      { percentage: 5, result: { itemId: 2, amount: [3, 5] } },
+      { percentage: 1.5, result: { itemId: 3, amount: 1 } },
+    ]);
+  });
+});
 
 describe(rollLootTable, () => {
   test('returns the result selected by the percentage roll', () => {

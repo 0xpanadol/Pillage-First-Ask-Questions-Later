@@ -1,5 +1,9 @@
 import { adventureLootTable } from '@pillage-first/game-assets/loot-tables';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
+import {
+  calculateAdventureExperience,
+  calculateAdventureHealthLoss,
+} from '@pillage-first/game-assets/utils/adventures';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import { heroSchema } from '@pillage-first/types/models/hero';
 import { rollLootTable } from '@pillage-first/utils/loot-table';
@@ -40,12 +44,17 @@ const resolveAdventureMovement: Resolver<
 > = (database, args, createEvents) => {
   const { villageId, resolvesAt, originTileId, targetTileId, troops } = args;
 
-  const { heroId, playerId, damageReduction, adventureId } =
-    database.selectObject({
-      sql: selectHeroAdventureContextByVillageIdQuery,
-      bind: { $village_id: villageId },
-      schema: heroAdventureContextRowSchema,
-    })!;
+  const {
+    heroId,
+    playerId,
+    damageReduction,
+    experienceModifier,
+    completedAdventures,
+  } = database.selectObject({
+    sql: selectHeroAdventureContextByVillageIdQuery,
+    bind: { $village_id: villageId },
+    schema: heroAdventureContextRowSchema,
+  })!;
 
   const {
     health: healthBefore,
@@ -55,7 +64,7 @@ const resolveAdventureMovement: Resolver<
 
   const healthAfter = Math.max(
     0,
-    healthBefore - Math.max(0, 5 - damageReduction),
+    healthBefore - calculateAdventureHealthLoss(damageReduction),
   );
 
   database.exec({
@@ -63,6 +72,13 @@ const resolveAdventureMovement: Resolver<
     bind: {
       $hero_id: heroId,
       $health: healthAfter,
+      $experience:
+        healthAfter > 0
+          ? calculateAdventureExperience(
+              completedAdventures,
+              experienceModifier,
+            )
+          : 0,
       $next_health_regeneration_at: getNextHeroHealthRegenerationAt(
         healthAfter,
         nextHealthRegenerationAt,
@@ -89,7 +105,7 @@ const resolveAdventureMovement: Resolver<
   insertAdventureReport(database, {
     villageId,
     timestamp: resolvesAt,
-    adventureId,
+    adventureId: completedAdventures + 1,
     itemId: adventureLoot?.itemId ?? null,
     itemAmount: adventureLoot?.amount ?? null,
     healthBefore,

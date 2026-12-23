@@ -21,6 +21,24 @@ export const calculateAdventureDuration = (
   return Math.round((adventureDuration * 1000) / serverSpeed);
 };
 
+const ADVENTURE_HEALTH_LOSS = 5;
+
+export const calculateAdventureHealthLoss = (
+  damageReduction: number,
+): number => {
+  return Math.max(0, ADVENTURE_HEALTH_LOSS - damageReduction);
+};
+
+// Every adventure is worth 10 more than the one before.
+export const calculateAdventureExperience = (
+  completedAdventures: number,
+  experienceModifier: number,
+): number => {
+  return Math.round(
+    (completedAdventures + 1) * 10 * (1 + experienceModifier / 100),
+  );
+};
+
 const HOUR_IN_MS = 60 * 60 * 1000;
 const WEEK_IN_MS = 7 * 24 * HOUR_IN_MS;
 const MONTH_IN_MS = 30 * 24 * HOUR_IN_MS;

@@ -1,8 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import {
   calculateAdventureDuration,
+  calculateAdventureExperience,
+  calculateAdventureHealthLoss,
   getAdventurePointTimings,
 } from '@pillage-first/game-assets/utils/adventures';
+import { formatNumber } from '@pillage-first/utils/format';
+import { AdventureFinds } from 'app/(game)/(village-slug)/(hero)/components/adventure-finds';
+import { HeroStat } from 'app/(game)/(village-slug)/(hero)/components/hero-stat';
 import { useAdventuresActionsErrorBag } from 'app/(game)/(village-slug)/(hero)/components/hooks/use-adventures-actions-error-bag';
 import { OwnedHeroItem } from 'app/(game)/(village-slug)/(hero)/components/owned-hero-item';
 import {
@@ -11,10 +16,12 @@ import {
 } from 'app/(game)/(village-slug)/components/building-layout';
 import { Countdown } from 'app/(game)/(village-slug)/components/countdown';
 import { ErrorBag } from 'app/(game)/(village-slug)/components/error-bag';
+import { useHero } from 'app/(game)/(village-slug)/hooks/use-hero';
 import { useHeroAdventures } from 'app/(game)/(village-slug)/hooks/use-hero-adventures';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
 import { InformationPopover } from 'app/(game)/components/information-popover';
 import { Text } from 'app/components/text';
+import { Alert } from 'app/components/ui/alert';
 import { Button } from 'app/components/ui/button';
 import { useIntl } from 'app/hooks/use-intl';
 import {
@@ -36,6 +43,7 @@ export const HeroAdventures = () => {
   const { t } = useTranslation();
   const intl = useIntl();
   const { server } = useServer();
+  const { hero, isHeroAlive } = useHero();
   const { available, completed, nextAvailableAt, startAdventure } =
     useHeroAdventures();
   const { errorBag } = useAdventuresActionsErrorBag();
@@ -57,7 +65,9 @@ export const HeroAdventures = () => {
   const firstWeek = formatDuration(weekDuration, intl, ageFormatOptions);
   const firstMonth = formatDuration(monthDuration, intl, ageFormatOptions);
 
+  const { health, damageReduction, experienceModifier } = hero.stats;
   const adventureDuration = calculateAdventureDuration(seed, completed, speed);
+  const healthLoss = calculateAdventureHealthLoss(damageReduction);
 
   return (
     <Section>
@@ -134,13 +144,31 @@ export const HeroAdventures = () => {
           )}
           <Countdown endsAt={nextAvailableAt} />.
         </Text>
-        <Text className="font-medium">
-          {t('You estimate next adventure will take {{duration}}.', {
-            duration: formatTime(adventureDuration),
-          })}
-        </Text>
       </SectionContent>
       <SectionContent>
+        <Text as="h3">{t('Next adventure')}</Text>
+        <div className="flex flex-wrap gap-x-8 gap-y-2">
+          <HeroStat label={t('Duration')}>
+            {t('{{duration}} each way', {
+              duration: formatTime(adventureDuration),
+            })}
+          </HeroStat>
+          <HeroStat label={t('Experience')}>
+            {`+${formatNumber(
+              calculateAdventureExperience(completed, experienceModifier),
+            )}`}
+          </HeroStat>
+          <HeroStat label={t('Health')}>
+            {healthLoss === 0 ? t('No loss') : `-${healthLoss}%`}
+          </HeroStat>
+        </div>
+        {isHeroAlive && health <= healthLoss && (
+          <Alert>
+            {t(
+              'Your hero is too weak to survive this adventure. Let them recover first.',
+            )}
+          </Alert>
+        )}
         <Button
           disabled={!canStartAdventure}
           onClick={() => startAdventure()}
@@ -150,6 +178,13 @@ export const HeroAdventures = () => {
         </Button>
         <ErrorBag errorBag={errorBag} />
         <OwnedHeroItem name="ADVENTURE_MAP" />
+      </SectionContent>
+      <SectionContent>
+        <Text as="h3">{t('Possible finds')}</Text>
+        <Text>
+          {t('Heroes who survive always come home with one of these.')}
+        </Text>
+        <AdventureFinds />
       </SectionContent>
     </Section>
   );

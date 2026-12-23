@@ -8,10 +8,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import {
-  getUnitsByTribe,
-  getUnitsByTribeWithHero,
-} from '@pillage-first/game-assets/utils/units';
+import { getUnitsByTribeWithHero } from '@pillage-first/game-assets/utils/units';
 import type { Coordinates } from '@pillage-first/types/models/coordinates';
 import type { ResourceBundle } from '@pillage-first/types/models/resource';
 import type { Tribe } from '@pillage-first/types/models/tribe';
@@ -27,7 +24,6 @@ import { Resources } from '../(village-slug)/components/resources';
 
 type UnitTableContextValue = {
   tribe: Tribe;
-  includeHero: boolean;
 };
 
 const UnitTableContext = createContext<UnitTableContextValue>(
@@ -37,20 +33,14 @@ const UnitTableContext = createContext<UnitTableContextValue>(
 type UnitTableProps = {
   tribe: Tribe;
   children: ReactNode;
-  includeHero?: boolean;
 };
 
-export const UnitTable = ({
-  tribe,
-  children,
-  includeHero = true,
-}: UnitTableProps) => {
+export const UnitTable = ({ tribe, children }: UnitTableProps) => {
   const value = useMemo(() => {
     return {
       tribe,
-      includeHero,
     };
-  }, [tribe, includeHero]);
+  }, [tribe]);
 
   return (
     <UnitTableContext.Provider value={value}>
@@ -130,17 +120,13 @@ export const UnitTablePlayer = ({
 };
 
 export const UnitTableUnitIcons = () => {
-  const { tribe, includeHero } = use(UnitTableContext);
-
-  const tribeUnits = includeHero
-    ? getUnitsByTribeWithHero(tribe)
-    : getUnitsByTribe(tribe);
+  const { tribe } = use(UnitTableContext);
 
   return (
     <thead className="border-b dark:border-border">
       <tr>
         <th className="border-r dark:border-border w-16" />
-        {tribeUnits.map((unitDef) => (
+        {getUnitsByTribeWithHero(tribe).map((unitDef) => (
           <th
             key={unitDef.id}
             className="p-2 text-center border-r last:border-r-0 dark:border-border"

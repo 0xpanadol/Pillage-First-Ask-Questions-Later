@@ -10,6 +10,7 @@ import type {
   CombatHeroStats,
   CombatInput,
   CombatParticipant,
+  CombatTroop,
 } from '@pillage-first/types/models/combat';
 import type { Hero } from '@pillage-first/types/models/hero';
 import type {
@@ -26,10 +27,16 @@ type CombatSimulatorRequest = CombatInput & {
   playerRole: 'attacker' | 'defender';
 };
 
-export type CombatSimulatorHeroItemSlot = Extract<
-  HeroItemSlot,
-  'right-hand' | 'left-hand' | 'torso'
->;
+// Items of the other slots have no influence on battles. Horses are only relevant for being mounted.
+export const combatSimulatorHeroItemSlots = [
+  'head',
+  'torso',
+  'right-hand',
+  'left-hand',
+] as const satisfies HeroItemSlot[];
+
+export type CombatSimulatorHeroItemSlot =
+  (typeof combatSimulatorHeroItemSlots)[number];
 
 export type CombatSimulatorHeroFormValues = {
   hp: number;
@@ -47,10 +54,8 @@ export const getSimulatorHeroFormValues = (
 ): CombatSimulatorHeroFormValues => {
   const itemIdsBySlot: CombatSimulatorHeroFormValues['itemIdsBySlot'] = {};
 
-  for (const { slot, itemId } of loadout) {
-    if (slot === 'right-hand' || slot === 'left-hand' || slot === 'torso') {
-      itemIdsBySlot[slot] = itemId;
-    }
+  for (const slot of combatSimulatorHeroItemSlots) {
+    itemIdsBySlot[slot] = loadout.find((item) => item.slot === slot)?.itemId;
   }
 
   return {
@@ -142,17 +147,19 @@ export const getSimulatorCatapultSetup = (state: CombatSimulatorFormState) => {
   return { catapult, targets, targetCount, targetOptions };
 };
 
+export const isHeroIncluded = (troops: CombatTroop[]) => {
+  return troops.some(({ unitId, amount }) => unitId === 'HERO' && amount > 0);
+};
+
 export const calculateSimulatorHeroStats = (
   tribe: Tribe,
   values: CombatSimulatorHeroFormValues,
 ): CombatHeroStats => {
   const equippedItems: HeroItem[] = [];
 
-  for (const [slot, itemId] of Object.entries(values.itemIdsBySlot)) {
-    const item = getItemDefinition(itemId);
-
-    if (item?.category === 'wearable' && item.slot === slot) {
-      equippedItems.push(item);
+  for (const itemId of Object.values(values.itemIdsBySlot)) {
+    if (itemId !== undefined) {
+      equippedItems.push(getItemDefinition(itemId));
     }
   }
 
@@ -180,7 +187,7 @@ const getParticipantHeroStats = ({
   troops,
   heroStats,
 }: WithHeroFormValues<CombatParticipant>) => {
-  return troops.some(({ unitId, amount }) => unitId === 'HERO' && amount > 0)
+  return isHeroIncluded(troops)
     ? calculateSimulatorHeroStats(tribe, heroStats)
     : null;
 };

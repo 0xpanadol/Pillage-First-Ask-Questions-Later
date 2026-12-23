@@ -66,7 +66,8 @@ export const selectHeroAdventureContextByVillageIdQuery = `
     h.id AS heroId,
     h.player_id AS playerId,
     h.damage_reduction AS damageReduction,
-    ha.completed + 1 AS adventureId
+    h.experience_modifier AS experienceModifier,
+    ha.completed AS completedAdventures
   FROM
     heroes h
     JOIN hero_adventures ha ON h.id = ha.hero_id
@@ -83,24 +84,8 @@ export const updateHeroAfterAdventureByHeroIdQuery = `
   SET
     health = $health,
     next_health_regeneration_at = $next_health_regeneration_at,
-    experience =
-      experience +
-      CASE
-        WHEN $health > 0
-          THEN CAST(
-            ROUND(
-              (
-                SELECT completed + 1
-                FROM
-                  hero_adventures
-                WHERE
-                  hero_id = heroes.id
-              ) * 10 * (1 + experience_modifier / 100.0)
-            ) AS INTEGER
-          )
-        ELSE 0
-        END
-  WHERE id = $hero_id
+    experience = experience + $experience
+  WHERE id = $hero_id;
 `;
 
 export const updateCompletedHeroAdventuresByHeroIdQuery = `

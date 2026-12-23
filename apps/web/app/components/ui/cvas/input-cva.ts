@@ -7,7 +7,10 @@ export const inputVariants = cva(
       size: {
         default: 'h-8 w-full px-3 py-1',
         fit: 'h-8 w-fit px-1',
+        numeric: 'h-8 w-full px-1',
         numericDoubleDigit: 'h-8 w-8 px-1',
+        numericTripleDigit: 'h-8 w-10 px-1',
+        numericFiveDigit: 'h-8 w-15 px-1',
       },
       hideSpinner: {
         true: 'no-spinner',

@@ -1,3 +1,19 @@
+## Version 0.4.113
+
+#### Dec 23, 2026
+
+- [Feature] The adventures tab now shows what your hero might bring home and how likely it is, together with the
+  experience and the health of the next adventure. It also warns you if your hero wouldn't survive it.
+- [Feature] The battle simulator can now run after every change, without pressing the button each time.
+- [Feature] The battle simulator now takes helmets into account, so the experience of your hero is right.
+- [UIUXImprovement] All units and your hero now fit into the battle simulator without scrolling sideways, on phones too.
+- [UIUXImprovement] The battle simulator now explains the difference between attacks and raids, and tells you how strong
+  your hero is and what their bonuses do.
+- [UIUXImprovement] The attack and defence bonuses of heroes are now called troop attack bonus and troop defence bonus,
+  because they make the whole army stronger. The ability points section explains all four abilities.
+- [BugFix] Numbers in the battle simulator can now be cleared and typed again without getting stuck at the smallest one.
+- [BugFix] Changing the tribe in the battle simulator no longer removes your hero.
+
 ## Version 0.4.112
 
 #### Dec 23, 2026

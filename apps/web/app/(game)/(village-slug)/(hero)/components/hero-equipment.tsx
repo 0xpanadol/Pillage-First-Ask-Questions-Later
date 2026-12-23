@@ -9,6 +9,7 @@ import {
   HeroItemSlotIcon,
 } from 'app/(game)/(village-slug)/(hero)/components/hero-item-icon';
 import { HeroMovementStatus } from 'app/(game)/(village-slug)/(hero)/components/hero-movement-status';
+import { HeroStat } from 'app/(game)/(village-slug)/(hero)/components/hero-stat';
 import {
   ItemTooltip,
   itemRarityClassNames,
@@ -32,22 +33,6 @@ const equipmentSlots: HeroLoadoutSlot[] = [
   'horse',
   'consumable',
 ];
-
-type EquipmentBonusProps = {
-  label: string;
-  value: string;
-};
-
-const EquipmentBonus = ({ label, value }: EquipmentBonusProps) => {
-  return (
-    <div className="flex flex-col">
-      <Text className="text-xs font-medium text-muted-foreground uppercase">
-        {label}
-      </Text>
-      <Text className="font-medium">{value}</Text>
-    </div>
-  );
-};
 
 export const HeroEquipment = () => {
   const { t } = useTranslation();
@@ -135,26 +120,21 @@ export const HeroEquipment = () => {
       <SectionContent>
         <Text as="h3">{t('Equipment bonuses')}</Text>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <EquipmentBonus
-            label={t('Strength')}
-            value={`+${formatNumber(bonuses.power)}`}
-          />
-          <EquipmentBonus
-            label={t('Speed')}
-            value={`+${bonuses.speed} ${t('fields per hour')}`}
-          />
-          <EquipmentBonus
-            label={t('Damage reduction')}
-            value={`${bonuses.damageReduction} / ${t('battle')}`}
-          />
-          <EquipmentBonus
-            label={t('Experience modifier')}
-            value={`+${bonuses.experienceModifier}%`}
-          />
-          <EquipmentBonus
-            label={t('Health regeneration')}
-            value={`+${bonuses.healthRegeneration}% / ${t('day')}`}
-          />
+          <HeroStat label={t('Strength')}>
+            {`+${formatNumber(bonuses.power)}`}
+          </HeroStat>
+          <HeroStat label={t('Speed')}>
+            {`+${bonuses.speed} ${t('fields per hour')}`}
+          </HeroStat>
+          <HeroStat label={t('Damage reduction')}>
+            {`${bonuses.damageReduction} / ${t('battle')}`}
+          </HeroStat>
+          <HeroStat label={t('Experience modifier')}>
+            {`+${bonuses.experienceModifier}%`}
+          </HeroStat>
+          <HeroStat label={t('Health regeneration')}>
+            {`+${bonuses.healthRegeneration}% / ${t('day')}`}
+          </HeroStat>
         </div>
       </SectionContent>
     </>

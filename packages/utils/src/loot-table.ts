@@ -121,6 +121,27 @@ const resolveLootTableResult = <T extends LootTableResult>(
   };
 };
 
+export type LootTableDrop<T extends LootTableResult> = {
+  percentage: number;
+  result: T;
+};
+
+/**
+ * Lists everything a loot table and its nested tables can return, together with its total chance.
+ */
+export const getLootTableDrops = <T extends LootTableResult>(
+  lootTable: LootTable<T>,
+  tablePercentage = 100,
+): LootTableDrop<T>[] => {
+  return lootTable.flatMap((entry) => {
+    const percentage = (entry.percentage * tablePercentage) / 100;
+
+    return isNestedLootTableEntry(entry)
+      ? getLootTableDrops(entry.table, percentage)
+      : [{ percentage, result: entry.result }];
+  });
+};
+
 export const rollLootTable = <T extends LootTableResult>(
   lootTable: LootTable<T>,
 ): ResolvedLootTableResult<T> | null => {

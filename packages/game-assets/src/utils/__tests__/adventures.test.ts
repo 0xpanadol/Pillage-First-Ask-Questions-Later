@@ -3,6 +3,8 @@ import { serverMock } from '@pillage-first/mocks/server';
 import type { Server } from '@pillage-first/types/models/server';
 import {
   calculateAdventureDuration,
+  calculateAdventureExperience,
+  calculateAdventureHealthLoss,
   calculateAdventurePointIncreaseEventDuration,
   calculateAdventurePointsEarnedBetween,
   calculateNextAdventurePointIncreaseAt,
@@ -29,6 +31,26 @@ describe(calculateAdventureDuration, () => {
     expect(calculateAdventureDuration('seed', 3, 5)).toBe(
       calculateAdventureDuration('seed', 3, 1) / 5,
     );
+  });
+});
+
+describe(calculateAdventureHealthLoss, () => {
+  test('should be reduced by equipment, but never below zero', () => {
+    expect(calculateAdventureHealthLoss(0)).toBe(5);
+    expect(calculateAdventureHealthLoss(3)).toBe(2);
+    expect(calculateAdventureHealthLoss(9)).toBe(0);
+  });
+});
+
+describe(calculateAdventureExperience, () => {
+  test('should grow with every completed adventure', () => {
+    expect(calculateAdventureExperience(0, 0)).toBe(10);
+    expect(calculateAdventureExperience(4, 0)).toBe(50);
+  });
+
+  test('should be increased by helmets', () => {
+    expect(calculateAdventureExperience(0, 5)).toBe(11);
+    expect(calculateAdventureExperience(9, 15)).toBe(115);
   });
 });
 

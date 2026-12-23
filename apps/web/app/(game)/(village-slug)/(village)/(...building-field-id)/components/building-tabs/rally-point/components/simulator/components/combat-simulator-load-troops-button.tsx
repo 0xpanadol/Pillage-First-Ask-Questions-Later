@@ -8,9 +8,9 @@ import { useHero } from 'app/(game)/(village-slug)/hooks/use-hero';
 import { useHeroLoadout } from 'app/(game)/(village-slug)/hooks/use-hero-loadout';
 import { useTribe } from 'app/(game)/(village-slug)/hooks/use-tribe';
 import { useVillageTroops } from 'app/(game)/(village-slug)/hooks/use-village-troops';
-import { Button } from 'app/components/ui/button';
 import { CombatSimulatorContext } from '../providers/combat-simulator-context';
 import { getSimulatorHeroFormValues } from '../utils/combat-simulator-form';
+import { SimulatorActionButton } from './simulator-action-button';
 
 export const CombatSimulatorLoadTroopsButton = () => {
   const { t } = useTranslation();
@@ -67,19 +67,11 @@ export const CombatSimulatorLoadTroopsButton = () => {
     }
   };
 
-  const label = t('Load my troops');
-
   return (
-    <Button
-      aria-label={label}
-      className="text-foreground"
-      data-tooltip-content={label}
-      data-tooltip-id="general-tooltip"
-      variant="outline"
-      size="icon"
+    <SimulatorActionButton
+      icon={<GiVisoredHelm aria-hidden />}
+      label={t('Load my troops')}
       onClick={loadTroops}
-    >
-      <GiVisoredHelm aria-hidden />
-    </Button>
+    />
   );
 };

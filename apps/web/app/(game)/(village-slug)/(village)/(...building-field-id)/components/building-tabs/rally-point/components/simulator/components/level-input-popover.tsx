@@ -1,16 +1,17 @@
-import type { ChangeEvent } from 'react';
-import { Input, type InputProps } from 'app/components/ui/input';
+import type { InputProps } from 'app/components/ui/input';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from 'app/components/ui/popover';
 import { Slider } from 'app/components/ui/slider';
+import { SimulatorNumberInput } from './simulator-number-input';
 
 type LevelInputPopoverProps = {
   id: string;
   label: string;
   title?: string;
+  description?: string;
   value: number;
   onValueChange: (value: number) => void;
   className?: string;
@@ -23,37 +24,28 @@ export const LevelInputPopover = ({
   id,
   label,
   title = label,
+  description,
   value,
   onValueChange,
-  className = 'px-1 text-center',
+  className = 'text-center',
   inputSize = 'numericDoubleDigit',
   min = 0,
   max = 20,
 }: LevelInputPopoverProps) => {
-  const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    onValueChange(event.currentTarget.valueAsNumber);
-  };
-
   return (
     <Popover>
       <PopoverTrigger
         id={id}
         nativeButton={false}
         render={
-          <Input
+          <SimulatorNumberInput
             aria-label={label}
-            autoComplete="off"
             className={className}
-            hideSpinner
             max={max}
             min={min}
             size={inputSize}
-            type="number"
             value={value}
-            onChange={handleInputChange}
-            onFocus={(event) => {
-              event.currentTarget.select();
-            }}
+            onValueChange={onValueChange}
           />
         }
       />
@@ -81,6 +73,9 @@ export const LevelInputPopover = ({
             />
             <span className="text-muted-foreground text-xs">{max}</span>
           </div>
+          {description && (
+            <p className="text-muted-foreground text-sm">{description}</p>
+          )}
         </div>
       </PopoverContent>
     </Popover>

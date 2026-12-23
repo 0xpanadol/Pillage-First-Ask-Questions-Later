@@ -227,7 +227,7 @@ describe('adventure movement', () => {
 
     // Setup hero state
     database.exec({
-      sql: 'UPDATE heroes SET health = 100, damage_reduction = 2, experience = 0 WHERE id = $hero_id;',
+      sql: 'UPDATE heroes SET health = 100, damage_reduction = 2, experience = 0, experience_modifier = 5 WHERE id = $hero_id;',
       bind: { $hero_id: heroId },
     });
 
@@ -263,11 +263,11 @@ describe('adventure movement', () => {
     })!;
 
     // Damage = 5 - 2 = 3. Health 100 -> 97.
-    // Experience = (5 + 1) * 10 = 60.
+    // Experience = (5 + 1) * 10 * 1.05 = 63.
     // Completed = 5 -> 6.
     expect(hero.health).toBe(97);
 
-    expect(hero.experience).toBe(60);
+    expect(hero.experience).toBe(63);
 
     expect(adventures).toBe(6);
 

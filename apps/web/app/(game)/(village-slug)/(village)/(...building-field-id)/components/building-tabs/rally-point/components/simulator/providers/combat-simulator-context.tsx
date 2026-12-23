@@ -20,6 +20,8 @@ export type CombatSimulatorContextValue = {
   setDefenderTribe: (tribe: Tribe) => void;
   setAttackerTroops: (troops: CombatTroop[]) => void;
   setDefenderTroops: (troops: CombatTroop[]) => void;
+  setAttackerTroopAmount: (unitId: UnitId, amount: number) => void;
+  setDefenderTroopAmount: (unitId: UnitId, amount: number) => void;
   setAttackerSmithyImprovementLevel: (
     unitId: UnitId,
     smithyImprovementLevel: number,
@@ -56,9 +58,10 @@ export type CombatSimulatorContextValue = {
     reinforcementId: CombatSimulatorFormReinforcement['id'],
     tribe: Tribe,
   ) => void;
-  setDefenderReinforcementTroops: (
+  setDefenderReinforcementTroopAmount: (
     reinforcementId: CombatSimulatorFormReinforcement['id'],
-    troops: CombatTroop[],
+    unitId: UnitId,
+    amount: number,
   ) => void;
   setDefenderReinforcementSmithyImprovementLevel: (
     reinforcementId: CombatSimulatorFormReinforcement['id'],

@@ -7,9 +7,14 @@ import { Link } from 'react-router';
 import {
   calculateHeroAttributePoints,
   calculateHeroLevel,
+  getHeroInitialStrength,
 } from '@pillage-first/game-assets/utils/hero';
-import type { HeroResourceToProduce } from '@pillage-first/types/models/hero';
+import type {
+  Hero,
+  HeroResourceToProduce,
+} from '@pillage-first/types/models/hero';
 import { HeroRevival } from 'app/(game)/(village-slug)/(hero)/components/hero-revival';
+import { HeroStat } from 'app/(game)/(village-slug)/(hero)/components/hero-stat';
 import {
   allocateHeroAttributePoints,
   getHeroAllocationStats,
@@ -38,10 +43,16 @@ import {
 } from 'app/components/ui/select';
 import { Slider } from 'app/components/ui/slider';
 
-// t('attackPower')
-// t('resourceProduction')
-// t('attackBonus')
-// t('defenceBonus')
+// t('Strength')
+// t('Resource production')
+// t('Troop attack bonus')
+// t('Troop defence bonus')
+const abilityLabels = {
+  attackPower: 'Strength',
+  resourceProduction: 'Resource production',
+  attackBonus: 'Troop attack bonus',
+  defenceBonus: 'Troop defence bonus',
+} satisfies Record<keyof Hero['selectableAttributes'], string>;
 
 type StatValueProps = {
   value: number;
@@ -170,15 +181,15 @@ export const HeroAttributes = () => {
             )}
           </Text>
           <Text className="mt-2">
-            <strong>{t('attackPower')}</strong> -{' '}
+            <strong>{t('Attack power')}</strong> -{' '}
             {t(
-              'Strength with the attack bonus applied. Applies during offensive battles.',
+              'Strength with the troop attack bonus applied. Applies during offensive battles.',
             )}
           </Text>
           <Text className="mt-2">
             <strong>{t('Defence power')}</strong> -{' '}
             {t(
-              'Strength with the defence bonus applied. Applies during defensive battles.',
+              'Strength with the troop defence bonus applied. Applies during defensive battles.',
             )}
           </Text>
         </InformationPopover>
@@ -219,115 +230,59 @@ export const HeroAttributes = () => {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="flex min-w-0 flex-col justify-between gap-2">
-            <div className="flex flex-col">
-              <Text className="text-xs font-medium text-muted-foreground uppercase">
-                {t('Health')}
-              </Text>
-              <Text className="font-medium">{health}%</Text>
-            </div>
+            <HeroStat label={t('Health')}>{health}%</HeroStat>
             <Progress
               value={health}
               className="border border-[#506d00] bg-background [&_[data-slot=progress-indicator]]:bg-[linear-gradient(#c7e94f,#c7e94f_40%,#506d00)] h-2.5"
             />
           </div>
           <div className="flex min-w-0 flex-col justify-between gap-2">
-            <div className="flex flex-col">
-              <Text className="text-xs font-medium text-muted-foreground uppercase">
-                {t('Experience')}
-              </Text>
-              <Text className="font-medium">
-                {earnedXp.toLocaleString(i18n.language)}/
-                {requiredXp.toLocaleString(i18n.language)} ({percentToNextLevel}
-                %)
-              </Text>
-            </div>
+            <HeroStat label={t('Experience')}>
+              {earnedXp.toLocaleString(i18n.language)}/
+              {requiredXp.toLocaleString(i18n.language)} ({percentToNextLevel}
+              %)
+            </HeroStat>
             <Progress
               value={percentToNextLevel}
               className="border border-[#0d648e] bg-background [&_[data-slot=progress-indicator]]:bg-[linear-gradient(#b1e4ff,#24b4fd_60%,#1271a2)] h-2.5"
             />
           </div>
-          <div className="flex flex-col">
-            <Text className="text-xs font-medium text-muted-foreground uppercase">
-              {t('attackPower')}
-            </Text>
-            <Text className="font-medium">
-              <StatValue {...allocationStats.attack} />
-            </Text>
-          </div>
-          <div className="flex flex-col">
-            <Text className="text-xs font-medium text-muted-foreground uppercase">
-              {t('Defence power')}
-            </Text>
-            <Text className="font-medium">
-              <StatValue {...allocationStats.defence} />
-            </Text>
-          </div>
-          <div className="flex flex-col">
-            <Text className="text-xs font-medium text-muted-foreground uppercase">
-              {t('Strength')}
-            </Text>
-            <Text className="font-medium">
-              <StatValue {...allocationStats.strength} />
-            </Text>
-          </div>
-          <div className="flex flex-col">
-            <Text className="text-xs font-medium text-muted-foreground uppercase">
-              {t('Experience modifier')}
-            </Text>
-            <Text className="font-medium">{experienceModifier}%</Text>
-          </div>
-          <div className="flex flex-col">
-            <Text className="text-xs font-medium text-muted-foreground uppercase">
-              {t('Health regeneration')}
-            </Text>
-            <Text className="font-medium">
-              {effectiveHealthRegeneration}% / {t('day')}
-            </Text>
-          </div>
-          <div className="flex flex-col">
-            <Text className="text-xs font-medium text-muted-foreground uppercase">
-              {t('Damage reduction')}
-            </Text>
-            <Text className="font-medium">
-              {damageReduction} / {t('battle')}
-            </Text>
-          </div>
-          <div className="flex flex-col">
-            <Text className="text-xs font-medium text-muted-foreground uppercase">
-              {t('Speed')}
-            </Text>
-            <Text className="font-medium">
-              {speed} / {t('fields per hour')}
-            </Text>
-          </div>
-          <div className="flex flex-col">
-            <Text className="text-xs font-medium text-muted-foreground uppercase">
-              {t('Attack bonus against Natarians')}
-            </Text>
-            <Text className="font-medium">{natarianAttackBonus}%</Text>
-          </div>
-          <div className="flex flex-col">
-            <Text className="text-xs font-medium text-muted-foreground uppercase">
-              {t('Attack bonus')}
-            </Text>
-            <Text className="font-medium">
-              <StatValue
-                {...allocationStats.attackBonus}
-                percentage
-              />
-            </Text>
-          </div>
-          <div className="flex flex-col">
-            <Text className="text-xs font-medium text-muted-foreground uppercase">
-              {t('Defence bonus')}
-            </Text>
-            <Text className="font-medium">
-              <StatValue
-                {...allocationStats.defenceBonus}
-                percentage
-              />
-            </Text>
-          </div>
+          <HeroStat label={t('Attack power')}>
+            <StatValue {...allocationStats.attack} />
+          </HeroStat>
+          <HeroStat label={t('Defence power')}>
+            <StatValue {...allocationStats.defence} />
+          </HeroStat>
+          <HeroStat label={t('Strength')}>
+            <StatValue {...allocationStats.strength} />
+          </HeroStat>
+          <HeroStat label={t('Experience modifier')}>
+            {experienceModifier}%
+          </HeroStat>
+          <HeroStat label={t('Health regeneration')}>
+            {effectiveHealthRegeneration}% / {t('day')}
+          </HeroStat>
+          <HeroStat label={t('Damage reduction')}>
+            {damageReduction} / {t('battle')}
+          </HeroStat>
+          <HeroStat label={t('Speed')}>
+            {speed} {t('fields per hour')}
+          </HeroStat>
+          <HeroStat label={t('Attack bonus against Natarians')}>
+            {natarianAttackBonus}%
+          </HeroStat>
+          <HeroStat label={t('Troop attack bonus')}>
+            <StatValue
+              {...allocationStats.attackBonus}
+              percentage
+            />
+          </HeroStat>
+          <HeroStat label={t('Troop defence bonus')}>
+            <StatValue
+              {...allocationStats.defenceBonus}
+              percentage
+            />
+          </HeroStat>
         </div>
       </SectionContent>
       {!isHeroAlive && <HeroRevival />}
@@ -338,6 +293,31 @@ export const HeroAttributes = () => {
               <Text>
                 {t(
                   'Ability points can be used to improve your hero. Hero starts their journey with 4 ability points. Each time a hero gains a level they earn 4 additional ability points that can be used to increase any of the four abilities. Each ability can only be increased a hundred times.',
+                )}
+              </Text>
+              <Text className="mt-2">
+                <strong>{t('Strength')}</strong> -{' '}
+                {t(
+                  'Every point gives your hero {{amount}} more attack and defence.',
+                  { amount: getHeroInitialStrength(tribe) },
+                )}
+              </Text>
+              <Text className="mt-2">
+                <strong>{t('Resource production')}</strong> -{' '}
+                {t(
+                  "Every point gives your hero's home village more resources.",
+                )}
+              </Text>
+              <Text className="mt-2">
+                <strong>{t('Troop attack bonus')}</strong> -{' '}
+                {t(
+                  'Every point makes your hero and all troops who attack together with them 0.2% stronger.',
+                )}
+              </Text>
+              <Text className="mt-2">
+                <strong>{t('Troop defence bonus')}</strong> -{' '}
+                {t(
+                  'Every point makes your hero and all troops who defend together with them 0.2% stronger.',
                 )}
               </Text>
             </InformationPopover>
@@ -362,7 +342,7 @@ export const HeroAttributes = () => {
                 >
                   <div className="flex justify-between items-center">
                     <Text className="text-xs font-medium text-muted-foreground uppercase">
-                      {t(key)}
+                      {t(abilityLabels[key])}
                     </Text>
                     <Text className="font-bold text-sm">
                       {attributes[key]} / 100

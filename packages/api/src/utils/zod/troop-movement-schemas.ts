@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { heroSchema } from '@pillage-first/types/models/hero';
+import { heroAdventuresSchema } from '@pillage-first/types/models/hero-adventures';
 import { playerSchema } from '@pillage-first/types/models/player';
-import { adventureReportSchema } from '@pillage-first/types/models/report';
 import { tileIdSchema, tileTypeSchema } from '@pillage-first/types/models/tile';
 import {
   nullableVillageIdSchema,
@@ -24,5 +24,6 @@ export const heroAdventureContextRowSchema = z.strictObject({
   heroId: heroSchema.shape.id,
   playerId: playerSchema.shape.id,
   damageReduction: heroSchema.shape.stats.shape.damageReduction,
-  adventureId: adventureReportSchema.shape.adventureId,
+  experienceModifier: heroSchema.shape.stats.shape.experienceModifier,
+  completedAdventures: heroAdventuresSchema.shape.completed,
 });
