@@ -8,8 +8,11 @@ import {
   setTestIdleTroops,
 } from '@pillage-first/api/testing';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
+import { getItemByName } from '@pillage-first/game-assets/utils/items';
 import type { UnitId } from '@pillage-first/types/models/unit';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
+import { addHeroInventoryItem, getHeroIdByPlayerId } from '../hero';
+import { equipItem } from '../hero-items';
 import { occupyOasisForVillage } from '../oasis';
 import { addTroops } from '../troops';
 import {
@@ -209,13 +212,37 @@ describe('attacking a village', () => {
 
 describe('crannies', () => {
   test.each([
-    { tribe: 'gauls', unitId: 'SWORDSMAN', loot: 300 },
-    { tribe: 'teutons', unitId: 'AXEMAN', loot: 320 },
+    { tribe: 'gauls', unitId: 'SWORDSMAN', item: null, loot: 300 },
+    { tribe: 'teutons', unitId: 'AXEMAN', item: null, loot: 320 },
+    {
+      tribe: 'gauls',
+      unitId: 'SWORDSMAN',
+      item: 'RARE_THIEFS_POUCH',
+      loot: 320,
+    },
+    {
+      tribe: 'teutons',
+      unitId: 'AXEMAN',
+      item: 'COMMON_THIEFS_POUCH',
+      loot: 330,
+    },
   ] as const)(
-    'hides resources from a hero of $tribe',
-    async ({ tribe, unitId, loot }) => {
+    'hides resources from a hero of $tribe with $item',
+    async ({ tribe, unitId, item, loot }) => {
       using database = await prepareTestDatabase();
       const { player, npc } = setupVillages(database);
+
+      if (item !== null) {
+        const { id: itemId } = getItemByName(item);
+
+        addHeroInventoryItem(
+          database,
+          getHeroIdByPlayerId(database, PLAYER_ID),
+          itemId,
+          1,
+        );
+        equipItem(database, PLAYER_ID, itemId, 1);
+      }
 
       database.exec({
         sql: `

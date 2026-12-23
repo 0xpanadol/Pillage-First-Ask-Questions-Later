@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { items } from '../../items';
+import { items, itemsMap } from '../../items';
 import {
   calculateHealthRegenerationInterval,
   calculateHeroAttributePoints,
@@ -10,6 +10,7 @@ import {
   calculateHeroRevivalTime,
   getMountedArmySpeedBonus,
 } from '../hero';
+import { getItemByName } from '../items';
 
 describe(calculateHeroEquipmentBonuses, () => {
   const equippedItems = items.filter(({ name }) => {
@@ -25,6 +26,10 @@ describe(calculateHeroEquipmentBonuses, () => {
       damageReduction: 0,
       experienceModifier: 0,
       healthRegeneration: 0,
+      returnSpeedBonus: 0,
+      ownVillageSpeedBonus: 0,
+      longDistanceSpeedBonus: 0,
+      crannyReduction: 0,
     });
   });
 
@@ -43,6 +48,34 @@ describe(calculateHeroEquipmentBonuses, () => {
     const item = items.find((item) => item.name === name)!;
 
     expect(calculateHeroEquipmentBonuses(tribe, [item]).speed).toBe(speed);
+  });
+});
+
+describe('items for travelling', () => {
+  test.each([
+    ['MAP', 'left-hand', 'returnSpeedBonus', [30, 40, 50]],
+    ['PENNANT', 'left-hand', 'ownVillageSpeedBonus', [30, 40, 50]],
+    ['THIEFS_POUCH', 'left-hand', 'crannyReduction', [10, 15, 20]],
+    ['MARCHING_BOOTS', 'boots', 'longDistanceSpeedBonus', [25, 50, 75]],
+  ] as const)('%s', (kind, slot, attribute, values) => {
+    const itemsOfKind = (['COMMON', 'UNCOMMON', 'RARE'] as const).map(
+      (rarity) => getItemByName(`${rarity}_${kind}`),
+    );
+
+    expect(itemsOfKind.map((item) => item.slot)).toStrictEqual([
+      slot,
+      slot,
+      slot,
+    ]);
+    expect(
+      itemsOfKind.map((item) => {
+        return calculateHeroEquipmentBonuses('romans', [item])[attribute];
+      }),
+    ).toStrictEqual(values);
+  });
+
+  test('every item has an id of its own', () => {
+    expect(itemsMap.size).toBe(items.length);
   });
 });
 

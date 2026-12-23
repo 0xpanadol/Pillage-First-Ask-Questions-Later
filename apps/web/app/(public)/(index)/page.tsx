@@ -285,7 +285,7 @@ const questions = [
   {
     question: 'Are there differences between Travian and Pillage First!?',
     answer:
-      'Yes, there are a few! The main ones include new buildings, the removal of the capital village mechanic, expanded artifact system, planned new hero items and more NPC interactions. Mechanics are always up for discussion, so make sure to join our Discord server and share with us your thoughts!',
+      'Yes, there are a few! The main ones include new buildings, the removal of the capital village mechanic, expanded artifact system, new hero items and more NPC interactions. Mechanics are always up for discussion, so make sure to join our Discord server and share with us your thoughts!',
   },
   {
     question: 'Can I create more than one game world at a time?',

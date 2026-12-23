@@ -1,4 +1,7 @@
-import type { HeroItem } from '@pillage-first/types/models/hero-item';
+import type {
+  HeroEquipmentBonuses,
+  HeroItem,
+} from '@pillage-first/types/models/hero-item';
 import {
   mapResourceBundle,
   type ResourceBundle,
@@ -49,13 +52,17 @@ export const getMountedArmySpeedBonus = (
 export const calculateHeroEquipmentBonuses = (
   tribe: Tribe,
   equippedItems: readonly HeroItem[],
-) => {
-  const bonuses = {
+): HeroEquipmentBonuses => {
+  const bonuses: HeroEquipmentBonuses = {
     power: 0,
     speed: 0,
     damageReduction: 0,
     experienceModifier: 0,
     healthRegeneration: 0,
+    returnSpeedBonus: 0,
+    ownVillageSpeedBonus: 0,
+    longDistanceSpeedBonus: 0,
+    crannyReduction: 0,
   };
 
   for (const item of equippedItems) {

@@ -148,7 +148,7 @@ export const removeHeroInventoryItem = (
   });
 };
 
-const getHeroEquipmentBonuses = (
+export const getHeroEquipmentBonuses = (
   database: DbFacade,
   heroId: number,
   tribe: Tribe,

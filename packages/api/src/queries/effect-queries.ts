@@ -97,12 +97,22 @@ export const selectTroopTravelDurationInputsQuery = `
       SELECT 1 FROM hero_equipped_items WHERE slot = 'horse'
     ) AS isHeroMounted,
     (
+      SELECT JSON_GROUP_ARRAY(item_id) FROM hero_equipped_items
+    ) AS equippedItemIds,
+    (
       SELECT ti.tribe
       FROM heroes h
         JOIN players p ON p.id = h.player_id
         JOIN tribe_ids ti ON ti.id = p.tribe_id
       LIMIT 1
-    ) AS heroTribe
+    ) AS heroTribe,
+    (
+      SELECT COUNT(*)
+      FROM villages
+      WHERE
+        tile_id IN ($origin_tile_id, $target_tile_id)
+        AND player_id = (SELECT player_id FROM heroes LIMIT 1)
+    ) = 2 AS isBetweenOwnVillages
   FROM relevant_effects e
     ${effectAttributes};
 `;

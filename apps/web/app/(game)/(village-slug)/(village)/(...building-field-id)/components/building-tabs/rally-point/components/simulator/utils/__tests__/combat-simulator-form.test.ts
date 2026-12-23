@@ -77,4 +77,25 @@ describe(calculateSimulatorHeroStats, () => {
     expect(equipped.damageReduction).toBeGreaterThan(0);
     expect(equipped.attackPower).toBeGreaterThan(unequipped.attackPower);
   });
+
+  test('leaves out items which have no influence on battles', () => {
+    const { itemIdsBySlot } = getSimulatorHeroFormValues(
+      100,
+      {
+        attackPower: 0,
+        resourceProduction: 4,
+        attackBonus: 0,
+        defenceBonus: 0,
+      },
+      [
+        { slot: 'left-hand', itemId: getItemId('RARE_MAP') },
+        { slot: 'right-hand', itemId: getItemId('COMMON_SWORD') },
+      ],
+    );
+
+    expect(itemIdsBySlot).toMatchObject({
+      'left-hand': undefined,
+      'right-hand': getItemId('COMMON_SWORD'),
+    });
+  });
 });

@@ -16,7 +16,13 @@ import { calculateTravelDuration } from '../troop-movement-duration';
 const origin: Village['coordinates'] = { x: 0, y: 0 };
 const mapSize = 100;
 const originTileId = coordinatesToTileId(origin, mapSize);
-const hero = { speed: 7, mountedArmySpeedBonus: 0 };
+const hero = {
+  speed: 7,
+  mountedArmySpeedBonus: 0,
+  returnSpeedBonus: 0,
+  ownVillageSpeedBonus: 0,
+  longDistanceSpeedBonus: 0,
+};
 
 describe(calculateTravelDuration, () => {
   test('uses the slowest unit speed when multiple troops are sent (<= 20 tiles, no effects)', () => {
@@ -176,6 +182,71 @@ describe(calculateTravelDuration, () => {
     expect(ms).toBeCloseTo(expectedMs, 6);
   });
 
+  describe('with equipment for travelling', () => {
+    const calculateSpeed = (
+      distance: number,
+      args: Partial<Parameters<typeof calculateTravelDuration>[0]>,
+    ) => {
+      const duration = calculateTravelDuration({
+        originTileId,
+        targetTileId: coordinatesToTileId({ x: distance, y: 0 }, mapSize),
+        mapSize,
+        troops: { HERO: 1, LEGIONNAIRE: 5 },
+        effects: [],
+        hero,
+        ...args,
+      });
+
+      return distance / (duration / 3_600_000);
+    };
+    const map = { hero: { ...hero, returnSpeedBonus: 50 } };
+    const pennant = { hero: { ...hero, ownVillageSpeedBonus: 50 } };
+    const troopsOnly = { troops: { LEGIONNAIRE: 5 } };
+
+    test.each([
+      ['maps on the way home', { ...map, isReturning: true }, 6 * 1.5],
+      ['maps on the way there', map, 6],
+      [
+        'maps without the hero',
+        { ...map, ...troopsOnly, isReturning: true },
+        6,
+      ],
+      [
+        'pennants between own villages',
+        { ...pennant, isBetweenOwnVillages: true },
+        6 * 1.5,
+      ],
+      ['pennants anywhere else', pennant, 6],
+      [
+        'pennants without the hero',
+        { ...pennant, ...troopsOnly, isBetweenOwnVillages: true },
+        6,
+      ],
+    ])('%s', (_name, args, speed) => {
+      expect(calculateSpeed(10, args)).toBeCloseTo(speed, 6);
+    });
+
+    test('marching boots add up with the tournament square after 20 fields', () => {
+      const boots = { hero: { ...hero, longDistanceSpeedBonus: 75 } };
+      const tournamentSquare = {
+        ...unitSpeedAfter20FieldsHeroBonusEffectMock,
+        source: 'building',
+        value: 2,
+        tileId: originTileId,
+      } satisfies Effect;
+
+      expect(calculateSpeed(20, boots)).toBeCloseTo(6, 6);
+      expect(calculateSpeed(30, boots)).toBeCloseTo(
+        30 / (20 / 6 + 10 / (6 * 1.75)),
+        6,
+      );
+      expect(
+        calculateSpeed(30, { ...boots, effects: [tournamentSquare] }),
+      ).toBeCloseTo(30 / (20 / 6 + 10 / (6 * 2.75)), 6);
+      expect(calculateSpeed(30, { ...boots, ...troopsOnly })).toBeCloseTo(6, 6);
+    });
+  });
+
   describe('with a hero who makes mounted armies faster', () => {
     const calculateDuration = (troops: TroopAmounts) => {
       return calculateTravelDuration({
@@ -184,7 +255,7 @@ describe(calculateTravelDuration, () => {
         mapSize,
         troops,
         effects: [],
-        hero: { speed: 13, mountedArmySpeedBonus: 3 },
+        hero: { ...hero, speed: 13, mountedArmySpeedBonus: 3 },
       });
     };
 

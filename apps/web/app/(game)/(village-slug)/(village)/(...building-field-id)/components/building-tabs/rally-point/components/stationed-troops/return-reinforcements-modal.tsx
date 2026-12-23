@@ -126,6 +126,7 @@ export const ReturnReinforcementsModal = ({
             title={title}
             tribe={tribe}
             originTileId={mode === 'outgoing' ? tileId : undefined}
+            isReturning
             backLabel={t('Back')}
             hideMovementDetails={isReturningOnlyAnimals}
           />

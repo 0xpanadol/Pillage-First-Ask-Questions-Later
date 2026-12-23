@@ -62,6 +62,7 @@ type TroopMovementConfirmationModalProps = {
   title: string;
   tribe: Tribe;
   originTileId?: number;
+  isReturning?: boolean;
   backLabel?: string;
   hideMovementDetails?: boolean;
   details?: ReactNode;
@@ -89,6 +90,7 @@ type TroopMovementConfirmationContentProps = {
   title: string;
   tribe: Tribe;
   originTileId?: number;
+  isReturning?: boolean;
   backLabel?: string;
   hideMovementDetails?: boolean;
   details?: ReactNode;
@@ -203,16 +205,21 @@ export const TroopConfirmationFooter = () => {
 type TroopConfirmationMovementDetailsProps = {
   formData: BaseTroopFormValues;
   originTileId?: number;
+  isReturning?: boolean;
 };
 
 const TroopConfirmationMovementDetails = ({
   formData,
   originTileId,
+  isReturning,
 }: TroopConfirmationMovementDetailsProps) => {
   const { t } = useTranslation();
   const { currentVillage } = useCurrentVillage();
   const { mapSize } = useServer();
-  const travelDuration = useTravelDuration(formData, originTileId);
+  const travelDuration = useTravelDuration(formData, {
+    originTileId,
+    isReturning,
+  });
 
   const resolvedOriginTileId = originTileId ?? currentVillage.tileId;
 
@@ -264,6 +271,7 @@ export const TroopMovementConfirmationContent = ({
   title,
   tribe,
   originTileId,
+  isReturning,
   backLabel,
   hideMovementDetails = false,
   details,
@@ -294,6 +302,7 @@ export const TroopMovementConfirmationContent = ({
           <TroopConfirmationMovementDetails
             formData={formData}
             originTileId={originTileId}
+            isReturning={isReturning}
           />
         )}
 

@@ -1,9 +1,11 @@
 import type { IconBaseProps, IconType } from 'react-icons';
+import { FaMap } from 'react-icons/fa6';
 import {
   GiBirdCage,
   GiBoots,
   GiBroadsword,
   GiChestArmor,
+  GiFlyingFlag,
   GiHealthPotion,
   GiHeartBottle,
   GiHorseHead,
@@ -11,9 +13,11 @@ import {
   GiScrollUnfurled,
   GiShield,
   GiSpellBook,
+  GiSwapBag,
   GiTreasureMap,
   GiTwoCoins,
   GiVikingHelmet,
+  GiWalkingBoot,
   GiWaxSeal,
 } from 'react-icons/gi';
 import { PiPantsBold } from 'react-icons/pi';
@@ -43,6 +47,18 @@ const iconByItemName: Partial<Record<HeroItem['name'], IconType>> = {
   LOYALTY_SEAL: GiWaxSeal,
   ANIMAL_CAGE: GiBirdCage,
   SILVER: GiTwoCoins,
+  COMMON_MAP: FaMap,
+  UNCOMMON_MAP: FaMap,
+  RARE_MAP: FaMap,
+  COMMON_PENNANT: GiFlyingFlag,
+  UNCOMMON_PENNANT: GiFlyingFlag,
+  RARE_PENNANT: GiFlyingFlag,
+  COMMON_THIEFS_POUCH: GiSwapBag,
+  UNCOMMON_THIEFS_POUCH: GiSwapBag,
+  RARE_THIEFS_POUCH: GiSwapBag,
+  COMMON_MARCHING_BOOTS: GiWalkingBoot,
+  UNCOMMON_MARCHING_BOOTS: GiWalkingBoot,
+  RARE_MARCHING_BOOTS: GiWalkingBoot,
 };
 
 type HeroItemSlotIconProps = IconBaseProps & { slot: HeroItemSlot };

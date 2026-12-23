@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
-import { getMountedArmySpeedBonus } from '@pillage-first/game-assets/utils/hero';
+import {
+  calculateHeroEquipmentBonuses,
+  getMountedArmySpeedBonus,
+} from '@pillage-first/game-assets/utils/hero';
+import { getItemDefinition } from '@pillage-first/game-assets/utils/items';
+import { heroLoadoutEntryDtoSchema } from '@pillage-first/types/dtos/hero';
 import type {
   GameEvent,
   TroopMovementEventType,
@@ -65,7 +70,12 @@ const troopTravelDurationInputsRowSchema = z.strictObject({
   mapSize: numberSchema,
   heroSpeed: heroSchema.shape.stats.shape.speed,
   isHeroMounted: coercedBooleanSchema,
+  equippedItemIds: z
+    .string()
+    .transform((value) => JSON.parse(value))
+    .pipe(z.array(heroLoadoutEntryDtoSchema.shape.itemId)),
   heroTribe: tribeSchema,
+  isBetweenOwnVillages: coercedBooleanSchema,
 });
 
 export const getTravelDuration = (
@@ -77,12 +87,28 @@ export const getTravelDuration = (
   // Troops are as fast on their way home as they were when they left it.
   const isReturning = type === 'troopMovementReturn';
 
-  const { effects, mapSize, heroSpeed, isHeroMounted, heroTribe } =
-    database.selectObject({
-      sql: selectTroopTravelDurationInputsQuery,
-      bind: { $village_id: villageId },
-      schema: troopTravelDurationInputsRowSchema,
-    })!;
+  const {
+    effects,
+    mapSize,
+    heroSpeed,
+    isHeroMounted,
+    equippedItemIds,
+    heroTribe,
+    isBetweenOwnVillages,
+  } = database.selectObject({
+    sql: selectTroopTravelDurationInputsQuery,
+    bind: {
+      $village_id: villageId,
+      $origin_tile_id: originTileId,
+      $target_tile_id: targetTileId,
+    },
+    schema: troopTravelDurationInputsRowSchema,
+  })!;
+
+  const equipmentBonuses = calculateHeroEquipmentBonuses(
+    heroTribe,
+    equippedItemIds.map(getItemDefinition),
+  );
 
   return calculateTravelDuration({
     targetTileId: isReturning ? originTileId : targetTileId,
@@ -90,7 +116,10 @@ export const getTravelDuration = (
     mapSize,
     troops,
     effects,
+    isReturning,
+    isBetweenOwnVillages,
     hero: {
+      ...equipmentBonuses,
       speed: heroSpeed,
       mountedArmySpeedBonus: getMountedArmySpeedBonus(heroTribe, isHeroMounted),
     },

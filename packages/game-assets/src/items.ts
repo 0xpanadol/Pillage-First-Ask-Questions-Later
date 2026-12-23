@@ -5,8 +5,10 @@ import type {
 } from '@pillage-first/types/models/effect';
 import type {
   ArtifactId,
+  HeroBonusAttribute,
   HeroEquipmentItem,
   HeroItem,
+  HeroTravelEquipmentItemKindId,
 } from '@pillage-first/types/models/hero-item';
 
 // All artifacts begin with the 10_ prefix
@@ -381,6 +383,14 @@ type HandEquipmentItemKind = {
   value: (rarity: EquipmentRarity) => number;
 };
 
+type TravelEquipmentItemKind = {
+  id: HeroTravelEquipmentItemKindId;
+  slot: Extract<HeroEquipmentItem['slot'], 'left-hand' | 'boots'>;
+  bonusAttribute: HeroBonusAttribute;
+  // In the order of rarities
+  values: [common: number, uncommon: number, rare: number];
+};
+
 const equipmentItemKindOffset = 2;
 const equipmentItemKindCount = 4;
 const equipmentEffectCount = 10;
@@ -588,6 +598,50 @@ const handEquipment: HeroEquipmentItem[] = equipmentRarities.flatMap((rarity) =>
   })),
 );
 
+const travelEquipmentItemKinds: TravelEquipmentItemKind[] = [
+  {
+    id: 'MAP',
+    slot: 'left-hand',
+    bonusAttribute: 'returnSpeedBonus',
+    values: [30, 40, 50],
+  },
+  {
+    id: 'PENNANT',
+    slot: 'left-hand',
+    bonusAttribute: 'ownVillageSpeedBonus',
+    values: [30, 40, 50],
+  },
+  {
+    id: 'THIEFS_POUCH',
+    slot: 'left-hand',
+    bonusAttribute: 'crannyReduction',
+    values: [10, 15, 20],
+  },
+  {
+    id: 'MARCHING_BOOTS',
+    slot: 'boots',
+    bonusAttribute: 'longDistanceSpeedBonus',
+    values: [25, 50, 75],
+  },
+];
+
+const travelEquipment: HeroEquipmentItem[] = travelEquipmentItemKinds.flatMap(
+  ({ id, slot, bonusAttribute, values }, itemKindIndex) =>
+    equipmentRarities.map((rarity, rarityIndex) => ({
+      id: getEquipmentItemId(
+        equipmentEffectCount * equipmentItemKindCount +
+          equipmentRarities.length * itemKindIndex +
+          rarityIndex,
+      ),
+      name: `${rarity.id.toUpperCase()}_${id}` as HeroEquipmentItem['name'],
+      slot,
+      rarity: rarity.id,
+      category: 'wearable',
+      basePrice: rarity.basePrice,
+      heroBonus: [{ attribute: bonusAttribute, value: values[rarityIndex] }],
+    })),
+);
+
 export const items: HeroItem[] = [
   ...artifacts,
   ...horses,
@@ -597,6 +651,7 @@ export const items: HeroItem[] = [
   ...legGuards,
   ...bodyArmor,
   ...handEquipment,
+  ...travelEquipment,
 ];
 
 export const silverItem = items.find(({ name }) => name === 'SILVER')!;

@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { calculateHeroEquipmentBonuses } from '@pillage-first/game-assets/utils/hero';
 import { getItemDefinition } from '@pillage-first/game-assets/utils/items';
+import type { HeroBonusAttribute } from '@pillage-first/types/models/hero-item';
 import type { HeroLoadoutSlot } from '@pillage-first/types/models/hero-loadout';
 import { formatNumber } from '@pillage-first/utils/format';
 import {
@@ -34,6 +35,19 @@ const equipmentSlots: HeroLoadoutSlot[] = [
   'horse',
   'consumable',
 ];
+
+// Only very few items come with these, so they aren't displayed without them.
+//
+// t('Speed on the way home')
+// t('Speed between your villages')
+// t('Speed after 20 fields')
+// t('Loot found in crannies')
+const travelBonusLabels = new Map<HeroBonusAttribute, string>([
+  ['returnSpeedBonus', 'Speed on the way home'],
+  ['ownVillageSpeedBonus', 'Speed between your villages'],
+  ['longDistanceSpeedBonus', 'Speed after 20 fields'],
+  ['crannyReduction', 'Loot found in crannies'],
+]);
 
 export const HeroEquipment = () => {
   const { t } = useTranslation();
@@ -138,6 +152,16 @@ export const HeroEquipment = () => {
           <HeroStat label={t('Health regeneration')}>
             {`+${bonuses.healthRegeneration}% / ${t('day')}`}
           </HeroStat>
+          {[...travelBonusLabels].map(([attribute, label]) =>
+            bonuses[attribute] === 0 ? null : (
+              <HeroStat
+                key={attribute}
+                label={t(label)}
+              >
+                {`+${bonuses[attribute]}%`}
+              </HeroStat>
+            ),
+          )}
         </div>
       </SectionContent>
     </>

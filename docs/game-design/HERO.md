@@ -27,6 +27,17 @@ equipped.
 
 Bonuses of equipped items are recalculated by `updateHeroEquipmentBonuses` after every change.
 
+Items below work for everyone who travels with the hero, and for nobody else. All of them come in three rarities.
+
+| Item           | Slot      | Effect                                                                | Common | Uncommon | Rare |
+|----------------|-----------|-----------------------------------------------------------------------|--------|----------|------|
+| Map            | Left hand | Faster on the way home                                                | 30%    | 40%      | 50%  |
+| Pennant        | Left hand | Faster between villages of the player                                 | 30%    | 40%      | 50%  |
+| Thief's pouch  | Left hand | Crannies hide less, on top of the 20% that Teutonic heroes always get | 10%    | 15%      | 20%  |
+| Marching boots | Boots     | Faster after the first 20 fields, on top of the Tournament Square     | 25%    | 50%      | 75%  |
+
+These bonuses aren't stored. `calculateHeroEquipmentBonuses` reads them from the equipped items whenever troops leave.
+
 ### Usable items
 
 Usable items are spent directly from the inventory. Only the amount that has an effect is spent.

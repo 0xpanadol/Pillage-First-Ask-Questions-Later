@@ -17,7 +17,11 @@ import {
   selectCombatParticipantsQuery,
 } from '../queries/troop-movement-queries';
 import { getActiveBrewery } from './brewery';
-import { getHeroHealthStateAt } from './hero';
+import {
+  getHeroEquipmentBonuses,
+  getHeroHealthStateAt,
+  getHeroIdByPlayerId,
+} from './hero';
 import { subtractResourceSiteResourcesAt } from './resource-site';
 import { getTrapperCageStats } from './trapper';
 import { getVillageTileId } from './village';
@@ -163,14 +167,37 @@ export const getCombatInput = (
   };
 };
 
-// Crannies hide only a part of their capacity from a Teutonic hero.
-const crannyShareAgainstTeutonicHero = 0.8;
+const TEUTONIC_HERO_CRANNY_REDUCTION = 20;
+
+// Percentage of the cranny capacity that a hero finds anyway. Pouches add up with the ability of Teutons.
+const getHeroCrannyReduction = (
+  database: DbFacade,
+  {
+    ownerId,
+    tribe,
+    heroStats,
+  }: Pick<CombatParticipant, 'ownerId' | 'tribe' | 'heroStats'>,
+): number => {
+  if (ownerId === null || heroStats === null) {
+    return 0;
+  }
+
+  const { crannyReduction } = getHeroEquipmentBonuses(
+    database,
+    getHeroIdByPlayerId(database, ownerId),
+    tribe,
+  );
+
+  return tribe === 'teutons'
+    ? crannyReduction + TEUTONIC_HERO_CRANNY_REDUCTION
+    : crannyReduction;
+};
 
 export const getCrannyCapacity = (
   database: DbFacade,
   villageId: number,
   villageTileId: number,
-  attacker: Pick<CombatParticipant, 'tribe' | 'heroStats'>,
+  attacker: Pick<CombatParticipant, 'ownerId' | 'tribe' | 'heroStats'>,
 ): number => {
   const effects = database.selectValue({
     sql: selectAllRelevantEffectsByIdQuery,
@@ -191,12 +218,9 @@ export const getCrannyCapacity = (
     villageTileId,
   );
 
-  const isTeutonicHeroAttacking =
-    attacker.tribe === 'teutons' && attacker.heroStats !== null;
+  const hiddenShare = 100 - getHeroCrannyReduction(database, attacker);
 
-  return isTeutonicHeroAttacking
-    ? Math.floor(total * crannyShareAgainstTeutonicHero)
-    : total;
+  return Math.floor((total * hiddenShare) / 100);
 };
 
 export const stealResourcesFromTarget = (

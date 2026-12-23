@@ -268,110 +268,158 @@ export const currencyAdventureLootTable = defineLootTable([
 
 export const commonItemLootTable = defineLootTable([
   {
-    percentage: 20,
+    percentage: 15,
     result: adventureLoot('COMMON_HORSE'),
   },
   {
-    percentage: 15,
+    percentage: 11,
     result: adventureLoot('COMMON_BOOTS'),
   },
   {
-    percentage: 15,
+    percentage: 7,
+    result: adventureLoot('COMMON_MARCHING_BOOTS'),
+  },
+  {
+    percentage: 12,
     result: adventureLoot('COMMON_HELMET'),
   },
   {
-    percentage: 15,
+    percentage: 12,
     result: adventureLoot('COMMON_LEG_GUARDS'),
   },
   {
-    percentage: 15,
+    percentage: 12,
     result: adventureLoot('COMMON_LEATHER_BODY_ARMOR'),
   },
   {
-    percentage: 10,
+    percentage: 9,
     result: adventureLoot('COMMON_SWORD'),
   },
   {
-    percentage: 10,
+    percentage: 7,
     result: adventureLoot('COMMON_SHIELD'),
+  },
+  {
+    percentage: 5,
+    result: adventureLoot('COMMON_MAP'),
+  },
+  {
+    percentage: 5,
+    result: adventureLoot('COMMON_PENNANT'),
+  },
+  {
+    percentage: 5,
+    result: adventureLoot('COMMON_THIEFS_POUCH'),
   },
 ]);
 
 export const uncommonItemLootTable = defineLootTable([
   {
-    percentage: 18,
+    percentage: 14,
     result: adventureLoot('UNCOMMON_HORSE'),
   },
   {
-    percentage: 14,
+    percentage: 9,
     result: adventureLoot('UNCOMMON_BOOTS'),
   },
   {
-    percentage: 14,
+    percentage: 6,
+    result: adventureLoot('UNCOMMON_MARCHING_BOOTS'),
+  },
+  {
+    percentage: 11,
     result: adventureLoot('UNCOMMON_HELMET'),
   },
   {
-    percentage: 14,
+    percentage: 11,
     result: adventureLoot('UNCOMMON_LEG_GUARDS'),
   },
   {
-    percentage: 10,
+    percentage: 9,
     result: adventureLoot('UNCOMMON_LEATHER_BODY_ARMOR'),
   },
   {
-    percentage: 9,
+    percentage: 8,
     result: adventureLoot('UNCOMMON_MAIL_BODY_ARMOR'),
   },
   {
-    percentage: 8,
+    percentage: 7,
     result: adventureLoot('UNCOMMON_PLATE_BODY_ARMOR'),
   },
   {
-    percentage: 7,
+    percentage: 6,
     result: adventureLoot('UNCOMMON_SWORD'),
   },
   {
-    percentage: 6,
+    percentage: 5,
     result: adventureLoot('UNCOMMON_SHIELD'),
+  },
+  {
+    percentage: 5,
+    result: adventureLoot('UNCOMMON_MAP'),
+  },
+  {
+    percentage: 4,
+    result: adventureLoot('UNCOMMON_PENNANT'),
+  },
+  {
+    percentage: 5,
+    result: adventureLoot('UNCOMMON_THIEFS_POUCH'),
   },
 ]);
 
 export const rareItemLootTable = defineLootTable([
   {
-    percentage: 18,
+    percentage: 14,
     result: adventureLoot('RARE_HORSE'),
   },
   {
-    percentage: 14,
+    percentage: 9,
     result: adventureLoot('RARE_BOOTS'),
   },
   {
-    percentage: 14,
+    percentage: 6,
+    result: adventureLoot('RARE_MARCHING_BOOTS'),
+  },
+  {
+    percentage: 11,
     result: adventureLoot('RARE_HELMET'),
   },
   {
-    percentage: 14,
+    percentage: 11,
     result: adventureLoot('RARE_LEG_GUARDS'),
   },
   {
-    percentage: 10,
+    percentage: 9,
     result: adventureLoot('RARE_LEATHER_BODY_ARMOR'),
   },
   {
-    percentage: 9,
+    percentage: 8,
     result: adventureLoot('RARE_MAIL_BODY_ARMOR'),
   },
   {
-    percentage: 8,
+    percentage: 7,
     result: adventureLoot('RARE_PLATE_BODY_ARMOR'),
   },
   {
-    percentage: 7,
+    percentage: 6,
     result: adventureLoot('RARE_SWORD'),
   },
   {
-    percentage: 6,
+    percentage: 5,
     result: adventureLoot('RARE_SHIELD'),
+  },
+  {
+    percentage: 5,
+    result: adventureLoot('RARE_MAP'),
+  },
+  {
+    percentage: 4,
+    result: adventureLoot('RARE_PENNANT'),
+  },
+  {
+    percentage: 5,
+    result: adventureLoot('RARE_THIEFS_POUCH'),
   },
 ]);
 

@@ -1,3 +1,15 @@
+## Version 0.4.116
+
+#### Dec 23, 2026
+
+- [Feature] Your hero can now carry a map, a pennant or a thief's pouch instead of a shield. Maps make the way home up to
+  50% faster, pennants do the same between your own villages, and crannies hide up to 20% less from a pouch.
+- [Feature] Marching boots now make everyone who travels with your hero up to 75% faster after the first 20 fields.
+- [UIUXImprovement] The equipment of your hero now shows the bonuses of these items, and send troops takes them into
+  account.
+- [UIUXImprovement] Hero attributes no longer show a bonus against Natarians, who don't live in any game world.
+- [BugFix] The travel duration of troops you call back now includes the Tournament Square of their home village.
+
 ## Version 0.4.115
 
 #### Dec 23, 2026

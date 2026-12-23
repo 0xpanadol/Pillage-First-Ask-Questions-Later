@@ -1,3 +1,4 @@
+import { items } from '@pillage-first/game-assets/items';
 import { getBuildingDefinition } from '@pillage-first/game-assets/utils/buildings';
 import {
   calculateHeroAttackPower,
@@ -14,6 +15,7 @@ import type {
 } from '@pillage-first/types/models/combat';
 import type { Hero } from '@pillage-first/types/models/hero';
 import type {
+  HeroBonusAttribute,
   HeroItem,
   HeroItemSlot,
 } from '@pillage-first/types/models/hero-item';
@@ -27,13 +29,26 @@ type CombatSimulatorRequest = CombatInput & {
   playerRole: 'attacker' | 'defender';
 };
 
-// Items of the other slots have no influence on battles. Horses are only relevant for being mounted.
+// Horses are only relevant for being mounted, and items of all other slots have no influence on battles.
 export const combatSimulatorHeroItemSlots = [
   'head',
   'torso',
   'right-hand',
   'left-hand',
 ] as const satisfies HeroItemSlot[];
+
+const combatHeroBonusAttributes = new Set<HeroBonusAttribute>([
+  'power',
+  'damageReduction',
+  'experienceModifier',
+]);
+
+export const combatSimulatorHeroItems = items.filter(({ slot, heroBonus }) => {
+  return (
+    combatSimulatorHeroItemSlots.some((itemSlot) => itemSlot === slot) &&
+    heroBonus?.some(({ attribute }) => combatHeroBonusAttributes.has(attribute))
+  );
+});
 
 export type CombatSimulatorHeroItemSlot =
   (typeof combatSimulatorHeroItemSlots)[number];
@@ -55,7 +70,9 @@ export const getSimulatorHeroFormValues = (
   const itemIdsBySlot: CombatSimulatorHeroFormValues['itemIdsBySlot'] = {};
 
   for (const slot of combatSimulatorHeroItemSlots) {
-    itemIdsBySlot[slot] = loadout.find((item) => item.slot === slot)?.itemId;
+    itemIdsBySlot[slot] = combatSimulatorHeroItems.find(({ id }) =>
+      loadout.some((item) => item.slot === slot && item.itemId === id),
+    )?.id;
   }
 
   return {

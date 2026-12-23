@@ -55,6 +55,9 @@ type HeroEquipmentArmorTypeId = 'LEATHER' | 'MAIL' | 'PLATE';
 
 type HeroHandEquipmentItemKindId = 'SWORD' | 'SHIELD';
 
+export type HeroTravelEquipmentItemKindId =
+  'MAP' | 'PENNANT' | 'THIEFS_POUCH' | 'MARCHING_BOOTS';
+
 type HeroArmorEquipmentItemId = UppercaseHeroItemRarity<
   `${HeroEquipmentArmorTypeId}_BODY_ARMOR`,
   Exclude<HeroItemRarity, 'epic'>
@@ -80,20 +83,35 @@ type HeroHandEquipmentItemId = UppercaseHeroItemRarity<
   Exclude<HeroItemRarity, 'epic'>
 >;
 
+type HeroTravelEquipmentItemId = UppercaseHeroItemRarity<
+  HeroTravelEquipmentItemKindId,
+  Exclude<HeroItemRarity, 'epic'>
+>;
+
 export type HeroEquipmentItemId =
   | HeroArmorEquipmentItemId
   | HeroBootsEquipmentItemId
   | HeroHelmetEquipmentItemId
   | HeroLegGuardsEquipmentItemId
-  | HeroHandEquipmentItemId;
+  | HeroHandEquipmentItemId
+  | HeroTravelEquipmentItemId;
+
+export type HeroBonusAttribute =
+  | 'power'
+  | 'speed'
+  | 'damageReduction'
+  | 'experienceModifier'
+  | 'healthRegeneration'
+  // All of these are percentages, and only work for whoever travels with the hero.
+  | 'returnSpeedBonus'
+  | 'ownVillageSpeedBonus'
+  | 'longDistanceSpeedBonus'
+  | 'crannyReduction';
+
+export type HeroEquipmentBonuses = Record<HeroBonusAttribute, number>;
 
 type HeroBonus = {
-  attribute:
-    | 'power'
-    | 'speed'
-    | 'damageReduction'
-    | 'experienceModifier'
-    | 'healthRegeneration';
+  attribute: HeroBonusAttribute;
   value: number;
 };
 

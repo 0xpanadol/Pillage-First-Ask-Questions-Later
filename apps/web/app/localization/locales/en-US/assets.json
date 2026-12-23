@@ -1149,6 +1149,66 @@
       "NAME": "Reinforced Shield",
       "NAME_other": "Reinforced Shield",
       "DESCRIPTION": "Reduces hero damage taken by 6 points."
+    },
+    "COMMON_MAP": {
+      "NAME": "Rough Map",
+      "NAME_other": "Rough Maps",
+      "DESCRIPTION": "Hero and everyone who travels with them return home 30% faster."
+    },
+    "UNCOMMON_MAP": {
+      "NAME": "Detailed Map",
+      "NAME_other": "Detailed Maps",
+      "DESCRIPTION": "Hero and everyone who travels with them return home 40% faster."
+    },
+    "RARE_MAP": {
+      "NAME": "Precise Map",
+      "NAME_other": "Precise Maps",
+      "DESCRIPTION": "Hero and everyone who travels with them return home 50% faster."
+    },
+    "COMMON_PENNANT": {
+      "NAME": "Worn Pennant",
+      "NAME_other": "Worn Pennants",
+      "DESCRIPTION": "Hero and everyone who travels with them are 30% faster between your own villages."
+    },
+    "UNCOMMON_PENNANT": {
+      "NAME": "Sturdy Pennant",
+      "NAME_other": "Sturdy Pennants",
+      "DESCRIPTION": "Hero and everyone who travels with them are 40% faster between your own villages."
+    },
+    "RARE_PENNANT": {
+      "NAME": "Reinforced Pennant",
+      "NAME_other": "Reinforced Pennants",
+      "DESCRIPTION": "Hero and everyone who travels with them are 50% faster between your own villages."
+    },
+    "COMMON_THIEFS_POUCH": {
+      "NAME": "Worn Thief's Pouch",
+      "NAME_other": "Worn Thief's Pouches",
+      "DESCRIPTION": "Crannies hide 10% less of their capacity from the army of your hero."
+    },
+    "UNCOMMON_THIEFS_POUCH": {
+      "NAME": "Sturdy Thief's Pouch",
+      "NAME_other": "Sturdy Thief's Pouches",
+      "DESCRIPTION": "Crannies hide 15% less of their capacity from the army of your hero."
+    },
+    "RARE_THIEFS_POUCH": {
+      "NAME": "Reinforced Thief's Pouch",
+      "NAME_other": "Reinforced Thief's Pouches",
+      "DESCRIPTION": "Crannies hide 20% less of their capacity from the army of your hero."
+    },
+    "COMMON_MARCHING_BOOTS": {
+      "NAME": "Worn Marching Boots",
+      "NAME_other": "Worn Marching Boots",
+      "DESCRIPTION": "Hero and everyone who travels with them are 25% faster after the first 20 fields."
+    },
+    "UNCOMMON_MARCHING_BOOTS": {
+      "NAME": "Sturdy Marching Boots",
+      "NAME_other": "Sturdy Marching Boots",
+      "DESCRIPTION": "Hero and everyone who travels with them are 50% faster after the first 20 fields."
+    },
+    "RARE_MARCHING_BOOTS": {
+      "NAME": "Reinforced Marching Boots",
+      "NAME_other": "Reinforced Marching Boots",
+      "DESCRIPTION": "Hero and everyone who travels with them are 75% faster after the first 20 fields."
     }
   },
   "QUESTS": {

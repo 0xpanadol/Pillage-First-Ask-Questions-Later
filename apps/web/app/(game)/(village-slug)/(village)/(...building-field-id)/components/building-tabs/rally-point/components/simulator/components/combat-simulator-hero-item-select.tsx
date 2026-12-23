@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaStar } from 'react-icons/fa6';
 import { GiFist, GiShield } from 'react-icons/gi';
-import { items } from '@pillage-first/game-assets/items';
 import { calculateHeroEquipmentBonuses } from '@pillage-first/game-assets/utils/hero';
 import type { HeroItem } from '@pillage-first/types/models/hero-item';
 import type { Tribe } from '@pillage-first/types/models/tribe';
@@ -16,7 +15,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from 'app/components/ui/popover';
-import type { CombatSimulatorHeroItemSlot } from '../utils/combat-simulator-form';
+import {
+  type CombatSimulatorHeroItemSlot,
+  combatSimulatorHeroItems,
+} from '../utils/combat-simulator-form';
 
 type HeroItemBonusesProps = {
   tribe: Tribe;
@@ -63,8 +65,8 @@ export const CombatSimulatorHeroItemSelect = ({
 }: CombatSimulatorHeroItemSelectProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const slotItems = items.filter(
-    (item) => item.category === 'wearable' && item.slot === slot,
+  const slotItems = combatSimulatorHeroItems.filter(
+    (item) => item.slot === slot,
   );
   const selectedItem = slotItems.find(({ id }) => id === selectedItemId);
   const slotLabel = t(heroItemSlotLabels[slot]);

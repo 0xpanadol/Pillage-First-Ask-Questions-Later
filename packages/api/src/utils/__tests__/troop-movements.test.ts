@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import {
+  createTestVillage,
   getTestVillage,
   prepareTestDatabase,
   setTestPlayerTribe,
 } from '@pillage-first/api/testing';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import { getItemByName } from '@pillage-first/game-assets/utils/items';
+import type { HeroItem } from '@pillage-first/types/models/hero-item';
 import type { PlayableTribe } from '@pillage-first/types/models/tribe';
 import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import { addHeroInventoryItem, getHeroIdByPlayerId } from '../hero';
@@ -58,6 +60,67 @@ describe(getTravelDuration, () => {
     using _database = database;
 
     expect(getSpeed({ HERO: 1 })).toBeCloseTo(speed);
+  });
+
+  test('equipment only helps where it is supposed to', async () => {
+    using database = await prepareTestDatabase();
+    const { id: villageId, tileId: homeTileId } = getTestVillage(database);
+    const heroId = getHeroIdByPlayerId(database, PLAYER_ID);
+    const ownVillage = createTestVillage(database, 'Second village', {
+      playerId: PLAYER_ID,
+    });
+    const foreignVillage = createTestVillage(database, 'Foreign village', {
+      playerId: 2,
+    });
+
+    const getDuration = (
+      type: 'troopMovementReinforcements' | 'troopMovementReturn',
+      tileId: number,
+    ) => {
+      const isReturning = type === 'troopMovementReturn';
+
+      return getTravelDuration(database, {
+        type,
+        villageId,
+        originTileId: isReturning ? tileId : homeTileId,
+        targetTileId: isReturning ? homeTileId : tileId,
+        troops: { HERO: 1 },
+        originalMovementType: 'troopMovementReinforcements',
+      } as Parameters<typeof getTravelDuration>[1]);
+    };
+    const getDurations = () => ({
+      toOwn: getDuration('troopMovementReinforcements', ownVillage.tileId),
+      fromOwn: getDuration('troopMovementReturn', ownVillage.tileId),
+      toForeign: getDuration(
+        'troopMovementReinforcements',
+        foreignVillage.tileId,
+      ),
+      fromForeign: getDuration('troopMovementReturn', foreignVillage.tileId),
+    });
+    const equip = (name: HeroItem['name']) => {
+      const { id: itemId } = getItemByName(name);
+
+      addHeroInventoryItem(database, heroId, itemId, 1);
+      equipItem(database, PLAYER_ID, itemId, 1);
+    };
+
+    const base = getDurations();
+
+    equip('RARE_MAP');
+    const withMap = getDurations();
+
+    expect(base.toOwn / withMap.toOwn).toBeCloseTo(1);
+    expect(base.fromOwn / withMap.fromOwn).toBeCloseTo(1.5);
+    expect(base.toForeign / withMap.toForeign).toBeCloseTo(1);
+    expect(base.fromForeign / withMap.fromForeign).toBeCloseTo(1.5);
+
+    equip('COMMON_PENNANT');
+    const withPennant = getDurations();
+
+    expect(base.toOwn / withPennant.toOwn).toBeCloseTo(1.3);
+    expect(base.fromOwn / withPennant.fromOwn).toBeCloseTo(1.3);
+    expect(base.toForeign / withPennant.toForeign).toBeCloseTo(1);
+    expect(base.fromForeign / withPennant.fromForeign).toBeCloseTo(1);
   });
 
   test('mounted heroes of Huns take their cavalry along', async () => {

@@ -108,7 +108,6 @@ export const HeroAttributes = () => {
     healthRegeneration,
     damageReduction,
     speed,
-    natarianAttackBonus,
   } = stats;
 
   const { level, currentLevelExp, expToNextLevel, percentToNextLevel } =
@@ -268,9 +267,6 @@ export const HeroAttributes = () => {
           </HeroStat>
           <HeroStat label={t('Speed')}>
             {speed} {t('fields per hour')}
-          </HeroStat>
-          <HeroStat label={t('Attack bonus against Natarians')}>
-            {natarianAttackBonus}%
           </HeroStat>
           <HeroStat label={t('Troop attack bonus')}>
             <StatValue
