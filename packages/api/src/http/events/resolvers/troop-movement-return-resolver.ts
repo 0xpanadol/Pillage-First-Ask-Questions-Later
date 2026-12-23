@@ -15,10 +15,19 @@ const resolveReturnMovement: Resolver<GameEvent<'troopMovementReturn'>> = (
   database,
   args,
 ) => {
-  const { villageId, originTileId, targetTileId, troops, loot, resolvesAt } =
-    args;
+  const {
+    villageId,
+    originTileId,
+    targetTileId,
+    troops,
+    loot,
+    capturedAnimals = {},
+    resolvesAt,
+  } = args;
 
   addTroops(database, targetTileId, targetTileId, troops);
+  // Animals defend the village like reinforcements of the oasis they come from.
+  addTroops(database, targetTileId, originTileId, capturedAnimals);
 
   if (loot?.some((amount) => amount > 0)) {
     addResourceSiteResourcesAt(database, targetTileId, resolvesAt, loot);

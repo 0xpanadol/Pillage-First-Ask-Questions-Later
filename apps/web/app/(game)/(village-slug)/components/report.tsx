@@ -18,6 +18,7 @@ import { calculateBattleUnitCasualties } from '@pillage-first/utils/game/combat'
 import { ItemTooltip } from 'app/(game)/(village-slug)/(hero)/components/item-tooltip';
 import { getReportSubject } from 'app/(game)/(village-slug)/(reports)/utils/report-subject';
 import { OverflowContainer } from 'app/(game)/(village-slug)/components/building-layout';
+import { CapturedAnimals } from 'app/(game)/(village-slug)/components/captured-animals';
 import { Resources } from 'app/(game)/(village-slug)/components/resources';
 import { InformationPopover } from 'app/(game)/components/information-popover';
 import {
@@ -34,10 +35,7 @@ import {
   UnitTableWheatConsumption,
 } from 'app/(game)/components/unit-table';
 import { Icon } from 'app/components/icon';
-import {
-  type IconType,
-  unitIdToUnitIconMapper,
-} from 'app/components/icons/icons';
+import type { IconType } from 'app/components/icons/icons';
 import { Text } from 'app/components/text';
 import { Tooltip } from 'app/components/tooltip';
 import {
@@ -307,7 +305,7 @@ export const BattleParticipantTable = ({
           )}
           {canSeeImprisonedTroops && (
             <UnitTableRow
-              label={t('Prisoners')}
+              label={troops.tribe === 'nature' ? t('Captured') : t('Prisoners')}
               troops={troopsImprisoned}
               textColor="text-amber-700"
             />
@@ -343,7 +341,9 @@ export const BattleParticipantTable = ({
               {canSeeImprisonedTroops && (
                 <span
                   className="inline-flex items-center gap-2"
-                  title={t('Prisoners')}
+                  title={
+                    troops.tribe === 'nature' ? t('Captured') : t('Prisoners')
+                  }
                 >
                   <Icon
                     type="troopsImprisoned"
@@ -359,7 +359,7 @@ export const BattleParticipantTable = ({
 
       {troops.hero !== null && (
         <UnitTableContentRow label={t('Hero')}>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4">
             <Text>
               {t('Health')}: {troops.hero.healthBefore}% →{' '}
               {troops.hero.healthAfter}%{' '}
@@ -369,6 +369,15 @@ export const BattleParticipantTable = ({
               {t('Experience gained')}:{' '}
               {formatNumber(troops.hero.experienceGained)}
             </Text>
+            {troops.hero.consumables.map(({ itemId, amount }) => (
+              <Text key={itemId}>
+                {t('Used')}:{' '}
+                <ReportItem
+                  itemId={itemId}
+                  itemAmount={amount}
+                />
+              </Text>
+            ))}
           </div>
         </UnitTableContentRow>
       )}
@@ -483,18 +492,7 @@ const BattleInformationRow = ({
       'captured-animals',
       <div className="flex flex-wrap items-center gap-2">
         <span>{t('Animals captured')}:</span>
-        {outcome.capturedAnimals.map(({ unitId, amount }) => (
-          <span
-            key={unitId}
-            className="inline-flex items-center gap-1"
-          >
-            <Icon
-              type={unitIdToUnitIconMapper(unitId)}
-              className="size-5"
-            />
-            {formatNumber(amount)}
-          </span>
-        ))}
+        <CapturedAnimals animals={outcome.capturedAnimals} />
       </div>,
     );
   }

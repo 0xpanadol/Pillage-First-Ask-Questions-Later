@@ -13,6 +13,7 @@ import {
   gatherersHutExpeditionsCacheKey,
   heroCacheKey,
   heroInventoryCacheKey,
+  heroLoadoutCacheKey,
   loyaltyCacheKey,
   oasisAnimalFinderCacheKey,
   occupiableOasisInRangeCacheKey,
@@ -56,6 +57,7 @@ const getBattleQueryKeys = ({
   return [
     [heroCacheKey],
     [heroInventoryCacheKey],
+    [heroLoadoutCacheKey],
     [artifactsInVicinityCacheKey],
     [questsCacheKey],
     [collectableQuestCountCacheKey],

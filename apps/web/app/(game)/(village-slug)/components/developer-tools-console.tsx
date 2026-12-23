@@ -338,7 +338,7 @@ export const DeveloperToolsConsole = ({
                     <div className="flex flex-col gap-2 flex-1">
                       <Label>{t('Item')}</Label>
                       <Select
-                        value={selectedItemId ?? undefined}
+                        value={selectedItemId}
                         onValueChange={(value) => setSelectedItemId(value)}
                       >
                         <SelectTrigger className="w-full">

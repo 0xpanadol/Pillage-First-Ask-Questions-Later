@@ -12,6 +12,7 @@ import {
   selectMovementTargetIsVillageOrOasisQuery,
 } from '../queries/troop-movement-queries';
 import { selectVillageIdAndTileIdQuery } from '../queries/village-queries';
+import { getAnimalCaptureErrors, resolveAnimalCapture } from './animal-capture';
 import { resolveBattle } from './battle';
 import type { OffensiveMovement } from './combat';
 import { resolveScouting } from './scouting';
@@ -78,7 +79,11 @@ export const createOffensiveMovementRules = (
       errors.push('Only scouts can scout a target');
     }
 
-    return [...errors, ...getCatapultTargetErrors(database, event)];
+    return [
+      ...errors,
+      ...getCatapultTargetErrors(database, event),
+      ...getAnimalCaptureErrors(database, event),
+    ];
   },
   duration: () => {
     return getMovementDuration(database, () => {
@@ -95,7 +100,8 @@ export const resolveOffensiveMovement = (
   event: OffensiveMovement,
   createEvents: CreateEvents,
 ): ResolverResult => {
-  const { villageId, targetTileId, scoutingTarget } = event;
+  const { villageId, targetTileId, scoutingTarget, heroOasisAnimalAction } =
+    event;
 
   const target = database.selectObject({
     sql: selectVillageIdAndTileIdQuery,
@@ -111,6 +117,10 @@ export const resolveOffensiveMovement = (
 
   if (isTargetGone || isOwnTarget) {
     return turnBackTroops(database, createEvents, event);
+  }
+
+  if (heroOasisAnimalAction === 'capture') {
+    return resolveAnimalCapture(database, event, target, createEvents);
   }
 
   return scoutingTarget === undefined

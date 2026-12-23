@@ -95,7 +95,13 @@ const CatapultTargetSelector = ({
   );
 };
 
-const HeroOasisAnimalActionSelector = () => {
+type HeroOasisAnimalActionSelectorProps = {
+  cageAmount: number;
+};
+
+const HeroOasisAnimalActionSelector = ({
+  cageAmount,
+}: HeroOasisAnimalActionSelectorProps) => {
   const { t } = useTranslation();
 
   return (
@@ -113,7 +119,9 @@ const HeroOasisAnimalActionSelector = () => {
                 {t('Fight the animals')}
               </RadioGroupOption>
               <RadioGroupOption value="capture">
-                {t('Use equipped cages to capture animals')}
+                {t('Capture up to {{count}} animals with equipped cages', {
+                  count: cageAmount,
+                })}
               </RadioGroupOption>
             </RadioGroup>
           </FormControl>
@@ -141,7 +149,9 @@ export const AttackOrRaidConfirmationOptions = ({
         )}
 
         {confirmationOption.type === 'heroOasisAnimalAction' && (
-          <HeroOasisAnimalActionSelector />
+          <HeroOasisAnimalActionSelector
+            cageAmount={confirmationOption.cageAmount}
+          />
         )}
       </div>
     </Form>

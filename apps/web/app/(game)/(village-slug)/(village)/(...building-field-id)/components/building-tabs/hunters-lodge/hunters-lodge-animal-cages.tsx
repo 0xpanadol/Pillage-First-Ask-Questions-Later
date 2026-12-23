@@ -24,7 +24,6 @@ import { InformationPopover } from 'app/(game)/components/information-popover';
 import { currentVillageCacheKey } from 'app/(game)/constants/query-keys';
 import { Icon } from 'app/components/icon';
 import { Text } from 'app/components/text';
-import { Alert } from 'app/components/ui/alert';
 import { Button } from 'app/components/ui/button';
 import { Input } from 'app/components/ui/input';
 import { Slider } from 'app/components/ui/slider';
@@ -88,16 +87,16 @@ export const HuntersLodgeAnimalCages = () => {
         <InformationPopover ariaLabel={t('Animal cages')}>
           <Text>
             {t(
-              'Animal cages are used by your Hero to capture animals from oasis. Each cage is delivered to your hero inventory as it finishes production.',
+              'Animal cages are used by your Hero to capture animals in unoccupied oases. Each cage is delivered to your hero inventory as it finishes production.',
             )}
           </Text>
         </InformationPopover>
         <Text as="h2">{t('Animal cages')}</Text>
-        <Alert variant="warning">
+        <Text>
           {t(
-            'You can equip animal cages in your hero inventory, but capturing animals is not yet implemented.',
+            'Equip your hero with cages and send them to an unoccupied oasis on their own. Each cage captures one animal without a fight. Captured animals return with your hero and defend the village.',
           )}
-        </Alert>
+        </Text>
       </SectionContent>
       <SectionContent>
         <CageProductionTable

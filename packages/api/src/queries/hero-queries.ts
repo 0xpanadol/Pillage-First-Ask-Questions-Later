@@ -116,6 +116,15 @@ export const upsertEquippedHeroItemQuery = `
     amount = EXCLUDED.amount;
 `;
 
+export const reduceEquippedHeroItemQuery = `
+  UPDATE hero_equipped_items
+  SET
+    amount = amount - $amount
+  WHERE
+    hero_id = $hero_id
+    AND slot = $slot;
+`;
+
 export const deleteEquippedHeroItemQuery = `
   DELETE
   FROM

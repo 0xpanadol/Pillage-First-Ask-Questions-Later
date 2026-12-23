@@ -5,9 +5,11 @@ import {
   troopMovementCategorySchema,
   troopMovementStatsItemDtoSchema,
 } from '@pillage-first/types/dtos/troop-movement';
+import { battleCapturedAnimalSchema } from '@pillage-first/types/models/battle';
 import { jsonCoordinatesSchema } from '@pillage-first/types/models/coordinates';
 import {
   catapultTargetsSchema,
+  heroOasisAnimalActionSchema,
   scoutingTargetSchema,
   troopMovementTypeSchema,
 } from '@pillage-first/types/models/game-event';
@@ -16,6 +18,7 @@ import { resourceBundleSchema } from '@pillage-first/types/models/resource';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
 import { tribeSchema } from '@pillage-first/types/models/tribe';
 import { troopAmountsSchema } from '@pillage-first/types/models/troop';
+import { natureUnitIdSchema } from '@pillage-first/types/models/unit';
 import {
   positiveVillageIdSchema,
   villageSchema,
@@ -37,6 +40,7 @@ export const troopMovementValidationBodySchema = z
     troops: troopAmountsSchema,
     scoutingTarget: scoutingTargetSchema.optional(),
     catapultTargets: catapultTargetsSchema.optional(),
+    heroOasisAnimalAction: heroOasisAnimalActionSchema.optional(),
   })
   .refine(
     ({ type, troops }) =>
@@ -44,9 +48,23 @@ export const troopMovementValidationBodySchema = z
     { message: 'At least 1 troop must be selected', path: ['troops'] },
   );
 
+const capturedAnimalsJsonSchema = z
+  .partialRecord(
+    battleCapturedAnimalSchema.shape.unitId,
+    battleCapturedAnimalSchema.shape.amount,
+  )
+  .transform((animals) => {
+    return natureUnitIdSchema.options.flatMap((unitId) => {
+      const amount = animals[unitId];
+
+      return amount === undefined ? [] : [{ unitId, amount }];
+    });
+  });
+
 const troopMovementMetaSchema = z.object({
   troops: troopAmountsSchema,
   loot: resourceBundleSchema.optional(),
+  capturedAnimals: capturedAnimalsJsonSchema.optional(),
   scoutingTarget: scoutingTargetSchema.optional(),
 });
 

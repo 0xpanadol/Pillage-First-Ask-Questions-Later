@@ -2,6 +2,7 @@ import type { PRNGFunction } from 'ts-seedrandom';
 import { describe, expect, test, vi } from 'vitest';
 import {
   randomArrayElement,
+  randomArrayElements,
   seededRandomArrayElement,
   seededRandomArrayElements,
   seededRandomIntFromInterval,
@@ -49,6 +50,10 @@ describe('random utils', () => {
       'b',
     ]);
     expect(array).toStrictEqual(['a', 'b', 'c']);
+
+    using _random = vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    expect(randomArrayElements(array, 2)).toStrictEqual(['a', 'b']);
   });
 
   test('returns a copy when the requested amount covers the array', () => {

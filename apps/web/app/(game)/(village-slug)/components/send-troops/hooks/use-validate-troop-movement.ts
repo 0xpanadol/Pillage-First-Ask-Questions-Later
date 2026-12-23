@@ -3,6 +3,7 @@ import { use } from 'react';
 import { z } from 'zod';
 import type {
   CatapultTarget,
+  HeroOasisAnimalAction,
   ScoutingTarget,
   TroopMovementEventType,
 } from '@pillage-first/types/models/game-event';
@@ -16,6 +17,7 @@ type ValidateTroopMovementArgs = {
   originTileId: number;
   scoutingTarget?: ScoutingTarget;
   catapultTargets?: CatapultTarget[];
+  heroOasisAnimalAction?: HeroOasisAnimalAction;
 };
 
 const validateTroopMovementSchema = z.strictObject({

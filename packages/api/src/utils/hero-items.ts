@@ -8,6 +8,7 @@ import {
   addHeroAdventurePointsQuery,
   deleteEquippedHeroItemQuery,
   deletePendingHeroRevivalsQuery,
+  reduceEquippedHeroItemQuery,
   resetHeroSelectableAttributesQuery,
   selectEquippedHeroItemQuery,
   selectHeroSpentAttributePointsQuery,
@@ -221,7 +222,7 @@ const assertHeroIsNotTravelling = (
   }
 };
 
-const getEquippedHeroItem = (
+export const getEquippedHeroItem = (
   database: DbFacade,
   heroId: number,
   slot: HeroLoadoutSlot,
@@ -309,6 +310,33 @@ export const unequipItem = (
   );
 
   updateHeroEquipmentBonuses(database, heroId);
+};
+
+export const spendEquippedItem = (
+  database: DbFacade,
+  heroId: number,
+  slot: HeroLoadoutSlot,
+  amount: number,
+): void => {
+  const equippedItem = getEquippedHeroItem(database, heroId, slot);
+
+  if (!equippedItem || equippedItem.amount < amount) {
+    throw new Error('Not enough items equipped');
+  }
+
+  if (equippedItem.amount === amount) {
+    database.exec({
+      sql: deleteEquippedHeroItemQuery,
+      bind: { $hero_id: heroId, $slot: slot },
+    });
+
+    return;
+  }
+
+  database.exec({
+    sql: reduceEquippedHeroItemQuery,
+    bind: { $hero_id: heroId, $slot: slot, $amount: amount },
+  });
 };
 
 export const consumeItem = (

@@ -1,3 +1,15 @@
+## Version 0.4.96
+
+#### Dec 23, 2026
+
+- [Feature] Your hero can now capture animals. Equip them with animal cages, send them to an unoccupied oasis on their
+  own and choose to capture the animals instead of fighting them. Captured animals come home with your hero and defend
+  your village.
+- [UIUXImprovement] Reports now show which items your hero used, and your Rally Point shows which animals your hero is
+  bringing home.
+- [BugFix] Fixed an issue where clicking on the name of an option did nothing if the table around it was wider than the
+  screen.
+
 ## Version 0.4.95
 
 #### Dec 23, 2026

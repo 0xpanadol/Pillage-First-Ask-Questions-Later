@@ -164,6 +164,7 @@ export const createEventDtoSchema = z.discriminatedUnion('type', [
     ...troopMovementEventSchema,
     originalMovementType: returnMovementTypeSchema,
     loot: resourceBundleSchema.optional(),
+    capturedAnimals: troopAmountsSchema.optional(),
   }),
   z.strictObject({
     type: z.literal('oasisRepopulation'),

@@ -237,6 +237,16 @@ A building of level L drops to level N once the power that is left for it reache
 
 Constructions go on from the level that is left, so a level 11 upgrade of a building that drops from level 10 to 7 finishes at level 8. If the building is gone, its constructions are lost with it.
 
+## Capturing animals
+
+A hero with animal cages can capture the animals of an unoccupied oasis instead of fighting them. The player chooses between the two when sending the hero, and only a hero who travels without troops can capture anything.
+
+- Every cage captures one animal. If the oasis holds more animals than the hero has cages, the animals are picked at random.
+- There's no fight. The hero loses no health, gains no experience and takes no resources.
+- Only the cages that captured an animal are used up.
+- Animals travel home with the hero and join the village as reinforcements of the oasis. They defend it without eating any wheat, can't be sent anywhere else, and can be released at the Rally Point.
+- The hero turns back without using any cages if the oasis was occupied before they arrived.
+
 ## Destroyed villages
 
 A village is destroyed by a siege that leaves nothing standing that catapults could hit. The last village of a player is never destroyed.

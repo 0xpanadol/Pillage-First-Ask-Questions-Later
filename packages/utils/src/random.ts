@@ -31,7 +31,7 @@ export const seededShuffle = <T>(prng: PRNGFunction, array: T[]): T[] => {
 };
 
 export const seededRandomArrayElements = <T>(
-  prng: PRNGFunction,
+  prng: () => number,
   array: T[],
   n: number,
 ): T[] => {
@@ -51,4 +51,8 @@ export const seededRandomArrayElements = <T>(
   }
 
   return result;
+};
+
+export const randomArrayElements = <T>(array: T[], n: number): T[] => {
+  return seededRandomArrayElements(Math.random, array, n);
 };

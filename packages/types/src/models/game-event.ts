@@ -129,6 +129,8 @@ export type ReturnTroopMovementEvent = BaseTroopMovementEvent & {
     | TroopMovementEventType
     | 'troopMovementReturnReinforcements';
   loot?: ResourceBundle;
+  // Caged animals travel with the hero, but aren't a part of the army.
+  capturedAnimals?: TroopAmounts;
 };
 
 export const gameEventTypeSchema = z.enum([

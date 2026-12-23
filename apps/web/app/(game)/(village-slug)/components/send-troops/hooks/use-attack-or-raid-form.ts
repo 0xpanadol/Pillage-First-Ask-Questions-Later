@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import type { DefaultValues } from 'react-hook-form';
 import type { z } from 'zod';
+import { ANIMAL_CAGE_ITEM_ID } from '@pillage-first/game-assets/utils/hunters-lodge';
 import type { AttackTargetDto } from '@pillage-first/types/dtos/map';
 import type { ScoutingTarget } from '@pillage-first/types/models/game-event';
 import type { Tile } from '@pillage-first/types/models/tile';
+import { useHeroLoadout } from 'app/(game)/(village-slug)/hooks/use-hero-loadout';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
 import { useTribe } from 'app/(game)/(village-slug)/hooks/use-tribe';
 import { attackOrRaidFormSchema, type UnitSelection } from '../utils/schema';
@@ -38,10 +40,8 @@ export type AttackOrRaidConfirmationOption =
   | CatapultTargetsConfirmationOption
   | {
       type: 'heroOasisAnimalAction';
+      cageAmount: number;
     };
-
-// Animals can't be captured yet.
-const hasEquippedAnimalCages = false;
 
 const isOnlyScoutsSelected = (units: UnitSelection[]) => {
   const selectedUnits = units.filter((unit) => unit.selected > 0);
@@ -63,10 +63,12 @@ const isOnlyHeroSelected = (units: UnitSelection[]) => {
 
 const getRequiredConfirmationOption = ({
   attackTarget,
+  cageAmount,
   data,
   getCatapultConfirmationOption,
 }: {
   attackTarget: AttackTargetDto | null;
+  cageAmount: number;
   data: AttackOrRaidFormValues;
   getCatapultConfirmationOption: (
     data: AttackOrRaidFormValues,
@@ -92,10 +94,10 @@ const getRequiredConfirmationOption = ({
 
   if (
     attackTarget?.tribe === 'nature' &&
-    hasEquippedAnimalCages &&
+    cageAmount > 0 &&
     isOnlyHeroSelected(data.units)
   ) {
-    return { type: 'heroOasisAnimalAction' };
+    return { type: 'heroOasisAnimalAction', cageAmount };
   }
 
   return null;
@@ -162,6 +164,10 @@ export const useAttackOrRaidForm = ({
 }: UseAttackOrRaidFormOptions = {}) => {
   const tribe = useTribe();
   const { mapSize } = useServer();
+  const { heroLoadout } = useHeroLoadout();
+  const cageAmount =
+    heroLoadout.find(({ itemId }) => itemId === ANIMAL_CAGE_ITEM_ID)?.amount ??
+    0;
   const defaultValues = useMemo<DefaultValues<AttackOrRaidFormValues>>(() => {
     const target = createTroopFormTargetFromTileId(targetTileId, mapSize);
 
@@ -187,6 +193,7 @@ export const useAttackOrRaidForm = ({
     canConfirm: (data) => {
       const requiredConfirmationOption = getRequiredConfirmationOption({
         attackTarget,
+        cageAmount,
         data,
         getCatapultConfirmationOption,
       });
@@ -210,6 +217,7 @@ export const useAttackOrRaidForm = ({
     const strippedData = stripConfirmationOptionData(data);
     const confirmationOption = getRequiredConfirmationOption({
       attackTarget: await refetchAttackTarget(data.target.tileId),
+      cageAmount,
       data: strippedData,
       getCatapultConfirmationOption,
     });
@@ -237,6 +245,7 @@ export const useAttackOrRaidForm = ({
   const confirmationOption = troopMovementForm.formData
     ? getRequiredConfirmationOption({
         attackTarget,
+        cageAmount,
         data: troopMovementForm.formData,
         getCatapultConfirmationOption,
       })

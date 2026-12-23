@@ -4,7 +4,6 @@ import type {
   TroopMovementEventType,
 } from '@pillage-first/types/models/game-event';
 import { heroSchema } from '@pillage-first/types/models/hero';
-import type { ResourceBundle } from '@pillage-first/types/models/resource';
 import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { calculateTravelDuration } from '@pillage-first/utils/game/troop-movement-duration';
@@ -95,7 +94,10 @@ export const sendTroopsHome = (
     resolvesAt,
   }: GameEvent<TroopMovementEventType>,
   troops: TroopAmounts,
-  loot?: ResourceBundle,
+  {
+    loot,
+    capturedAnimals,
+  }: Pick<GameEvent<'troopMovementReturn'>, 'loot' | 'capturedAnimals'> = {},
 ): void => {
   if (Object.keys(troops).length === 0) {
     return;
@@ -110,6 +112,7 @@ export const sendTroopsHome = (
     startsAt: resolvesAt,
     troops,
     loot,
+    capturedAnimals,
   });
 };
 

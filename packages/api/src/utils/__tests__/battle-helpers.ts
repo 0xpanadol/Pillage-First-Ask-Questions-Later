@@ -30,7 +30,7 @@ const attackArgs = {
 
 type OffensiveMovementOptions = Pick<
   GameEvent<'troopMovementAttack'>,
-  'scoutingTarget' | 'catapultTargets'
+  'scoutingTarget' | 'catapultTargets' | 'heroOasisAnimalAction'
 >;
 
 export const setupVillages = (database: DbFacade) => {

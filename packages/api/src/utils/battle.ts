@@ -392,7 +392,7 @@ export const resolveBattle = (
     return amountAfter;
   });
 
-  sendTroopsHome(database, createEvents, event, survivors, loot);
+  sendTroopsHome(database, createEvents, event, survivors, { loot });
 
   const aftermath: ResolverResult = villageDestroyed
     ? destroyVillage(database, createEvents, attackedVillageId!, resolvesAt)

@@ -17,7 +17,7 @@ export const mapTroopMovementRowToDto = (
   playerId: number,
   revealLimit = 0,
 ): TroopMovementItemDto => {
-  const { troops, loot, scoutingTarget } = row.meta;
+  const { troops, loot, capturedAnimals, scoutingTarget } = row.meta;
 
   const units = getUnitsByTribeWithHero(row.player_tribe);
   let displayTroops: TroopMovementItemDto['troops'];
@@ -61,12 +61,8 @@ export const mapTroopMovementRowToDto = (
     targetTileId: row.target_tile_id,
   };
 
-  if (
-    row.type === 'troopMovementReturn' &&
-    row.player_id === playerId &&
-    loot
-  ) {
-    return { ...targeted, type: row.type, loot };
+  if (row.type === 'troopMovementReturn' && row.player_id === playerId) {
+    return { ...targeted, type: row.type, loot, capturedAnimals };
   }
 
   if (row.type === 'troopMovementAttack' || row.type === 'troopMovementRaid') {
