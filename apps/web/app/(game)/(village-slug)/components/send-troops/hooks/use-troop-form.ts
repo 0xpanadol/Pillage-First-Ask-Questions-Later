@@ -156,12 +156,14 @@ export const useTroopForm = <T extends FieldValues & BaseTroopFormValues>(
 
     const type = movementTypeMap[movementType];
 
-    const { troops, targetTileId, scoutingTarget } = getBaseEventArgs(data);
+    const { troops, targetTileId, scoutingTarget, catapultTargets } =
+      getBaseEventArgs(data);
 
     const { errors } = await validateTroopMovement({
       troops,
       targetTileId,
       scoutingTarget,
+      catapultTargets,
       type,
       originTileId: currentVillage.tileId,
     });

@@ -12,7 +12,10 @@ import {
   buildingIdSchema,
 } from '@pillage-first/types/models/building';
 import type { BuildingField } from '@pillage-first/types/models/building-field';
-import { buildingFieldSchema } from '@pillage-first/types/models/building-field';
+import {
+  buildingFieldSchema,
+  specialFieldIds,
+} from '@pillage-first/types/models/building-field';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import type { ResourceBundle } from '@pillage-first/types/models/resource';
 import { speedSchema } from '@pillage-first/types/models/server';
@@ -26,6 +29,7 @@ import { assessBuildingRequirements } from '@pillage-first/utils/game/building-r
 import { calculateComputedEffect } from '@pillage-first/utils/game/calculate-computed-effect';
 import type { EventCreationArgs } from '../http/events/resolver';
 import {
+  deleteBuildingEffectsQuery,
   selectAllRelevantEffectsByIdQuery,
   updateBuildingEffectQuery,
   updatePopulationEffectQuery,
@@ -334,15 +338,7 @@ export const removeBuildingPlaceholder = (
   }
 
   database.exec({
-    sql: `
-      DELETE FROM effects
-      WHERE
-        tile_id = (SELECT tile_id FROM villages WHERE id = $village_id)
-        AND source_specifier = $building_field_id
-        AND source_id = (
-          SELECT id FROM effect_source_ids WHERE source = 'building'
-        );
-    `,
+    sql: deleteBuildingEffectsQuery,
     bind: {
       $village_id: villageId,
       $building_field_id: buildingFieldId,
@@ -493,6 +489,16 @@ export const getBuildingLevelChangeCost = (
   return calculateBuildingCostForLevel(buildingId, level);
 };
 
+type BuildingLevelChange = Pick<
+  GameEvent<'buildingLevelChange'>,
+  | 'buildingFieldId'
+  | 'level'
+  | 'buildingId'
+  | 'villageId'
+  | 'previousLevel'
+  | 'resolvesAt'
+>;
+
 export const applyBuildingLevelChange = (
   database: DbFacade,
   {
@@ -502,15 +508,7 @@ export const applyBuildingLevelChange = (
     villageId,
     previousLevel,
     resolvesAt,
-  }: Pick<
-    GameEvent<'buildingLevelChange'>,
-    | 'buildingFieldId'
-    | 'level'
-    | 'buildingId'
-    | 'villageId'
-    | 'previousLevel'
-    | 'resolvesAt'
-  >,
+  }: BuildingLevelChange,
 ) => {
   const tileId = getVillageTileId(database, villageId);
 
@@ -633,6 +631,62 @@ export const applyBuildingLevelChange = (
   if (level < previousLevel && hasCapacityEffects) {
     updateResourceSiteResourcesAt(database, tileId, resolvesAt);
   }
+
+  return tileId;
+};
+
+export const destroyBuilding = (
+  database: DbFacade,
+  change: Omit<BuildingLevelChange, 'level'>,
+) => {
+  const { buildingFieldId, buildingId, villageId, previousLevel, resolvesAt } =
+    change;
+
+  // Resource fields, rally points and walls can't be removed from their field.
+  if (specialFieldIds.includes(buildingFieldId)) {
+    return applyBuildingLevelChange(database, { ...change, level: 0 });
+  }
+
+  const tileId = getVillageTileId(database, villageId);
+
+  if (buildingId === 'RESIDENCE') {
+    materializeLoyaltyAt(database, tileId, resolvesAt);
+  }
+
+  updateResourceSiteResourcesAt(database, tileId, resolvesAt);
+
+  updatePlayerCulturePointsAt(
+    database,
+    resolvesAt,
+    getVillagePlayerId(database, villageId),
+  );
+
+  demolishBuilding(database, villageId, buildingFieldId);
+
+  database.exec({
+    sql: deleteBuildingEffectsQuery,
+    bind: {
+      $village_id: villageId,
+      $building_field_id: buildingFieldId,
+    },
+  });
+
+  const { population } = getBuildingDataForLevel(buildingId, previousLevel);
+
+  database.exec({
+    sql: updatePopulationEffectQuery,
+    bind: {
+      $village_id: villageId,
+      $value: -population,
+    },
+  });
+
+  if (buildingId === 'WATERWORKS') {
+    updateOasisEffectsForVillage(database, villageId);
+  }
+
+  // Resources that no longer fit are lost.
+  updateResourceSiteResourcesAt(database, tileId, resolvesAt);
 
   return tileId;
 };

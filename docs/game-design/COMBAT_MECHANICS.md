@@ -220,6 +220,35 @@ The ram casualties are determined using the usual casualty formula; just remembe
 
 The wall's level is reduced according to formula (10). I suspect the level reduction is computed in the second stage (or else why call the level loss "virtual level loss".) The level reduction is given by formula (10).
 
+## Catapults
+
+Catapults only fire during attacks, never during raids or at oases. The Rally Point of the attacker decides what they can aim at:
+
+| Rally Point | Targets                               |
+|-------------|---------------------------------------|
+| below 5     | random                                |
+| 5 - 9       | resource fields and their buildings   |
+| 10 and up   | everything that catapults can hit     |
+| 20          | two targets, if 20 catapults are sent |
+
+Walls are torn down by rams only. Crannies and Trappers are too well hidden to be hit at all. If the selected building isn't in the village, or if the attacker has an active brewery celebration, a random building is hit instead.
+
+A building of level L drops to level N once the power that is left for it reaches (L · (L + 1) + 1 - N · (N + 1)) / 8. Two targets share the power equally, and a Stonemason makes buildings sturdier. Resource fields, the Rally Point and the wall stay in place at level 0, any other building leaves an empty site.
+
+Constructions go on from the level that is left, so a level 11 upgrade of a building that drops from level 10 to 7 finishes at level 8. If the building is gone, its constructions are lost with it.
+
+## Destroyed villages
+
+A village is destroyed by a siege that leaves nothing standing that catapults could hit. The last village of a player is never destroyed.
+
+- Troops of other villages that were stationed there return home. Troops of the destroyed village are lost, wherever they are.
+- Its oases become unoccupied again.
+- Merchants on their way to it turn back with their resources. Its own merchants are lost.
+- Its hero moves to the closest village of the same player, dead or alive.
+- World items stay in the area and move to the closest village of another NPC.
+- Troops that were on their way to it find an abandoned valley and return home.
+- Anyone can found a new village in its place.
+
 ## Loot
 
 Only surviving troops carry loot. Crannies hide the same amount of each resource, and whatever is left is taken evenly up to the carry capacity of the survivors. Oases have no crannies.

@@ -8,21 +8,24 @@ import type {
   ResolverResult,
 } from '../http/events/resolver';
 import {
-  selectFriendlyMovementTargetQuery,
   selectMovementTargetExistsQuery,
   selectMovementTargetIsVillageOrOasisQuery,
 } from '../queries/troop-movement-queries';
 import { selectVillageIdAndTileIdQuery } from '../queries/village-queries';
 import { resolveBattle } from './battle';
-import { sendTroopsHome } from './battle-aftermath';
 import type { OffensiveMovement } from './combat';
 import { resolveScouting } from './scouting';
-import { getMovementDuration, getTravelDuration } from './troop-movements';
+import { getCatapultTargetErrors } from './siege';
+import {
+  getFriendlyMovementTarget,
+  getMovementDuration,
+  getTravelDuration,
+  turnBackTroops,
+} from './troop-movements';
 import { dispatchTroops } from './troops';
 import { getVillagePlayerId, getVillageTileId } from './village';
 import { battleTargetRowSchema } from './zod/battle-schemas';
 import { coercedBooleanSchema } from './zod/primitive-schemas';
-import { troopTargetRowSchema } from './zod/troop-movement-schemas';
 
 export const createOffensiveMovementRules = (
   database: DbFacade,
@@ -58,17 +61,7 @@ export const createOffensiveMovementRules = (
       errors.push('Target must be a village or an oasis');
     }
 
-    const isOwnTarget = database.selectObject({
-      sql: selectFriendlyMovementTargetQuery,
-      bind: {
-        $target_tile_id: targetTileId,
-        $village_id: villageId,
-        $player_id: getVillagePlayerId(database, villageId),
-      },
-      schema: troopTargetRowSchema,
-    })?.is_player_target;
-
-    if (isOwnTarget) {
+    if (getFriendlyMovementTarget(database, event)?.is_player_target) {
       errors.push('Own villages and oases cannot be attacked');
     }
 
@@ -85,7 +78,7 @@ export const createOffensiveMovementRules = (
       errors.push('Only scouts can scout a target');
     }
 
-    return errors;
+    return [...errors, ...getCatapultTargetErrors(database, event)];
   },
   duration: () => {
     return getMovementDuration(database, () => {
@@ -102,8 +95,7 @@ export const resolveOffensiveMovement = (
   event: OffensiveMovement,
   createEvents: CreateEvents,
 ): ResolverResult => {
-  const { villageId, originTileId, targetTileId, troops, scoutingTarget } =
-    event;
+  const { villageId, targetTileId, scoutingTarget } = event;
 
   const target = database.selectObject({
     sql: selectVillageIdAndTileIdQuery,
@@ -117,14 +109,8 @@ export const resolveOffensiveMovement = (
     getVillagePlayerId(database, target.villageId) ===
       getVillagePlayerId(database, villageId);
 
-  // The target can be destroyed or change owners before the troops arrive.
   if (isTargetGone || isOwnTarget) {
-    sendTroopsHome(database, createEvents, event, troops);
-
-    return {
-      affectedVillageIds: [villageId],
-      affectedTileIds: [originTileId, targetTileId],
-    };
+    return turnBackTroops(database, createEvents, event);
   }
 
   return scoutingTarget === undefined

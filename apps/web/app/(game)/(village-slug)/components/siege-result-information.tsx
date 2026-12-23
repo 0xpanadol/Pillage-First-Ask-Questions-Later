@@ -5,6 +5,13 @@ type SiegeResultInformationProps = {
   result: BattleSiegeResult;
 };
 
+// Targets the attacker didn't ask for need an explanation.
+const unexpectedTargetings: BattleSiegeResult['targeting'][] = [
+  'brewery',
+  'confusion',
+  'fallback',
+];
+
 export const SiegeResultInformation = ({
   result,
 }: SiegeResultInformationProps) => {
@@ -27,6 +34,13 @@ export const SiegeResultInformation = ({
           })}
         </span>
       </span>
+      {unexpectedTargetings.includes(result.targeting) && (
+        <span className="text-muted-foreground">
+          {t(`REPORTS.SIEGE.TARGETING.${result.targeting}`)}
+          {result.requestedBuildingId !== null &&
+            `: ${t(`BUILDINGS.${result.requestedBuildingId}.NAME`)}`}
+        </span>
+      )}
       {result.reason !== null && (
         <span className="text-muted-foreground">
           {t(`REPORTS.SIEGE.FAILURE_REASONS.${result.reason}`)}

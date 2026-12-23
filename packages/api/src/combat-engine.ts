@@ -8,12 +8,14 @@ import type {
   BattleUnit,
 } from '@pillage-first/types/models/battle';
 import type { BuildingId } from '@pillage-first/types/models/building';
+import type { BuildingField } from '@pillage-first/types/models/building-field';
 import type {
   CombatInput,
   CombatParticipant,
   CombatResult,
   CombatTroop,
 } from '@pillage-first/types/models/combat';
+import type { CatapultTarget } from '@pillage-first/types/models/game-event';
 import {
   addCombatUnitStatistics,
   applyCombatEffects,
@@ -23,6 +25,7 @@ import {
   calculateTroopStrength,
   createCombatStatistics,
   getBuildingDefence,
+  canCatapultsHitBuilding,
   getCatapultTargetBuildingIds,
   getCatapultTargetCount,
   getEffectiveWallLevel,
@@ -94,42 +97,128 @@ const prepareTroops = ({ troops }: CombatParticipant, trapCount = 0) => {
 
 type PreparedTroops = ReturnType<typeof prepareTroops>['units'];
 
-type HitBuildings = Map<BuildingId, { fieldId: number; level: number }>;
+type HitBuilding = {
+  fieldId: BuildingField['id'];
+  buildingId: BuildingId;
+  level: number;
+};
 
-const resolveCatapultTargets = (
+type CatapultTargetFinder = (index: number) => {
+  requestedBuildingId: BuildingId | null;
+  targeting: BattleSiegeResult['targeting'];
+  building: HitBuilding | undefined;
+};
+
+export type VillageSiege = {
+  catapultTargets: CatapultTarget[];
+  buildingFields: HitBuilding[];
+};
+
+const getRandomElement = <T>(elements: readonly T[]): T | undefined => {
+  return elements[Math.floor(Math.random() * elements.length)];
+};
+
+// The preview has no village inventory. Every targeted building is assumed to
+// stand somewhere, and repeated hits share a simulated slot.
+const createSimulatedTargetFinder = (
   targets: NonNullable<CombatInput['catapultTargets']>,
-  eligibleBuildings: ReturnType<typeof getCatapultTargetBuildingIds>,
-  workingPower: number,
+  eligibleBuildingIds: BuildingId[],
   breweryActive: boolean,
-  hitBuildings: HitBuildings,
-): BattleSiegeResult[] => {
-  const powerPerTarget = workingPower / targets.length;
+): CatapultTargetFinder => {
+  const hitBuildings = new Map<BuildingId, HitBuilding>();
 
-  return targets.map(({ buildingId, level }, index) => {
+  return (index) => {
+    const { buildingId, level } = targets[index];
     const requestedBuildingId = buildingId === 'random' ? null : buildingId;
     const targeting = breweryActive
       ? 'brewery'
       : requestedBuildingId === null
         ? 'random'
         : 'selected';
-    const candidates =
+    const actualBuildingId =
       targeting === 'selected'
-        ? eligibleBuildings.filter((id) => id === buildingId)
-        : eligibleBuildings.filter(
-            (id) =>
-              getBuildingDefinition(id).maxLevel >= level &&
-              hitBuildings.get(id)?.level !== 0,
+        ? eligibleBuildingIds.find((id) => id === buildingId)
+        : getRandomElement(
+            eligibleBuildingIds.filter(
+              (id) =>
+                getBuildingDefinition(id).maxLevel >= level &&
+                hitBuildings.get(id)?.level !== 0,
+            ),
           );
-    const actualBuildingId = candidates.at(
-      targeting === 'selected'
-        ? 0
-        : Math.floor(Math.random() * candidates.length),
-    );
-    const previousHit = actualBuildingId
-      ? hitBuildings.get(actualBuildingId)
-      : undefined;
 
-    if (!actualBuildingId || previousHit?.level === 0) {
+    if (!actualBuildingId) {
+      return { requestedBuildingId, targeting, building: undefined };
+    }
+
+    let building = hitBuildings.get(actualBuildingId);
+
+    if (!building) {
+      building = {
+        fieldId: index + 1,
+        buildingId: actualBuildingId,
+        level: Math.min(
+          level,
+          getBuildingDefinition(actualBuildingId).maxLevel,
+        ),
+      };
+      hitBuildings.set(actualBuildingId, building);
+    }
+
+    return {
+      requestedBuildingId,
+      targeting,
+      building: building.level > 0 ? building : undefined,
+    };
+  };
+};
+
+// Catapults hit something else when the requested building isn't in the village.
+const createVillageTargetFinder = (
+  { catapultTargets, buildingFields }: VillageSiege,
+  breweryActive: boolean,
+): CatapultTargetFinder => {
+  const buildings = buildingFields
+    .filter(({ buildingId }) => canCatapultsHitBuilding(buildingId))
+    .map((buildingField) => ({ ...buildingField }));
+
+  return (index) => {
+    const target = catapultTargets[index];
+    const requestedBuildingId = target === 'random' ? null : target;
+    const standingBuildings = buildings.filter(({ level }) => level > 0);
+
+    if (breweryActive || requestedBuildingId === null) {
+      return {
+        requestedBuildingId,
+        targeting: breweryActive ? 'brewery' : 'random',
+        building: getRandomElement(standingBuildings),
+      };
+    }
+
+    const requestedBuilding = getRandomElement(
+      standingBuildings.filter(
+        ({ buildingId }) => buildingId === requestedBuildingId,
+      ),
+    );
+
+    return {
+      requestedBuildingId,
+      targeting: requestedBuilding ? 'selected' : 'fallback',
+      building: requestedBuilding ?? getRandomElement(standingBuildings),
+    };
+  };
+};
+
+const resolveCatapultTargets = (
+  targetCount: number,
+  findTarget: CatapultTargetFinder,
+  workingPower: number,
+): BattleSiegeResult[] => {
+  const powerPerTarget = workingPower / targetCount;
+
+  return Array.from({ length: targetCount }, (_, index) => {
+    const { requestedBuildingId, targeting, building } = findTarget(index);
+
+    if (!building) {
       return {
         requestedBuildingId,
         targeting,
@@ -142,11 +231,7 @@ const resolveCatapultTargets = (
       };
     }
 
-    const levelBefore =
-      previousHit?.level ??
-      Math.min(level, getBuildingDefinition(actualBuildingId).maxLevel);
-    // The preview has no village inventory. Repeated hits share a simulated slot.
-    const fieldId = previousHit?.fieldId ?? index + 1;
+    const { buildingId, fieldId, level: levelBefore } = building;
     const buildingStrength = levelBefore * (levelBefore + 1) + 1;
     let levelAfter = levelBefore;
 
@@ -159,12 +244,12 @@ const resolveCatapultTargets = (
       }
     }
 
-    hitBuildings.set(actualBuildingId, { fieldId, level: levelAfter });
+    building.level = levelAfter;
 
     return {
       requestedBuildingId,
       targeting,
-      buildingId: actualBuildingId,
+      buildingId,
       fieldId,
       levelBefore,
       levelAfter,
@@ -249,6 +334,7 @@ const calculateParticipantStatistics = (
 export const resolveCombat = (
   { combatMode, attacker, defender, catapultTargets }: CombatInput,
   effects: BattleEffects = {},
+  villageSiege?: VillageSiege,
 ): CombatResult => {
   const attackingTroops = prepareTroops(
     attacker,
@@ -346,12 +432,12 @@ export const resolveCombat = (
     combatMode === 'attack' && wallLevel > 0
       ? calculateSiegePower(attackingTroops.units, 'siege-ram')
       : 0;
-  const catapultTargetsToResolve =
-    combatMode === 'attack' && defender.tribe !== 'nature' && catapultTargets
-      ? catapultTargets
-      : [];
+  const requestedTargetCount =
+    combatMode === 'attack' && defender.tribe !== 'nature'
+      ? ((villageSiege?.catapultTargets ?? catapultTargets)?.length ?? 0)
+      : 0;
   const catapultPower =
-    catapultTargetsToResolve.length > 0
+    requestedTargetCount > 0
       ? calculateSiegePower(attackingTroops.units, 'siege-catapult')
       : 0;
   let buildingDurability = 1;
@@ -372,8 +458,6 @@ export const resolveCombat = (
   }
 
   const siegeResults: BattleSiegeResult[] = [];
-  const hitBuildings: HitBuildings | null =
-    catapultPower > 0 ? new Map() : null;
 
   let defence = originalDefence;
 
@@ -520,7 +604,7 @@ export const resolveCombat = (
       attackingTroops.units[index].definition.unitCarryCapacity;
   }
 
-  if (hitBuildings) {
+  if (catapultPower > 0) {
     let fightingCatapultCount = 0;
 
     for (const { definition, fighting } of attackingTroops.units) {
@@ -529,17 +613,23 @@ export const resolveCombat = (
       }
     }
 
+    const breweryActive = attacker.village.breweryLevel > 0;
+
     siegeResults.push(
       ...resolveCatapultTargets(
-        catapultTargetsToResolve.slice(
-          0,
+        Math.min(
+          requestedTargetCount,
           getCatapultTargetCount(20, fightingCatapultCount),
         ),
-        getCatapultTargetBuildingIds(20, defender.tribe),
+        villageSiege
+          ? createVillageTargetFinder(villageSiege, breweryActive)
+          : createSimulatedTargetFinder(
+              catapultTargets!,
+              getCatapultTargetBuildingIds(20, defender.tribe),
+              breweryActive,
+            ),
         getWorkingSiegePower(catapultPower, attack, defence) /
           buildingDurability,
-        attacker.village.breweryLevel > 0,
-        hitBuildings,
       ),
     );
   }

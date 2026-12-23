@@ -10,6 +10,7 @@ import {
   canAttackerSeeDefendingTroops,
   distributeLoot,
   getBuildingDefence,
+  canCatapultsHitBuilding,
   getCatapultTargetBuildingIds,
   getCatapultTargetCount,
   getEffectiveWallLevel,
@@ -59,6 +60,22 @@ describe(getCatapultTargetBuildingIds, () => {
     expect(targets).not.toContain('GAUL_WALL');
     expect(targets).not.toContain('ROMAN_WALL');
   });
+});
+
+describe(canCatapultsHitBuilding, () => {
+  test.each(['WOODCUTTER', 'WAREHOUSE', 'RESIDENCE'] as const)(
+    'can hit a %s',
+    (buildingId) => {
+      expect(canCatapultsHitBuilding(buildingId)).toBe(true);
+    },
+  );
+
+  test.each(['CRANNY', 'TRAPPER', 'TEUTONIC_WALL'] as const)(
+    'cannot hit a %s',
+    (buildingId) => {
+      expect(canCatapultsHitBuilding(buildingId)).toBe(false);
+    },
+  );
 });
 
 describe(getCatapultTargetCount, () => {

@@ -48,6 +48,7 @@ import createGatheringResourceTotalsTable from '../schemas/history-tables/gather
 import createHuntingCaptureHistoryTable from '../schemas/history-tables/hunting-capture-history-schema.sql?raw';
 import createScheduledBuildingConstructionCancellationHistoryTable from '../schemas/history-tables/scheduled-building-construction-cancellation-history-schema.sql?raw';
 import createUnitTrainingHistoryTable from '../schemas/history-tables/unit-training-history-schema.sql?raw';
+import createVillageOwnershipHistoryTable from '../schemas/history-tables/village-ownership-history-schema.sql?raw';
 import createHuntingPartyReportUnitsTable from '../schemas/hunting-party-report-units-schema.sql?raw';
 import createHuntingPartyReportsTable from '../schemas/hunting-party-reports-schema.sql?raw';
 import createBuildingDataTable from '../schemas/lookup-tables/building-data-schema.sql?raw';
@@ -266,6 +267,7 @@ export const migrateAndSeed = (
     db.execMulti({ sql: createVillagesTable });
     villageSeeder(db, server);
     db.execMulti({ sql: createVillagesIndexes });
+    db.execMulti({ sql: createVillageOwnershipHistoryTable });
 
     // Gatherers Hut expeditions
     db.execMulti({ sql: createGatherersHutExpeditionsTable });

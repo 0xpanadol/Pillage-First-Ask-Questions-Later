@@ -29,6 +29,7 @@ import createHeroEquippedItemsTable from '../schemas/hero-equipped-items-schema.
 import createEnemyCasualtyTotalsTable from '../schemas/history-tables/enemy-casualty-totals-schema.sql?raw';
 import createGatheringResourceTotalsTable from '../schemas/history-tables/gathering-resource-totals-schema.sql?raw';
 import createHuntingCaptureHistoryTable from '../schemas/history-tables/hunting-capture-history-schema.sql?raw';
+import createVillageOwnershipHistoryTable from '../schemas/history-tables/village-ownership-history-schema.sql?raw';
 import createBuildingIdsTable from '../schemas/lookup-tables/building-ids-schema.sql?raw';
 import createEffectIdsTable from '../schemas/lookup-tables/effect-ids-schema.sql?raw';
 import createEffectScopeIdsTable from '../schemas/lookup-tables/effect-scope-ids-schema.sql?raw';
@@ -1027,6 +1028,10 @@ export const upgradeDb = (
 
       setupGlobalWriteTriggers(tx);
     });
+  });
+
+  migrate('0.4.95', (db) => {
+    db.execMulti({ sql: createVillageOwnershipHistoryTable });
   });
 
   // If all migrations passed, bump it to current version

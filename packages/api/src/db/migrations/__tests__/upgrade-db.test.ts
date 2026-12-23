@@ -32,6 +32,7 @@ describe(upgradeDb, () => {
 
     database.execMulti({
       sql: `
+        DROP TABLE village_ownership_history;
         DROP TABLE hero_equipped_items;
         CREATE TABLE hero_equipped_items
         (
@@ -70,5 +71,18 @@ describe(upgradeDb, () => {
       { slot: 'boots', amount: 1 },
       { slot: 'horse', amount: 1 },
     ]);
+  });
+
+  test('0.4.95 adds the ownership history of villages', async () => {
+    using database = await prepareTestDatabase();
+    const expectedState = getTableState(database, 'village_ownership_history');
+
+    database.execMulti({ sql: 'DROP TABLE village_ownership_history;' });
+
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.94'));
+
+    expect(getTableState(database, 'village_ownership_history')).toEqual(
+      expectedState,
+    );
   });
 });

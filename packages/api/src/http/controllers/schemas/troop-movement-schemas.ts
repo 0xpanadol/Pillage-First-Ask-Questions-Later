@@ -7,6 +7,7 @@ import {
 } from '@pillage-first/types/dtos/troop-movement';
 import { jsonCoordinatesSchema } from '@pillage-first/types/models/coordinates';
 import {
+  catapultTargetsSchema,
   scoutingTargetSchema,
   troopMovementTypeSchema,
 } from '@pillage-first/types/models/game-event';
@@ -35,6 +36,7 @@ export const troopMovementValidationBodySchema = z
     targetTileId: tileIdSchema,
     troops: troopAmountsSchema,
     scoutingTarget: scoutingTargetSchema.optional(),
+    catapultTargets: catapultTargetsSchema.optional(),
   })
   .refine(
     ({ type, troops }) =>

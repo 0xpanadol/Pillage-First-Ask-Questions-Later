@@ -34,6 +34,15 @@ const resourceTargetIds = [
   'BAKERY',
 ] as const satisfies readonly BuildingId[];
 
+// Walls are torn down by rams, while crannies and traps are too well hidden.
+export const canCatapultsHitBuilding = (buildingId: BuildingId): boolean => {
+  return (
+    buildingId !== 'CRANNY' &&
+    buildingId !== 'TRAPPER' &&
+    !buildingId.endsWith('_WALL')
+  );
+};
+
 export const getCatapultTargetBuildingIds = (
   rallyPointLevel: number,
   targetTribe: Tribe | undefined,
@@ -49,7 +58,7 @@ export const getCatapultTargetBuildingIds = (
   const targetIds: BuildingId[] = [];
 
   for (const { id, buildingRequirements } of buildings) {
-    if (id === 'CRANNY' || id === 'TRAPPER' || id.endsWith('_WALL')) {
+    if (!canCatapultsHitBuilding(id)) {
       continue;
     }
 

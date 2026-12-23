@@ -378,6 +378,7 @@ export const BattleParticipantTable = ({
           <BattleInformationRow
             outcome={report.battle.outcome}
             siegeResults={report.battle.siegeResults}
+            isSimulatorReport={isSimulatorReport}
           />
           {!isSimulatorReport && (
             <UnitTableLoot
@@ -394,11 +395,13 @@ export const BattleParticipantTable = ({
 type BattleInformationRowProps = {
   outcome: BattleReport['battle']['outcome'];
   siegeResults: BattleReport['battle']['siegeResults'];
+  isSimulatorReport: boolean;
 };
 
 const BattleInformationRow = ({
   outcome,
   siegeResults,
+  isSimulatorReport,
 }: BattleInformationRowProps) => {
   const { t } = useTranslation();
 
@@ -439,6 +442,18 @@ const BattleInformationRow = ({
 
   if (outcome.villageDestroyed) {
     entries.set('village-destroyed', t('The village was destroyed.'));
+  } else if (
+    !isSimulatorReport &&
+    siegeResults.length > 0 &&
+    siegeResults.every((result) => result.outcome === 'no-target')
+  ) {
+    // Any other village would've been gone by now.
+    entries.set(
+      'last-village',
+      t(
+        "This village can't be destroyed, because its owner has no other village.",
+      ),
+    );
   }
 
   if (outcome.rescuedUnits !== null && outcome.rescuedUnits.length > 0) {

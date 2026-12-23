@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { selectWheatProductionEffectIdQuery } from '../../../../queries/effect-queries';
@@ -59,4 +60,11 @@ export const getTileIdByCoordinates = (
     bind: { $x: coordinates.x, $y: coordinates.y },
     schema: tileIdSchema,
   })!;
+};
+
+export const giveVillageToPlayer = (database: DbFacade, villageId: number) => {
+  database.exec({
+    sql: 'UPDATE villages SET player_id = $player_id WHERE id = $village_id;',
+    bind: { $player_id: PLAYER_ID, $village_id: villageId },
+  });
 };

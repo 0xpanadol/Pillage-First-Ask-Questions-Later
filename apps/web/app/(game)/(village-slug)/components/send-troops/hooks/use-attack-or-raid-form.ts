@@ -27,12 +27,8 @@ type UseAttackOrRaidFormOptions = {
   onSuccess?: () => void;
 };
 
-// Siege and conquest aren't part of battles yet.
-const disabledUnitTiers: UnitSelection['tier'][] = [
-  'siege-ram',
-  'siege-catapult',
-  'administration',
-];
+// Conquest isn't part of battles yet.
+const disabledUnitTiers: UnitSelection['tier'][] = ['administration'];
 
 export type AttackOrRaidConfirmationOption =
   | {
@@ -85,7 +81,10 @@ const getRequiredConfirmationOption = ({
     };
   }
 
-  const catapultConfirmationOption = getCatapultConfirmationOption(data);
+  // There is nothing to demolish in an oasis.
+  const catapultConfirmationOption = attackTarget?.isOasis
+    ? null
+    : getCatapultConfirmationOption(data);
 
   if (catapultConfirmationOption) {
     return catapultConfirmationOption;

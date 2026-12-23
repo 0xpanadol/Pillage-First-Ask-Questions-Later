@@ -1,31 +1,28 @@
-import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
-import { villageSchema } from '@pillage-first/types/models/village';
-import {
-  selectFriendlyMovementTargetQuery,
-  selectRelocationTargetVillageIdByTileIdQuery,
-} from '../../../queries/troop-movement-queries';
 import { relocateHero } from '../../../utils/hero';
 import { moveTroopWheatConsumption } from '../../../utils/reinforcements';
 import { insertMovementReport } from '../../../utils/report';
 import {
+  getFriendlyMovementTarget,
   getMovementDuration,
   getTravelDuration,
+  turnBackTroops,
 } from '../../../utils/troop-movements';
 import { addTroops, dispatchTroops } from '../../../utils/troops';
-import { troopTargetRowSchema } from '../../../utils/zod/troop-movement-schemas';
 import { defineEventResolver, type Resolver } from '../resolver';
 
 const resolveRelocationMovement: Resolver<
   GameEvent<'troopMovementRelocation'>
-> = (database, args) => {
+> = (database, args, createEvents) => {
   const { originTileId, targetTileId, troops, resolvesAt, villageId } = args;
 
-  const targetVillageId = database.selectValue({
-    sql: selectRelocationTargetVillageIdByTileIdQuery,
-    bind: { $tile_id: targetTileId },
-    schema: villageSchema.shape.id,
-  })!;
+  const target = getFriendlyMovementTarget(database, args);
+
+  if (!target?.is_player_target) {
+    return turnBackTroops(database, createEvents, args);
+  }
+
+  const targetVillageId = target.owning_village_id!;
 
   insertMovementReport(database, {
     ...args,
@@ -56,19 +53,9 @@ export const relocationMovementResolver =
   defineEventResolver<'troopMovementRelocation'>(
     (database, event) => ({
       validate: () => {
-        const { targetTileId, villageId } = event;
-
         const errors: string[] = [];
 
-        const targetVillageInfo = database.selectObject({
-          sql: selectFriendlyMovementTargetQuery,
-          bind: {
-            $target_tile_id: targetTileId,
-            $village_id: villageId,
-            $player_id: PLAYER_ID,
-          },
-          schema: troopTargetRowSchema,
-        });
+        const targetVillageInfo = getFriendlyMovementTarget(database, event);
 
         if (targetVillageInfo?.owning_village_id === null) {
           errors.push(

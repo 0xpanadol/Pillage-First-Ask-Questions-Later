@@ -70,6 +70,16 @@ export const selectTribeByVillageId = `
     v.id = $village_id;
 `;
 
+export const selectTribeByVillageTileIdQuery = `
+  SELECT ti.tribe
+  FROM
+    villages v
+      JOIN players p ON p.id = v.player_id
+      JOIN tribe_ids ti ON ti.id = p.tribe_id
+  WHERE
+    v.tile_id = $tile_id;
+`;
+
 export const selectVillageIdAndTileIdQuery = `
   SELECT
     t.id AS tileId,

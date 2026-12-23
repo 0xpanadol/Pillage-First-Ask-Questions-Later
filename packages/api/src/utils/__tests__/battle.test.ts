@@ -10,11 +10,11 @@ import {
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import type { UnitId } from '@pillage-first/types/models/unit';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
-import { getReport } from '../../http/controllers/report-controllers';
 import { occupyOasisForVillage } from '../oasis';
 import { addTroops } from '../troops';
 import {
   attack,
+  getBattle,
   getHero,
   getReports,
   getReturnMovement,
@@ -48,19 +48,6 @@ const getWoundedTroops = (database: DbFacade, villageId: number) => {
     bind: { $village_id: villageId },
     schema: z.strictObject({ unitId: z.string(), amount: z.number() }),
   });
-};
-
-const getBattle = (database: DbFacade, reportId: number) => {
-  const report = getReport(database, {
-    context: { playerId: PLAYER_ID },
-    path: { reportId },
-  } as unknown as Parameters<typeof getReport>[1]);
-
-  if (report?.type !== 'battle') {
-    throw new Error('Expected a battle report');
-  }
-
-  return report.battle;
 };
 
 describe('attacking a village', () => {

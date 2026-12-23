@@ -17,6 +17,7 @@ import { createEvents } from '../../../../utils/create-event';
 import { reinforcementMovementResolver } from '../troop-movement-reinforcements-resolver';
 import {
   getTroopWheatProductionEffectValue,
+  giveVillageToPlayer,
   setTroopWheatProductionEffectValue,
 } from './troop-movement-helpers';
 
@@ -51,6 +52,8 @@ describe('reinforcement movement', () => {
 
     const sourceVillageId = 1;
     const targetVillageId = 2;
+
+    giveVillageToPlayer(database, targetVillageId);
 
     const sourceTileId = database.selectValue({
       sql: 'SELECT tile_id FROM villages WHERE id = $village_id;',
@@ -157,6 +160,8 @@ describe('reinforcement movement', () => {
     const sourceVillageId = 1;
     const targetVillageId = 2;
 
+    giveVillageToPlayer(database, targetVillageId);
+
     const sourceTileId = database.selectValue({
       sql: 'SELECT tile_id FROM villages WHERE id = $village_id;',
       bind: { $village_id: sourceVillageId },
@@ -224,6 +229,8 @@ describe('reinforcement movement', () => {
     const targetVillageId = 2;
     const troopWheatConsumption = 4;
 
+    giveVillageToPlayer(database, targetVillageId);
+
     const sourceTileId = database.selectValue({
       sql: 'SELECT tile_id FROM villages WHERE id = $village_id;',
       bind: { $village_id: sourceVillageId },
@@ -280,6 +287,8 @@ describe('reinforcement movement', () => {
     const sourceVillageId = 1;
     const owningVillageId = 2;
     const troopWheatConsumption = 4;
+
+    giveVillageToPlayer(database, owningVillageId);
 
     const sourceTileId = database.selectValue({
       sql: 'SELECT tile_id FROM villages WHERE id = $village_id;',

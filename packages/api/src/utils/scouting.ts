@@ -12,7 +12,6 @@ import { selectVillageDefensiveStructuresQuery } from '../queries/battle-queries
 import {
   creditEnemyCasualties,
   getLosses,
-  sendTroopsHome,
   sumUnitAmounts,
 } from './battle-aftermath';
 import {
@@ -23,6 +22,7 @@ import {
 import { removeTroopWheatConsumption } from './reinforcements';
 import { insertScoutingReport } from './report';
 import { calculateResourceSiteResourcesAt } from './resource-site';
+import { sendTroopsHome } from './troop-movements';
 import { getWorldItemOnTile } from './world-items';
 import {
   type BattleTargetRow,

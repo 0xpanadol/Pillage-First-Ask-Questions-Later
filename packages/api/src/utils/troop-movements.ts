@@ -1,12 +1,45 @@
 import { z } from 'zod';
-import type { TroopMovementEventType } from '@pillage-first/types/models/game-event';
+import type {
+  GameEvent,
+  TroopMovementEventType,
+} from '@pillage-first/types/models/game-event';
 import { heroSchema } from '@pillage-first/types/models/hero';
+import type { ResourceBundle } from '@pillage-first/types/models/resource';
+import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { calculateTravelDuration } from '@pillage-first/utils/game/troop-movement-duration';
-import type { EventCreationArgs } from '../http/events/resolver';
+import type {
+  CreateEvents,
+  EventCreationArgs,
+  ResolverResult,
+} from '../http/events/resolver';
 import { selectTroopTravelDurationInputsQuery } from '../queries/effect-queries';
+import { selectFriendlyMovementTargetQuery } from '../queries/troop-movement-queries';
+import { getVillagePlayerId } from './village';
 import { apiEffectsJsonSchema } from './zod/effect-schemas';
 import { coercedBooleanSchema, numberSchema } from './zod/primitive-schemas';
+import { troopTargetRowSchema } from './zod/troop-movement-schemas';
+
+export const getFriendlyMovementTarget = (
+  database: DbFacade,
+  {
+    villageId,
+    targetTileId,
+  }: Pick<
+    EventCreationArgs<TroopMovementEventType>,
+    'villageId' | 'targetTileId'
+  >,
+) => {
+  return database.selectObject({
+    sql: selectFriendlyMovementTargetQuery,
+    bind: {
+      $target_tile_id: targetTileId,
+      $village_id: villageId,
+      $player_id: getVillagePlayerId(database, villageId),
+    },
+    schema: troopTargetRowSchema,
+  });
+};
 
 export const getMovementDuration = (
   database: DbFacade,
@@ -49,4 +82,49 @@ export const getTravelDuration = (
     effects,
     heroSpeed,
   });
+};
+
+export const sendTroopsHome = (
+  database: DbFacade,
+  createEvents: CreateEvents,
+  {
+    type,
+    villageId,
+    originTileId,
+    targetTileId,
+    resolvesAt,
+  }: GameEvent<TroopMovementEventType>,
+  troops: TroopAmounts,
+  loot?: ResourceBundle,
+): void => {
+  if (Object.keys(troops).length === 0) {
+    return;
+  }
+
+  createEvents<'troopMovementReturn'>(database, {
+    type: 'troopMovementReturn',
+    originalMovementType: type,
+    villageId,
+    originTileId: targetTileId,
+    targetTileId: originTileId,
+    startsAt: resolvesAt,
+    troops,
+    loot,
+  });
+};
+
+// The target can be destroyed or change owners before the troops arrive.
+export const turnBackTroops = (
+  database: DbFacade,
+  createEvents: CreateEvents,
+  event: GameEvent<TroopMovementEventType>,
+): ResolverResult => {
+  const { villageId, originTileId, targetTileId, troops } = event;
+
+  sendTroopsHome(database, createEvents, event, troops);
+
+  return {
+    affectedVillageIds: [villageId],
+    affectedTileIds: [originTileId, targetTileId],
+  };
 };

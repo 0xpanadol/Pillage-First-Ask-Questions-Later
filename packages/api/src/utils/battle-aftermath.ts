@@ -1,11 +1,8 @@
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
-import type { ResourceBundle } from '@pillage-first/types/models/resource';
 import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { UnitId } from '@pillage-first/types/models/unit';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
-import type { CreateEvents } from '../http/events/resolver';
 import { insertEnemyCasualtiesQuery } from '../queries/battle-queries';
-import type { OffensiveMovement } from './combat';
 import { assessBattleQuestCompletion } from './quests';
 
 export const sumUnitAmounts = <T extends { unitId: UnitId }>(
@@ -41,35 +38,6 @@ export const getLosses = (
   }
 
   return amountAfter === 0 ? 'FullLoss' : 'SomeLoss';
-};
-
-export const sendTroopsHome = (
-  database: DbFacade,
-  createEvents: CreateEvents,
-  {
-    type,
-    villageId,
-    originTileId,
-    targetTileId,
-    resolvesAt,
-  }: OffensiveMovement,
-  troops: TroopAmounts,
-  loot?: ResourceBundle,
-): void => {
-  if (Object.keys(troops).length === 0) {
-    return;
-  }
-
-  createEvents<'troopMovementReturn'>(database, {
-    type: 'troopMovementReturn',
-    originalMovementType: type,
-    villageId,
-    originTileId: targetTileId,
-    targetTileId: originTileId,
-    startsAt: resolvesAt,
-    troops,
-    loot,
-  });
 };
 
 export const creditEnemyCasualties = (

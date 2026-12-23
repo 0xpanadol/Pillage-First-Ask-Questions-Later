@@ -15,7 +15,6 @@ import { selectVillageHospitalBuildingIdQuery } from '../queries/battle-queries'
 import {
   creditEnemyCasualties,
   getLosses,
-  sendTroopsHome,
   sumUnitAmounts,
 } from './battle-aftermath';
 import {
@@ -28,7 +27,10 @@ import { getHeroIdByPlayerId, updateHeroAfterBattle } from './hero';
 import { scheduleOasisRepopulation } from './oasis';
 import { removeTroopWheatConsumption } from './reinforcements';
 import { insertBattleReport } from './report';
+import { applySiegeResults, getVillageSiege } from './siege';
+import { sendTroopsHome } from './troop-movements';
 import { addWoundedTroops, removeTroops } from './troops';
+import { destroyVillage, isVillageDestroyed } from './village-destruction';
 import { moveWorldItemsToHero } from './world-items';
 import {
   type BattleTargetRow,
@@ -281,8 +283,17 @@ export const resolveBattle = (
 ): ResolverResult => {
   const { villageId, originTileId, targetTileId, resolvesAt } = event;
 
+  const attackedVillageId =
+    target.tileType === 'oasis' ? null : target.villageId;
+
   const input = getCombatInput(database, event);
-  const result = resolveCombat(input);
+  const result = resolveCombat(
+    input,
+    {},
+    attackedVillageId === null
+      ? undefined
+      : getVillageSiege(database, event, attackedVillageId),
+  );
   const contingents = getContingents(event, input, result);
 
   const attacker = applyBattleToContingent(
@@ -294,9 +305,6 @@ export const resolveBattle = (
   const defenders = contingents.defenders.map((contingent) =>
     applyBattleToContingent(database, contingent, event, target),
   );
-
-  const attackedVillageId =
-    target.tileType === 'oasis' ? null : target.villageId;
 
   const loot = stealResourcesFromTarget(
     database,
@@ -313,6 +321,22 @@ export const resolveBattle = (
           input.attacker,
         ),
   );
+
+  let villageDestroyed = false;
+
+  if (attackedVillageId !== null) {
+    applySiegeResults(
+      database,
+      createEvents,
+      attackedVillageId,
+      result.siegeResults,
+      resolvesAt,
+    );
+
+    villageDestroyed =
+      result.siegeResults.length > 0 &&
+      isVillageDestroyed(database, attackedVillageId);
+  }
 
   if (target.tileType === 'oasis') {
     scheduleOasisRepopulation(
@@ -356,7 +380,10 @@ export const resolveBattle = (
     database,
     event,
     target,
-    { ...result, outcome: { ...result.outcome, loot, stolenItems } },
+    {
+      ...result,
+      outcome: { ...result.outcome, loot, stolenItems, villageDestroyed },
+    },
     attacker,
     defenders,
   );
@@ -367,12 +394,17 @@ export const resolveBattle = (
 
   sendTroopsHome(database, createEvents, event, survivors, loot);
 
+  const aftermath: ResolverResult = villageDestroyed
+    ? destroyVillage(database, createEvents, attackedVillageId!, resolvesAt)
+    : { affectedVillageIds: [], affectedTileIds: [] };
+
   return {
     affectedVillageIds: [
       ...new Set([
         villageId,
         target.villageId,
         ...playerDefenders.map((defender) => defender.villageId),
+        ...aftermath.affectedVillageIds,
       ]),
     ],
     affectedTileIds: [
@@ -380,6 +412,7 @@ export const resolveBattle = (
         originTileId,
         targetTileId,
         ...playerDefenders.map(({ homeTileId }) => homeTileId),
+        ...aftermath.affectedTileIds,
       ]),
     ],
   };

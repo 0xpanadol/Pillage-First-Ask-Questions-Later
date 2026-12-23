@@ -919,6 +919,7 @@
   "This section provides detailed information about building upgrades, including the resource costs and the time required to reach each level. Use the tabs below to explore how upgrades impact both your economy and strategy.": "This section provides detailed information about building upgrades, including the resource costs and the time required to reach each level. Use the tabs below to explore how upgrades impact both your economy and strategy.",
   "This village": "This village",
   "This village belongs to another player. You may trade with it or attack it. Beware though, attacking may provoke retaliation!": "This village belongs to another player. You may trade with it or attack it. Beware though, attacking may provoke retaliation!",
+  "This village can't be destroyed, because its owner has no other village.": "This village can't be destroyed, because its owner has no other village.",
   "This village does not host an artifact. Capture one first from the list bellow.": "This village does not host an artifact. Capture one first from the list bellow.",
   "This village does not host an artifact. Select an artifact to assign.": "This village does not host an artifact. Select an artifact to assign.",
   "This village has already completed {{count}} gathering expeditions._one": "This village has already completed {{count}} gathering expeditions.",

@@ -131,7 +131,8 @@ export const selectNewVillageFoundationTileByTileIdAndPlayerIdQuery = `
 export const insertVillageForPlayerQuery = `
   WITH
     next_slug AS (
-      SELECT 'v-' || (COUNT(*) + 1) AS slug
+      -- Counting villages would repeat a slug once one of them is lost.
+      SELECT 'v-' || (COALESCE(MAX(CAST(SUBSTR(slug, 3) AS INTEGER)), 0) + 1) AS slug
       FROM
         villages
       WHERE
@@ -223,25 +224,6 @@ export const insertNewVillageQuestsQuery = `
     $village_id,
     (SELECT player_id FROM villages WHERE id = $village_id)
   FROM json_each($quests) AS quest;
-`;
-
-export const selectRelocationTargetVillageIdByTileIdQuery = `
-  SELECT
-    CASE
-      WHEN t.type_id = 1 /* free */ THEN v.id
-      WHEN t.type_id = 2 /* oasis */ THEN (
-        SELECT MAX(o.village_id)
-        FROM
-          oasis o
-        WHERE
-          o.tile_id = t.id
-      )
-    END
-  FROM
-    tiles t
-      LEFT JOIN villages v ON v.tile_id = t.id
-  WHERE
-    t.id = $tile_id;
 `;
 
 export const selectMovementTargetExistsQuery = `

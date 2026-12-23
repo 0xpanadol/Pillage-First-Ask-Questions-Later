@@ -8,7 +8,9 @@ import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { oasisReinforcementToReturnSchema } from '../http/controllers/schemas/oasis-schemas';
 import type { CreateEvents } from '../http/events/resolver';
 import {
+  abandonOasisQuery,
   deleteOasisEffectsByTileIdQuery,
+  deleteOasisEffectsQuery,
   insertOasisEffectsForVillageQuery,
   occupyOasisQuery,
   selectOasisOccupationContextQuery,
@@ -17,6 +19,7 @@ import {
 } from '../queries/oasis-queries';
 import { returnStationedTroops } from './reinforcements';
 import { updateResourceSiteResourcesAt } from './resource-site';
+import { getVillageTileId } from './village';
 
 type OccupyOasisForVillageResult = {
   previousOwnerVillageId: number | null;
@@ -184,4 +187,53 @@ export const scheduleOasisRepopulation = (
     oasisTileId,
     startsAt,
   });
+};
+
+export const abandonOasisOfVillage = (
+  createEvents: CreateEvents,
+  db: DbFacade,
+  villageId: number,
+  oasisTileId: number,
+  timestamp: number,
+): void => {
+  updateResourceSiteResourcesAt(db, getVillageTileId(db, villageId), timestamp);
+
+  returnOasisReinforcements(
+    createEvents,
+    db,
+    oasisTileId,
+    villageId,
+    timestamp,
+  );
+
+  db.exec({
+    sql: deleteOasisEffectsQuery,
+    bind: {
+      $village_id: villageId,
+      $source_specifier: oasisTileId,
+    },
+  });
+
+  db.exec({
+    sql: abandonOasisQuery,
+    bind: {
+      $oasis_tile_id: oasisTileId,
+      $village_id: villageId,
+    },
+  });
+
+  const abandonedRows = db.selectValue({
+    sql: 'SELECT changes()',
+    schema: z.number(),
+  });
+
+  if (abandonedRows) {
+    scheduleOasisRepopulation(
+      createEvents,
+      db,
+      oasisTileId,
+      timestamp,
+      'abandonment',
+    );
+  }
 };

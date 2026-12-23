@@ -247,3 +247,13 @@ export const updateWheatProductionByTroopsAndTileIdEffectQuery = `
     AND source_id = 7 /* troops */
     AND tile_id = $tile_id;
 `;
+
+export const deleteBuildingEffectsQuery = `
+  DELETE FROM effects
+  WHERE
+    tile_id = (SELECT tile_id FROM villages WHERE id = $village_id)
+    AND source_specifier = $building_field_id
+    AND source_id = (
+      SELECT id FROM effect_source_ids WHERE source = 'building'
+    );
+`;

@@ -30,12 +30,6 @@ export const oasisOccupationSlotsRowSchema = z.strictObject({
   occupiedOasisSlots: numberSchema.nullable(),
 });
 
-export const reinforcementTargetRowSchema = z.strictObject({
-  tileId: tileIdSchema,
-  tileType: z.enum(['free', 'oasis']),
-  villageId: villageSchema.shape.id,
-});
-
 export const newVillageFoundationTileRowSchema = z.strictObject({
   id: numberSchema,
   x: coordinatesSchema.shape.x,

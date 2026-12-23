@@ -20,6 +20,7 @@ import { relocationMovementResolver } from '../troop-movement-relocation-resolve
 import {
   getTileIdByCoordinates,
   getTroopWheatProductionEffectValue,
+  giveVillageToPlayer,
   setTroopWheatProductionEffectValue,
 } from './troop-movement-helpers';
 
@@ -81,6 +82,9 @@ describe('relocation movement', () => {
 
     const initialVillageId = 1;
     const targetVillageId = 2;
+
+    giveVillageToPlayer(database, targetVillageId);
+
     const sourceTileId = getVillageTileId(database, initialVillageId);
 
     const targetTileId = database.selectValue({
@@ -177,6 +181,8 @@ describe('relocation movement', () => {
     const sourceVillageId = 1;
     const targetVillageId = 2;
     const troopWheatConsumption = 7;
+
+    giveVillageToPlayer(database, targetVillageId);
 
     const sourceTileId = database.selectValue({
       sql: 'SELECT tile_id FROM villages WHERE id = $village_id;',

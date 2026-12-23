@@ -161,15 +161,15 @@ export const AttackOrRaidCatapultTargetOptions = ({
 }: AttackOrRaidCatapultTargetOptionsProps) => {
   return (
     <Form {...form}>
-      <div className="inline-flex gap-2 w-full">
-        <div className="inline-flex w-full">
+      <div className="flex w-full flex-col gap-2 sm:flex-row">
+        <div className="flex w-full">
           <CatapultTargetSelector
             catapultTargetBuildingIds={catapultTargetBuildingIds}
             index={0}
           />
         </div>
         {targetCount === 2 && (
-          <div className="inline-flex w-full">
+          <div className="flex w-full">
             <CatapultTargetSelector
               catapultTargetBuildingIds={catapultTargetBuildingIds}
               index={1}

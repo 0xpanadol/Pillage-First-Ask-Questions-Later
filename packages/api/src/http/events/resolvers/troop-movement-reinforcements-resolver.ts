@@ -1,31 +1,25 @@
-import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
-import { selectFriendlyMovementTargetQuery } from '../../../queries/troop-movement-queries';
-import { selectVillageIdAndTileIdQuery } from '../../../queries/village-queries';
 import { moveTroopWheatConsumption } from '../../../utils/reinforcements';
 import { insertMovementReport } from '../../../utils/report';
 import {
+  getFriendlyMovementTarget,
   getMovementDuration,
   getTravelDuration,
+  turnBackTroops,
 } from '../../../utils/troop-movements';
 import { addTroops, dispatchTroops } from '../../../utils/troops';
-import {
-  reinforcementTargetRowSchema,
-  troopTargetRowSchema,
-} from '../../../utils/zod/troop-movement-schemas';
 import { defineEventResolver, type Resolver } from '../resolver';
 
 const resolveReinforcementMovement: Resolver<
   GameEvent<'troopMovementReinforcements'>
-> = (database, args) => {
+> = (database, args, createEvents) => {
   const { originTileId, targetTileId, troops, resolvesAt, villageId } = args;
 
-  const { tileType: targetTileType, villageId: targetVillageId } =
-    database.selectObject({
-      sql: selectVillageIdAndTileIdQuery,
-      bind: { $tile_id: targetTileId },
-      schema: reinforcementTargetRowSchema,
-    })!;
+  const target = getFriendlyMovementTarget(database, args);
+
+  if (!target?.is_player_target) {
+    return turnBackTroops(database, createEvents, args);
+  }
 
   insertMovementReport(database, {
     ...args,
@@ -34,7 +28,7 @@ const resolveReinforcementMovement: Resolver<
 
   addTroops(database, targetTileId, originTileId, troops);
 
-  if (targetTileType !== 'oasis') {
+  if (target.tile_type !== 'oasis') {
     moveTroopWheatConsumption(
       database,
       troops,
@@ -47,7 +41,7 @@ const resolveReinforcementMovement: Resolver<
   return {
     affectedVillageIds: [
       villageId,
-      targetTileType === 'oasis' ? null : targetVillageId,
+      target.tile_type === 'oasis' ? null : target.owning_village_id,
     ],
     affectedTileIds: [originTileId, targetTileId],
   };
@@ -57,19 +51,9 @@ export const reinforcementMovementResolver =
   defineEventResolver<'troopMovementReinforcements'>(
     (database, event) => ({
       validate: () => {
-        const { targetTileId, villageId } = event;
-
         const errors: string[] = [];
 
-        const targetVillageInfo = database.selectObject({
-          sql: selectFriendlyMovementTargetQuery,
-          bind: {
-            $target_tile_id: targetTileId,
-            $village_id: villageId,
-            $player_id: PLAYER_ID,
-          },
-          schema: troopTargetRowSchema,
-        });
+        const targetVillageInfo = getFriendlyMovementTarget(database, event);
 
         if (targetVillageInfo?.owning_village_id === null) {
           errors.push(

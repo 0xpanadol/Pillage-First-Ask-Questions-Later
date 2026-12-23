@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { use } from 'react';
 import { z } from 'zod';
 import type {
+  CatapultTarget,
   ScoutingTarget,
   TroopMovementEventType,
 } from '@pillage-first/types/models/game-event';
@@ -14,6 +15,7 @@ type ValidateTroopMovementArgs = {
   targetTileId: number;
   originTileId: number;
   scoutingTarget?: ScoutingTarget;
+  catapultTargets?: CatapultTarget[];
 };
 
 const validateTroopMovementSchema = z.strictObject({

@@ -9,6 +9,7 @@ import {
   currentVillageCacheKey,
   effectsCacheKey,
   eventsCacheKey,
+  farmListsCacheKey,
   gatherersHutExpeditionsCacheKey,
   heroCacheKey,
   heroInventoryCacheKey,
@@ -191,6 +192,13 @@ export const cachesToClearOnResolve: Handlers = {
       [loyaltyCacheKey],
       [tilesCacheKey],
       [occupiableOasisInRangeCacheKey],
+      // Buildings and whole villages can be destroyed.
+      [culturePointsCacheKey],
+      [eventsCacheKey],
+      [scheduledBuildingUpgradesCacheKey],
+      [villageListingCacheKey],
+      [tradeRoutesCacheKey],
+      [farmListsCacheKey],
     ];
   },
   troopMovementRaid: getBattleQueryKeys,

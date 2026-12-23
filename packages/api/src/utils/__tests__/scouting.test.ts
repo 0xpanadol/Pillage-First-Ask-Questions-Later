@@ -78,7 +78,7 @@ describe('scouting a village', () => {
       player,
       npc.tileId,
       { ROMAN_SCOUT: 5 },
-      'resources',
+      { scoutingTarget: 'resources' },
     );
 
     const returnMovement = getReturnMovement(database)!;
@@ -124,7 +124,7 @@ describe('scouting a village', () => {
       player,
       npc.tileId,
       { ROMAN_SCOUT: 5 },
-      'defensiveStructures',
+      { scoutingTarget: 'defensiveStructures' },
     );
 
     const [report] = getReports(database, 'scouting');
@@ -146,7 +146,13 @@ describe('scouting a village', () => {
     setTestIdleTroops(database, 'GAUL_SCOUT', 50, npc.tileId);
     setTroopUpkeep(database, player.tileId, 200);
 
-    attack(database, player, npc.tileId, { ROMAN_SCOUT: 100 }, 'resources');
+    attack(
+      database,
+      player,
+      npc.tileId,
+      { ROMAN_SCOUT: 100 },
+      { scoutingTarget: 'resources' },
+    );
 
     expect(getReturnMovement(database)!.troops).toStrictEqual({
       ROMAN_SCOUT: 85,
@@ -164,7 +170,13 @@ describe('scouting a village', () => {
 
     setTestIdleTroops(database, 'GAUL_SCOUT', 500, npc.tileId);
 
-    attack(database, player, npc.tileId, { ROMAN_SCOUT: 5 }, 'resources');
+    attack(
+      database,
+      player,
+      npc.tileId,
+      { ROMAN_SCOUT: 5 },
+      { scoutingTarget: 'resources' },
+    );
 
     expect(getReturnMovement(database)).toBeUndefined();
 
@@ -186,7 +198,13 @@ describe('being scouted', () => {
 
     setTestIdleTroops(database, 'PHALANX', 100, player.tileId);
 
-    attack(database, npc, player.tileId, { ROMAN_SCOUT: 5 }, 'resources');
+    attack(
+      database,
+      npc,
+      player.tileId,
+      { ROMAN_SCOUT: 5 },
+      { scoutingTarget: 'resources' },
+    );
 
     expect(getReports(database, 'scouting')).toStrictEqual([]);
   });
@@ -197,7 +215,13 @@ describe('being scouted', () => {
 
     setTestIdleTroops(database, 'GAUL_SCOUT', 100, player.tileId);
 
-    attack(database, npc, player.tileId, { ROMAN_SCOUT: 5 }, 'resources');
+    attack(
+      database,
+      npc,
+      player.tileId,
+      { ROMAN_SCOUT: 5 },
+      { scoutingTarget: 'resources' },
+    );
 
     const reports = getReports(database, 'scouting');
     expect(reports).toMatchObject([
@@ -217,7 +241,13 @@ describe('scouting an oasis', () => {
     const { player } = setupVillages(database);
     const oasisTileId = getUnoccupiedOasisTileId(database);
 
-    raid(database, player, oasisTileId, { ROMAN_SCOUT: 1 }, 'resources');
+    raid(
+      database,
+      player,
+      oasisTileId,
+      { ROMAN_SCOUT: 1 },
+      { scoutingTarget: 'resources' },
+    );
 
     const [{ id }] = getReports(database, 'scouting');
     const report = getScoutingReport(database, id);
@@ -239,7 +269,13 @@ describe('scouting an oasis', () => {
     occupyOasisForVillage(database, npc.id, oasisTileId, 1000);
     addTroops(database, oasisTileId, npc.tileId, { PHALANX: 30 });
 
-    raid(database, player, oasisTileId, { ROMAN_SCOUT: 1 }, 'resources');
+    raid(
+      database,
+      player,
+      oasisTileId,
+      { ROMAN_SCOUT: 1 },
+      { scoutingTarget: 'resources' },
+    );
 
     const [{ id }] = getReports(database, 'scouting');
     const report = getScoutingReport(database, id);
@@ -274,7 +310,13 @@ describe('scouting an oasis', () => {
 
     addTroops(database, target.tileId, oasisTileId, { WOLF: 12 });
 
-    raid(database, player, target.tileId, { ROMAN_SCOUT: 1 }, 'resources');
+    raid(
+      database,
+      player,
+      target.tileId,
+      { ROMAN_SCOUT: 1 },
+      { scoutingTarget: 'resources' },
+    );
 
     const [{ id }] = getReports(database, 'scouting');
     const { scouting } = getScoutingReport(database, id);

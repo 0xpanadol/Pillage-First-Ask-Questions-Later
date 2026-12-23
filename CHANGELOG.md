@@ -1,3 +1,15 @@
+## Version 0.4.95
+
+#### Dec 23, 2026
+
+- [Feature] You can now send rams and catapults along with your attacks. Rams tear down the wall, while catapults
+  damage or destroy buildings. The higher your Rally Point, the better your catapults can aim.
+- [Feature] Villages can now be destroyed. Once nothing is left standing, the village disappears from the map and
+  leaves an abandoned valley behind. The last village of a player can't be destroyed.
+- [Feature] Troops and merchants now turn back if the village they're heading to no longer exists.
+- [UIUXImprovement] Reports now tell you if your catapults had to pick another target than the one you selected.
+- [BugFix] Fixed missing names and descriptions of the Spartan, Natarian and Nature walls.
+
 ## Version 0.4.94
 
 #### Dec 23, 2026

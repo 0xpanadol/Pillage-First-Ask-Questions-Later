@@ -9,12 +9,10 @@ import {
   createTroopMovementAttackEventMock,
   createTroopMovementRaidEventMock,
 } from '@pillage-first/mocks/event';
-import type {
-  GameEvent,
-  ScoutingTarget,
-} from '@pillage-first/types/models/game-event';
+import type { GameEvent } from '@pillage-first/types/models/game-event';
 import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
+import { getReport } from '../../http/controllers/report-controllers';
 import { createEvents } from '../create-event';
 import { resolveOffensiveMovement } from '../offensive-movements';
 import {
@@ -29,6 +27,11 @@ const attackArgs = {
   startsAt: 5000,
   duration: 500,
 };
+
+type OffensiveMovementOptions = Pick<
+  GameEvent<'troopMovementAttack'>,
+  'scoutingTarget' | 'catapultTargets'
+>;
 
 export const setupVillages = (database: DbFacade) => {
   const player = getTestVillage(database);
@@ -138,6 +141,19 @@ export const getReports = (
   });
 };
 
+export const getBattle = (database: DbFacade, reportId: number) => {
+  const report = getReport(database, {
+    context: { playerId: PLAYER_ID },
+    path: { reportId },
+  } as unknown as Parameters<typeof getReport>[1]);
+
+  if (report?.type !== 'battle') {
+    throw new Error('Expected a battle report');
+  }
+
+  return report.battle;
+};
+
 export const getUnoccupiedOasisTileId = (database: DbFacade) => {
   return database.selectValue({
     sql: 'SELECT tile_id FROM oasis WHERE village_id IS NULL AND bonus > 0 LIMIT 1;',
@@ -189,7 +205,7 @@ export const attack = (
   origin: { id: number; tileId: number },
   targetTileId: number,
   troops: TroopAmounts,
-  scoutingTarget?: ScoutingTarget,
+  options: OffensiveMovementOptions = {},
 ) => {
   return resolveOffensiveMovement(
     database,
@@ -199,7 +215,7 @@ export const attack = (
       originTileId: origin.tileId,
       targetTileId,
       troops,
-      scoutingTarget,
+      ...options,
     }),
     createEvents,
   );
@@ -210,7 +226,7 @@ export const raid = (
   origin: { id: number; tileId: number },
   targetTileId: number,
   troops: TroopAmounts,
-  scoutingTarget?: ScoutingTarget,
+  options: OffensiveMovementOptions = {},
 ) => {
   return resolveOffensiveMovement(
     database,
@@ -220,7 +236,7 @@ export const raid = (
       originTileId: origin.tileId,
       targetTileId,
       troops,
-      scoutingTarget,
+      ...options,
     }),
     createEvents,
   );

@@ -1,18 +1,12 @@
 import { z } from 'zod';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
 import { villageSchema } from '@pillage-first/types/models/village';
-import {
-  abandonOasisQuery,
-  deleteOasisEffectsQuery,
-} from '../../queries/oasis-queries';
 import { selectVillageIdByTileIdQuery } from '../../queries/village-queries';
 import { createEvents } from '../../utils/create-event';
 import {
+  abandonOasisOfVillage,
   occupyOasisForVillage,
-  returnOasisReinforcements,
-  scheduleOasisRepopulation,
 } from '../../utils/oasis';
-import { updateResourceSiteResourcesAt } from '../../utils/resource-site';
 import { createController } from '../controller';
 
 export const occupyOasis = createController(
@@ -55,7 +49,6 @@ export const abandonOasis = createController(
   },
 )(({ database, path: { oasisTileId, tileId } }) => {
   database.transaction((db) => {
-    const now = Date.now();
     const villageId = db.selectValue({
       sql: selectVillageIdByTileIdQuery,
       bind: {
@@ -64,39 +57,6 @@ export const abandonOasis = createController(
       schema: villageSchema.shape.id,
     })!;
 
-    updateResourceSiteResourcesAt(db, tileId, now);
-
-    returnOasisReinforcements(createEvents, db, oasisTileId, villageId, now);
-
-    db.exec({
-      sql: deleteOasisEffectsQuery,
-      bind: {
-        $village_id: villageId,
-        $source_specifier: oasisTileId,
-      },
-    });
-
-    db.exec({
-      sql: abandonOasisQuery,
-      bind: {
-        $oasis_tile_id: oasisTileId,
-        $village_id: villageId,
-      },
-    });
-
-    const abandonedRows = db.selectValue({
-      sql: 'SELECT changes()',
-      schema: z.number(),
-    });
-
-    if (abandonedRows) {
-      scheduleOasisRepopulation(
-        createEvents,
-        db,
-        oasisTileId,
-        now,
-        'abandonment',
-      );
-    }
+    abandonOasisOfVillage(createEvents, db, villageId, oasisTileId, Date.now());
   });
 });
