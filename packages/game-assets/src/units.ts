@@ -157,6 +157,7 @@ export const romanUnits: Unit[] = [
     category: 'administration',
     tribe: 'romans',
     tier: 'administration',
+    loyaltyReduction: [20, 30],
     recruitmentRequirements: [{ buildingId: 'RESIDENCE', level: 10 }],
     researchRequirements: [
       { buildingId: 'ACADEMY', level: 20 },
@@ -341,6 +342,7 @@ export const gaulUnits: Unit[] = [
     category: 'administration',
     tribe: 'gauls',
     tier: 'administration',
+    loyaltyReduction: [20, 25],
     recruitmentRequirements: [{ buildingId: 'RESIDENCE', level: 10 }],
     researchRequirements: [
       { buildingId: 'ACADEMY', level: 20 },
@@ -525,6 +527,7 @@ export const teutonUnits: Unit[] = [
     category: 'administration',
     tribe: 'teutons',
     tier: 'administration',
+    loyaltyReduction: [20, 25],
     recruitmentRequirements: [{ buildingId: 'RESIDENCE', level: 10 }],
     researchRequirements: [
       { buildingId: 'ACADEMY', level: 20 },
@@ -706,6 +709,7 @@ export const egyptianUnits: Unit[] = [
     category: 'administration',
     tribe: 'egyptians',
     tier: 'administration',
+    loyaltyReduction: [20, 25],
     recruitmentRequirements: [{ buildingId: 'RESIDENCE', level: 10 }],
     researchRequirements: [
       { buildingId: 'ACADEMY', level: 20 },
@@ -890,6 +894,7 @@ export const hunUnits: Unit[] = [
     category: 'administration',
     tribe: 'huns',
     tier: 'administration',
+    loyaltyReduction: [15, 30],
     recruitmentRequirements: [{ buildingId: 'RESIDENCE', level: 10 }],
     researchRequirements: [
       { buildingId: 'ACADEMY', level: 20 },
@@ -1068,6 +1073,7 @@ export const spartanUnits: Unit[] = [
     category: 'administration',
     tribe: 'spartans',
     tier: 'administration',
+    loyaltyReduction: [20, 25],
     recruitmentRequirements: [{ buildingId: 'RESIDENCE', level: 10 }],
     researchRequirements: [
       { buildingId: 'ACADEMY', level: 20 },
@@ -1413,6 +1419,7 @@ export const natarianUnits: Unit[] = [
     category: 'administration',
     tribe: 'natars',
     tier: 'administration',
+    loyaltyReduction: [20, 25],
     recruitmentRequirements: [{ buildingId: 'RESIDENCE', level: 10 }],
     researchRequirements: [
       { buildingId: 'ACADEMY', level: 20 },

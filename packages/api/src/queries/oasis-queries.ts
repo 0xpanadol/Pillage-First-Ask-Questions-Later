@@ -1,3 +1,33 @@
+export const selectIsOasisInRangeQuery = `
+  SELECT MAX(ABS(t.x - vt.x), ABS(t.y - vt.y)) <= $radius
+  FROM
+    oasis o
+      JOIN tiles t ON t.id = o.tile_id
+      JOIN villages v ON v.id = $village_id
+      JOIN tiles vt ON vt.id = v.tile_id
+  WHERE
+    o.tile_id = $oasis_tile_id
+  LIMIT 1;
+`;
+
+export const selectOasisOccupationQuery = `
+  SELECT
+    (
+      SELECT COUNT(DISTINCT tile_id)
+      FROM oasis
+      WHERE village_id = $village_id
+    ) AS occupiedOases,
+    COALESCE((
+      SELECT bf.level
+      FROM
+        building_fields bf
+          JOIN building_ids bi ON bi.id = bf.building_id
+      WHERE
+        bf.village_id = $village_id
+        AND bi.building = 'HEROS_MANSION'
+    ), 0) AS herosMansionLevel;
+`;
+
 export const occupyOasisQuery = `
   UPDATE oasis
   SET

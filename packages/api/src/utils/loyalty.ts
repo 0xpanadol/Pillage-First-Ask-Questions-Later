@@ -106,3 +106,24 @@ export const adjustLoyalty = (
 
   saveLoyalty(database, tileId, { loyalty, nextLoyaltyIncreaseAt });
 };
+
+export const lowerLoyalty = (
+  database: DbFacade,
+  tileId: number,
+  amount: number,
+  timestamp: number,
+): { loyaltyBefore: number; loyaltyAfter: number } => {
+  const { loyalty: loyaltyBefore } = getLoyalty(database, tileId, timestamp);
+
+  adjustLoyalty(database, tileId, -amount, timestamp);
+
+  return { loyaltyBefore, loyaltyAfter: Math.max(0, loyaltyBefore - amount) };
+};
+
+export const restoreLoyalty = (
+  database: DbFacade,
+  tileId: number,
+  timestamp: number,
+): void => {
+  adjustLoyalty(database, tileId, 100, timestamp);
+};

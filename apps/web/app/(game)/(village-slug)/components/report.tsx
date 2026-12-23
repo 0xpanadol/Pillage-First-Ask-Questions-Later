@@ -445,6 +445,12 @@ const BattleInformationRow = ({
         {outcome.conquest.failureReason !== null && (
           <span>{`. ${t(`REPORTS.CONQUEST_FAILURE_REASONS.${outcome.conquest.failureReason}`)}`}</span>
         )}
+        {outcome.conquest.target === 'village' &&
+          outcome.conquest.succeeded && (
+            <span>
+              {`. ${t('One administrator stayed behind to govern the village.')}`}
+            </span>
+          )}
       </>,
     );
   }

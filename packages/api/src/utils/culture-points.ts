@@ -204,3 +204,25 @@ export const getPlayerCulturePointsRequirementContext = (
       ),
   };
 };
+
+export const hasCulturePointsForNextVillage = (
+  database: DbFacade,
+  timestamp: number,
+  playerId = PLAYER_ID,
+): boolean => {
+  const culturePoints = calculatePlayerCulturePointsAt(
+    database,
+    timestamp,
+    playerId,
+  );
+
+  // Culture points of other players aren't tracked, so they aren't limited.
+  if (culturePoints === undefined) {
+    return true;
+  }
+
+  const { nextVillageCulturePointsRequirement } =
+    getPlayerCulturePointsRequirementContext(database, playerId);
+
+  return culturePoints >= nextVillageCulturePointsRequirement;
+};

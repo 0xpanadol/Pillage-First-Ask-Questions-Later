@@ -16,6 +16,10 @@ import type {
   Tile,
 } from '@pillage-first/types/models/tile';
 import {
+  oasisOccupationRadius,
+  oasisSlotHerosMansionLevels,
+} from '@pillage-first/utils/game/oasis';
+import {
   isOasisTile,
   isOccupiableOasisTile,
   isOccupiableTile,
@@ -35,6 +39,10 @@ import { Countdown } from 'app/(game)/(village-slug)/components/countdown';
 import { Resources } from 'app/(game)/(village-slug)/components/resources';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
 import { useGameNavigation } from 'app/(game)/(village-slug)/hooks/routes/use-game-navigation';
+import {
+  type OasisOccupationObstacle,
+  useOasisOccupation,
+} from 'app/(game)/(village-slug)/hooks/use-oasis-occupation';
 import { usePagination } from 'app/(game)/(village-slug)/hooks/use-pagination';
 import { useReputations } from 'app/(game)/(village-slug)/hooks/use-reputations';
 import { useTileReports } from 'app/(game)/(village-slug)/hooks/use-tile-reports';
@@ -88,6 +96,7 @@ type TileModalProps = {
 
 type TileModalActionsProps = {
   onAttackOrRaid: (tile: OccupiedOccupiableTile | OasisTile) => void;
+  onOccupyOasis: (tile: OasisTile) => void;
   onFoundNewVillage: (tile: OccupiableTile) => void;
   onReinforceVillage: (tile: OccupiedOccupiableTile | OasisTile) => void;
   onSendResources: (tile: OccupiedOccupiableTile) => void;
@@ -355,9 +364,10 @@ const TileModalPlayerInfo = ({ tile }: TileModalProps) => {
 
 type OasisTileModalProps = {
   tile: OasisTile;
-  onAttackOrRaid: (tile: OasisTile) => void;
-  onReinforceVillage: (tile: OasisTile) => void;
-};
+} & Pick<
+  TileModalActionsProps,
+  'onAttackOrRaid' | 'onOccupyOasis' | 'onReinforceVillage'
+>;
 
 type OasisTileModalAnimalsProps = {
   tile: OasisTile;
@@ -411,6 +421,52 @@ const OpenOasisInSimulatorAction = ({ tile }: OasisTileModalAnimalsProps) => {
   );
 };
 
+type OccupyOasisActionProps = {
+  tile: OasisTile;
+} & Pick<TileModalActionsProps, 'onOccupyOasis'>;
+
+const OccupyOasisAction = ({ tile, onOccupyOasis }: OccupyOasisActionProps) => {
+  const { t } = useTranslation();
+  const { getOccupationObstacle, herosMansionLevel } = useOasisOccupation();
+
+  const obstacle = getOccupationObstacle(tile.id);
+
+  if (obstacle === null) {
+    return (
+      <Button
+        variant="textLink"
+        onClick={() => onOccupyOasis(tile)}
+      >
+        {t('Occupy oasis')}
+      </Button>
+    );
+  }
+
+  const nextSlotLevel = oasisSlotHerosMansionLevels.find(
+    (level) => level > herosMansionLevel,
+  );
+
+  const explanations: Record<OasisOccupationObstacle, string> = {
+    'out-of-reach': t(
+      'This oasis is out of reach. A village can only occupy oases within {{radius}} squares around it.',
+      { radius: oasisOccupationRadius },
+    ),
+    'own-oasis': t('You already occupy this oasis'),
+    'no-free-slot':
+      nextSlotLevel === undefined
+        ? t('Your village already occupies as many oases as it can')
+        : t(
+            "You need a Hero's Mansion of level {{level}} or higher before you can occupy this oasis",
+            { level: nextSlotLevel },
+          ),
+    'hero-away': t(
+      'Your hero has to be in this village before you can occupy an oasis',
+    ),
+  };
+
+  return <Text className="text-gray-500">{explanations[obstacle]}</Text>;
+};
+
 const OasisTileModalAnimalsSkeleton = () => {
   return (
     <div className="flex flex-wrap gap-2">
@@ -428,6 +484,7 @@ const OasisTileModalAnimalsSkeleton = () => {
 const OasisTileModal = ({
   tile,
   onAttackOrRaid,
+  onOccupyOasis,
   onReinforceVillage,
 }: OasisTileModalProps) => {
   const { t } = useTranslation();
@@ -505,6 +562,14 @@ const OasisTileModal = ({
           >
             {t('Attack or raid')}
           </Button>
+        )}
+        {isOccupiable && !isOwnedByPlayer && (
+          <Suspense fallback={<Skeleton className="h-5 w-32" />}>
+            <OccupyOasisAction
+              tile={tile}
+              onOccupyOasis={onOccupyOasis}
+            />
+          </Suspense>
         )}
         {!isOccupied && (
           <Suspense fallback={<Skeleton className="h-5 w-32" />}>
@@ -607,7 +672,7 @@ const OccupiableTileModal = ({
         <TileModalResources tile={tile} />
         <DialogDescription>
           {t(
-            'You can establish a new village on this tile. To settle it, make sure you have 3 settlers and an unused expansion slot from one of your villages.',
+            'You can establish a new village on this tile. To settle it, make sure you have 3 settlers and enough culture points for another village.',
           )}
         </DialogDescription>
       </DialogHeader>
@@ -866,6 +931,7 @@ export const TileDialog = ({
   deleteMapMarker,
   onAttackOrRaid,
   onFoundNewVillage,
+  onOccupyOasis,
   onReinforceVillage,
   onSendResources,
 }: TileDialogProps) => {
@@ -913,6 +979,7 @@ export const TileDialog = ({
             <OasisTileModal
               tile={tile}
               onAttackOrRaid={onAttackOrRaid}
+              onOccupyOasis={onOccupyOasis}
               onReinforceVillage={onReinforceVillage}
             />
           ) : isOccupiedOccupiableTile(tile) ? (

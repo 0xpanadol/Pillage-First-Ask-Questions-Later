@@ -301,12 +301,24 @@ describe('map-controllers', () => {
         bind: { $id: playerId },
         schema: z.string(),
       }),
+      isLastVillage: true,
       tribe: expect.any(String),
     });
+
+    database.exec({
+      sql: `
+        UPDATE villages SET player_id = $player_id
+        WHERE id = (SELECT MAX(id) FROM villages);
+      `,
+      bind: { $player_id: playerId },
+    });
+
+    expect(getTarget(tileId)).toMatchObject({ isLastVillage: false });
     expect(getTarget(oasisTileId)).toStrictEqual({
       isOasis: true,
       villageName: null,
       playerName: null,
+      isLastVillage: false,
       tribe: 'nature',
     });
     expect(getTarget(emptyTileId)).toBeNull();

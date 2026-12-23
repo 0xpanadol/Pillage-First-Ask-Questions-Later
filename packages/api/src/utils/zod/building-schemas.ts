@@ -8,5 +8,15 @@ export const buildingIdRowSchema = z.strictObject({
   building: buildingIdSchema,
 });
 
+export const villageBuildingFieldRowSchema = z.strictObject({
+  fieldId: buildingFieldSchema.shape.id,
+  buildingId: buildingFieldSchema.shape.buildingId,
+  level: buildingFieldSchema.shape.level,
+});
+
+export type VillageBuildingField = z.infer<
+  typeof villageBuildingFieldRowSchema
+>;
+
 export const nullableBuildingLevelSchema =
   buildingFieldSchema.shape.level.nullable();

@@ -16,17 +16,19 @@ import {
   deleteScheduledUpgradesByFieldQuery,
   lowerConstructionEventsQuery,
   lowerScheduledUpgradesQuery,
-  selectVillageBuildingFieldsQuery,
 } from '../queries/siege-queries';
-import { selectTribeByVillageTileIdQuery } from '../queries/village-queries';
+import {
+  selectTribeByVillageTileIdQuery,
+  selectVillageBuildingFieldsQuery,
+} from '../queries/village-queries';
 import {
   applyBuildingLevelChange,
   destroyBuilding,
   getVillageBuildingLevel,
 } from './buildings';
-import type { OffensiveMovement } from './combat';
+import type { OffensiveMovement, OffensiveMovementType } from './combat';
 import { promoteNextScheduledBuildingUpgrade } from './scheduled-building-upgrades';
-import { siegeBuildingFieldRowSchema } from './zod/battle-schemas';
+import { villageBuildingFieldRowSchema } from './zod/building-schemas';
 
 export const getCatapultTargetErrors = (
   database: DbFacade,
@@ -36,7 +38,7 @@ export const getCatapultTargetErrors = (
     targetTileId,
     troops,
     catapultTargets,
-  }: EventCreationArgs<'troopMovementAttack' | 'troopMovementRaid'>,
+  }: EventCreationArgs<OffensiveMovementType>,
 ): string[] => {
   if (catapultTargets === undefined) {
     return [];
@@ -103,7 +105,7 @@ export const getVillageSiege = (
     buildingFields: database.selectObjects({
       sql: selectVillageBuildingFieldsQuery,
       bind: { $village_id: villageId },
-      schema: siegeBuildingFieldRowSchema,
+      schema: villageBuildingFieldRowSchema,
     }),
   };
 };

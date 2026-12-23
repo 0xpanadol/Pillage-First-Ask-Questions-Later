@@ -19,6 +19,7 @@ import {
   getCombatParticipants,
   type MovementParticipant,
   type OffensiveMovement,
+  type OffensiveMovementType,
 } from './combat';
 import { getHeroHealthStateAt, getHeroIdByPlayerId } from './hero';
 import { getEquippedHeroItem, spendEquippedItem } from './hero-items';
@@ -49,14 +50,19 @@ const isUnoccupiedOasis = ({ tileType, villageId }: BattleTargetRow) => {
 export const getAnimalCaptureErrors = (
   database: DbFacade,
   {
+    type,
     villageId,
     targetTileId,
     troops,
     heroOasisAnimalAction,
-  }: EventCreationArgs<'troopMovementAttack' | 'troopMovementRaid'>,
+  }: EventCreationArgs<OffensiveMovementType>,
 ): string[] => {
   if (heroOasisAnimalAction !== 'capture') {
     return [];
+  }
+
+  if (type === 'troopMovementOasisOccupation') {
+    return ['Animals have to be defeated to occupy an oasis'];
   }
 
   const errors: string[] = [];

@@ -3,6 +3,9 @@ import { z } from 'zod';
 import { prepareTestDatabase } from '@pillage-first/api/testing';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { encodeAppVersionToDatabaseUserVersion } from '@pillage-first/utils/version';
+import { occupyOasisForVillage } from '../../../utils/oasis';
+import { insertScoutingReport } from '../../../utils/report';
+import { createScoutingIntelligenceFixture } from '../../testing/seed-test-reports';
 import { upgradeDb } from '../upgrade-db';
 
 const selectTableDefinitionQuery =
@@ -10,13 +13,19 @@ const selectTableDefinitionQuery =
 const selectTableTriggersQuery =
   "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = $table ORDER BY name;";
 
+const removeScoutedPlayers =
+  'ALTER TABLE scouting_reports DROP COLUMN target_player_id;';
+
 const getTableState = (database: DbFacade, table: string) => {
   return {
-    definition: database.selectValue({
-      sql: selectTableDefinitionQuery,
-      bind: { $table: table },
-      schema: z.string(),
-    }),
+    // Columns added to an existing table aren't put on their own line
+    definition: database
+      .selectValue({
+        sql: selectTableDefinitionQuery,
+        bind: { $table: table },
+        schema: z.string(),
+      })!
+      .replaceAll(/\s+/g, ' '),
     triggers: database.selectValues({
       sql: selectTableTriggersQuery,
       bind: { $table: table },
@@ -32,6 +41,7 @@ describe(upgradeDb, () => {
 
     database.execMulti({
       sql: `
+        ${removeScoutedPlayers}
         DROP TABLE village_ownership_history;
         DROP TABLE hero_equipped_items;
         CREATE TABLE hero_equipped_items
@@ -77,12 +87,43 @@ describe(upgradeDb, () => {
     using database = await prepareTestDatabase();
     const expectedState = getTableState(database, 'village_ownership_history');
 
-    database.execMulti({ sql: 'DROP TABLE village_ownership_history;' });
+    database.execMulti({
+      sql: `${removeScoutedPlayers} DROP TABLE village_ownership_history;`,
+    });
 
     upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.94'));
 
     expect(getTableState(database, 'village_ownership_history')).toEqual(
       expectedState,
     );
+  });
+
+  test('0.4.97 remembers who was scouted', async () => {
+    using database = await prepareTestDatabase();
+    const expectedState = getTableState(database, 'scouting_reports');
+
+    const { input, target } = createScoutingIntelligenceFixture(database);
+    const oasisTileIds = database.selectValues({
+      sql: 'SELECT DISTINCT tile_id FROM oasis WHERE village_id IS NULL AND bonus > 0 LIMIT 2;',
+      schema: z.number(),
+    });
+
+    occupyOasisForVillage(database, target.id, oasisTileIds[0], 1000);
+
+    for (const targetTileId of [input.targetTileId, ...oasisTileIds]) {
+      insertScoutingReport(database, { ...input, targetTileId });
+    }
+
+    database.exec({ sql: removeScoutedPlayers });
+
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.96'));
+
+    expect(getTableState(database, 'scouting_reports')).toEqual(expectedState);
+    expect(
+      database.selectValues({
+        sql: 'SELECT target_player_id FROM scouting_reports ORDER BY id;',
+        schema: z.number().nullable(),
+      }),
+    ).toStrictEqual([target.player_id, target.player_id, null]);
   });
 });

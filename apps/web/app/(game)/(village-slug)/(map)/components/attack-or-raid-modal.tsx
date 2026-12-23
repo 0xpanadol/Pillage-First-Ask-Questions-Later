@@ -26,7 +26,7 @@ export const AttackOrRaidModal = ({
       targetTileId,
       onSuccess: onClose,
     });
-  const { disabledUnitTiers, form, onFormSubmit } = attackOrRaidForm;
+  const { form, onFormSubmit } = attackOrRaidForm;
 
   return (
     <Dialog
@@ -45,9 +45,6 @@ export const AttackOrRaidModal = ({
             onSubmit={onFormSubmit}
             title={t('Attack or raid')}
             form={form}
-            units={{
-              disabledUnitTiers,
-            }}
             target={{
               selector: 'coordinates',
               isDisabled: true,

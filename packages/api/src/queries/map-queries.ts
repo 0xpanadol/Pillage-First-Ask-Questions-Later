@@ -150,6 +150,12 @@ export const selectAttackTargetQuery = `
     tt.type = 'oasis' AS isOasis,
     v.name AS villageName,
     p.name AS playerName,
+    tt.type <> 'oasis'
+      AND NOT EXISTS (
+        SELECT 1
+        FROM villages other
+        WHERE other.player_id = v.player_id AND other.id <> v.id
+      ) AS isLastVillage,
     COALESCE(ti.tribe, 'nature') AS tribe
   FROM
     tiles t

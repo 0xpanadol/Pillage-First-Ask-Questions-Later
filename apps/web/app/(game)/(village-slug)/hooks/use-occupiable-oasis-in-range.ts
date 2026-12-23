@@ -54,32 +54,9 @@ export const useOccupiableOasisInRange = () => {
     },
   });
 
-  const { mutate: occupyOasis, isPending: isOccupyingOasis } = useMutation<
-    void,
-    Error,
-    AbandonOasisArgs
-  >({
-    mutationFn: async ({ oasisTileId }) => {
-      await apiClient.post('/tiles/:tileId/oasis/:oasisTileId', {
-        path: {
-          tileId: currentVillage.tileId,
-          oasisTileId,
-        },
-      });
-    },
-    onSuccess: async (_data, _vars, _onMutateResult, context) => {
-      await invalidateQueries(context, [
-        [occupiableOasisInRangeCacheKey, currentVillage.tileId],
-        [effectsCacheKey, currentVillage.tileId],
-      ]);
-    },
-  });
-
   return {
     occupiableOasisInRange,
     abandonOasis,
     isAbandoningOasis,
-    occupyOasis,
-    isOccupyingOasis,
   };
 };

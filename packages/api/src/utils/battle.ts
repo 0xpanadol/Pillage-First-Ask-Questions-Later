@@ -7,6 +7,8 @@ import type {
   CombatParticipant,
   CombatResult,
 } from '@pillage-first/types/models/combat';
+import type { ResourceBundle } from '@pillage-first/types/models/resource';
+import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { calculateBattleUnitCasualties } from '@pillage-first/utils/game/combat';
 import { resolveCombat } from '../combat-engine';
@@ -23,13 +25,20 @@ import {
   type OffensiveMovement,
   stealResourcesFromTarget,
 } from './combat';
+import {
+  attemptConquest,
+  type BattleAftermath,
+  getAdministrators,
+} from './conquest';
 import { getHeroIdByPlayerId, updateHeroAfterBattle } from './hero';
 import { scheduleOasisRepopulation } from './oasis';
 import { removeTroopWheatConsumption } from './reinforcements';
 import { insertBattleReport } from './report';
+import { addResourceSiteResourcesAt } from './resource-site';
 import { applySiegeResults, getVillageSiege } from './siege';
 import { sendTroopsHome } from './troop-movements';
 import { addWoundedTroops, removeTroops } from './troops';
+import { conquerVillage } from './village-conquest';
 import { destroyVillage, isVillageDestroyed } from './village-destruction';
 import { moveWorldItemsToHero } from './world-items';
 import {
@@ -121,29 +130,52 @@ const applyBattleToContingent = (
   };
 };
 
-// A surviving hero carries off the items of a defeated village.
+// A surviving hero carries off the items of a defeated village. Once a village
+// is conquered, they are handed over anyway.
 const stealWorldItems = (
   database: DbFacade,
   targetTileId: number,
-  attacker: Contingent,
-  defenders: Contingent[],
+  attackerId: number | null,
+  { survivors, isTargetDefeated }: BattleAftermath,
+  isVillageConquered: boolean,
 ) => {
-  const isHeroStanding = attacker.units.some(({ unitId, amountAfter }) => {
-    return unitId === 'HERO' && amountAfter > 0;
-  });
-  const isTargetDefeated = defenders.every(({ units }) => {
-    return units.every(({ amountAfter }) => amountAfter === 0);
-  });
+  const isHeroVictorious = survivors.HERO !== undefined && isTargetDefeated;
 
-  if (attacker.ownerId !== PLAYER_ID || !isHeroStanding || !isTargetDefeated) {
+  if (attackerId !== PLAYER_ID || !(isHeroVictorious || isVillageConquered)) {
     return [];
   }
 
   return moveWorldItemsToHero(
     database,
     targetTileId,
-    getHeroIdByPlayerId(database, attacker.ownerId),
+    getHeroIdByPlayerId(database, attackerId),
   );
+};
+
+// The administrator that wins a village over stays there for good.
+const consumeAdministrator = (
+  database: DbFacade,
+  { originTileId, resolvesAt }: OffensiveMovement,
+  attacker: Contingent,
+  survivors: TroopAmounts,
+): Contingent => {
+  const [{ definition }] = getAdministrators(survivors);
+
+  removeTroopWheatConsumption(
+    database,
+    { [definition.id]: 1 },
+    originTileId,
+    resolvesAt,
+  );
+
+  return {
+    ...attacker,
+    units: attacker.units.map((unit) => {
+      return unit.unitId === definition.id
+        ? { ...unit, amountAfter: unit.amountAfter - 1, amountConsumed: 1 }
+        : unit;
+    }),
+  };
 };
 
 const insertPlayerBattleReports = (
@@ -275,6 +307,26 @@ const getContingents = (
   };
 };
 
+// An army that stays in a village has no use for its loot.
+const leaveLoot = (
+  database: DbFacade,
+  { targetTileId, resolvesAt }: OffensiveMovement,
+  stolenResources: ResourceBundle,
+): ResourceBundle => {
+  addResourceSiteResourcesAt(
+    database,
+    targetTileId,
+    resolvesAt,
+    stolenResources,
+  );
+
+  return [0, 0, 0, 0];
+};
+
+const getSurvivors = ({ units }: Contingent): TroopAmounts => {
+  return sumUnitAmounts(units, ({ amountAfter }) => amountAfter);
+};
+
 export const resolveBattle = (
   database: DbFacade,
   event: OffensiveMovement,
@@ -296,7 +348,7 @@ export const resolveBattle = (
   );
   const contingents = getContingents(event, input, result);
 
-  const attacker = applyBattleToContingent(
+  const army = applyBattleToContingent(
     database,
     contingents.attacker,
     event,
@@ -306,7 +358,7 @@ export const resolveBattle = (
     applyBattleToContingent(database, contingent, event, target),
   );
 
-  const loot = stealResourcesFromTarget(
+  const stolenResources = stealResourcesFromTarget(
     database,
     attackedVillageId,
     targetTileId,
@@ -338,6 +390,30 @@ export const resolveBattle = (
       isVillageDestroyed(database, attackedVillageId);
   }
 
+  const aftermath: BattleAftermath = {
+    survivors: getSurvivors(army),
+    isTargetDefeated: defenders.every(({ units }) => {
+      return units.every(({ amountAfter }) => amountAfter === 0);
+    }),
+  };
+
+  const conquestAttempt = attemptConquest(
+    database,
+    event,
+    target,
+    aftermath,
+    villageDestroyed,
+  );
+  const isVillageConquered =
+    attackedVillageId !== null && conquestAttempt.conquest?.succeeded === true;
+
+  const attacker = isVillageConquered
+    ? consumeAdministrator(database, event, army, aftermath.survivors)
+    : army;
+  const loot = isVillageConquered
+    ? leaveLoot(database, event, stolenResources)
+    : stolenResources;
+
   if (target.tileType === 'oasis') {
     scheduleOasisRepopulation(
       createEvents,
@@ -351,8 +427,9 @@ export const resolveBattle = (
   const stolenItems = stealWorldItems(
     database,
     targetTileId,
-    attacker,
-    defenders,
+    attacker.ownerId,
+    aftermath,
+    isVillageConquered,
   );
 
   const playerDefenders = defenders.filter(({ ownerId }) => {
@@ -382,21 +459,35 @@ export const resolveBattle = (
     target,
     {
       ...result,
-      outcome: { ...result.outcome, loot, stolenItems, villageDestroyed },
+      outcome: {
+        ...result.outcome,
+        ...conquestAttempt,
+        loot,
+        stolenItems,
+        villageDestroyed,
+      },
     },
     attacker,
     defenders,
   );
 
-  const survivors = sumUnitAmounts(attacker.units, ({ amountAfter }) => {
-    return amountAfter;
-  });
+  const survivors = getSurvivors(attacker);
 
-  sendTroopsHome(database, createEvents, event, survivors, { loot });
+  if (!isVillageConquered) {
+    sendTroopsHome(database, createEvents, event, survivors, { loot });
+  }
 
-  const aftermath: ResolverResult = villageDestroyed
-    ? destroyVillage(database, createEvents, attackedVillageId!, resolvesAt)
-    : { affectedVillageIds: [], affectedTileIds: [] };
+  const villageLoss = isVillageConquered
+    ? conquerVillage(
+        database,
+        createEvents,
+        event,
+        attackedVillageId,
+        survivors,
+      )
+    : villageDestroyed
+      ? destroyVillage(database, createEvents, attackedVillageId!, resolvesAt)
+      : { affectedVillageIds: [], affectedTileIds: [] };
 
   return {
     affectedVillageIds: [
@@ -404,7 +495,7 @@ export const resolveBattle = (
         villageId,
         target.villageId,
         ...playerDefenders.map((defender) => defender.villageId),
-        ...aftermath.affectedVillageIds,
+        ...villageLoss.affectedVillageIds,
       ]),
     ],
     affectedTileIds: [
@@ -412,7 +503,7 @@ export const resolveBattle = (
         originTileId,
         targetTileId,
         ...playerDefenders.map(({ homeTileId }) => homeTileId),
-        ...aftermath.affectedTileIds,
+        ...villageLoss.affectedTileIds,
       ]),
     ],
   };

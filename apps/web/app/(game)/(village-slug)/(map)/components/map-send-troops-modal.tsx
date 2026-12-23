@@ -6,10 +6,15 @@ import { ReinforcementRelocationActionSelector } from 'app/(game)/(village-slug)
 import { SendTroopsModalContent } from 'app/(game)/(village-slug)/components/send-troops/components/send-troops-modal';
 import { useFoundNewVillageTroopForm } from 'app/(game)/(village-slug)/components/send-troops/hooks/use-found-new-village-troop-form';
 import { useReinforcementRelocationTroopForm } from 'app/(game)/(village-slug)/components/send-troops/hooks/use-reinforcement-relocation-troop-form';
+import { OasisOccupationModal } from 'app/(game)/(village-slug)/components/send-troops/oasis-occupation-modal';
 import { Dialog, DialogContent } from 'app/components/ui/dialog';
 
 export type MapSendTroopsAction = {
-  mode: 'attack-or-raid' | 'found-new-village' | 'reinforcement';
+  mode:
+    | 'attack-or-raid'
+    | 'found-new-village'
+    | 'oasis-occupation'
+    | 'reinforcement';
   offensiveAction?: 'attack' | 'raid';
   isRelocationEnabled?: boolean;
   targetTileId: Tile['id'];
@@ -180,6 +185,17 @@ export const MapSendTroopsModal = ({
       <AttackOrRaidModal
         key={key}
         action={action.offensiveAction}
+        isOpen={isOpen}
+        onClose={onClose}
+        targetTileId={action.targetTileId}
+      />
+    );
+  }
+
+  if (action.mode === 'oasis-occupation') {
+    return (
+      <OasisOccupationModal
+        key={key}
         isOpen={isOpen}
         onClose={onClose}
         targetTileId={action.targetTileId}

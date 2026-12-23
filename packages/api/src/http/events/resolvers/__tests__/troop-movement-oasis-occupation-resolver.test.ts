@@ -6,218 +6,160 @@ import {
   setTestBuildingLevel,
 } from '@pillage-first/api/testing';
 import { createTroopMovementOasisOccupationEventMock } from '@pillage-first/mocks/event';
-import { tileIdSchema } from '@pillage-first/types/models/tile';
+import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { getCreationRules } from '../../../../utils/__tests__/event-resolver-helpers';
-import { createEvents } from '../../../../utils/create-event';
-import { getVillageTileId } from '../../../../utils/village';
-import { oasisOccupationMovementResolver } from '../troop-movement-oasis-occupation-resolver';
-import { getTileIdByCoordinates } from './troop-movement-helpers';
+import { occupyOasisForVillage } from '../../../../utils/oasis';
 
-describe('creation validation', () => {
-  test('troopMovementOasisOccupation - rejects the movement if no free oasis occupation slots', async () => {
-    using database = await prepareTestDatabase();
+type Distance = 'within reach' | 'too far away';
 
-    const { id: villageId } = getTestVillage(database);
+const setupOccupation = (database: DbFacade) => {
+  const village = getTestVillage(database);
 
-    database.exec({
-      sql: 'UPDATE oasis SET village_id = null WHERE village_id = $village_id;',
-      bind: { $village_id: villageId },
-    });
-
-    expect(
-      getCreationRules(
-        database,
-        createTroopMovementOasisOccupationEventMock({
-          villageId,
-          targetTileId: getTileIdByCoordinates(database, { x: 1, y: 1 }),
-          troops: { HERO: 1 },
-        }),
-      ).validate(Date.now()),
-    ).toContain('No free oasis occupation slots available');
+  database.exec({
+    sql: 'UPDATE oasis SET village_id = NULL WHERE village_id = $village_id;',
+    bind: { $village_id: village.id },
   });
+  setTestBuildingLevel(database, village.id, 'HEROS_MANSION', 10);
 
-  test('troopMovementOasisOccupation - accepts the movement if free oasis occupation slot exists', async () => {
+  return village;
+};
+
+const getOasisTileId = (
+  database: DbFacade,
+  villageTileId: number,
+  distance: Distance,
+) => {
+  return database.selectValue({
+    sql: `
+      SELECT o.tile_id
+      FROM
+        oasis o
+          JOIN tiles t ON t.id = o.tile_id
+          JOIN tiles vt ON vt.id = $tile_id
+      WHERE
+        o.village_id IS NULL
+        AND (MAX(ABS(t.x - vt.x), ABS(t.y - vt.y)) <= 3) = $is_within_reach
+      ORDER BY
+        o.tile_id
+      LIMIT 1;
+    `,
+    bind: {
+      $tile_id: villageTileId,
+      $is_within_reach: Number(distance === 'within reach'),
+    },
+    schema: z.number(),
+  })!;
+};
+
+const getErrors = (
+  database: DbFacade,
+  { id, tileId }: { id: number; tileId: number },
+  targetTileId: number,
+  overrides: Parameters<
+    typeof createTroopMovementOasisOccupationEventMock
+  >[0] = {},
+) => {
+  return getCreationRules(
+    database,
+    createTroopMovementOasisOccupationEventMock({
+      villageId: id,
+      originTileId: tileId,
+      targetTileId,
+      troops: { HERO: 1 },
+      ...overrides,
+    }),
+  ).validate(Date.now());
+};
+
+describe('occupying an oasis', () => {
+  test('needs a hero, a free slot and an oasis within reach', async () => {
     using database = await prepareTestDatabase();
-
-    const { id: villageId } = getTestVillage(database);
-
-    setTestBuildingLevel(database, villageId, 'HEROS_MANSION', 10);
-
-    database.exec({
-      sql: 'UPDATE oasis SET village_id = null WHERE village_id = $village_id;',
-      bind: { $village_id: villageId },
-    });
-
-    expect(
-      getCreationRules(
-        database,
-        createTroopMovementOasisOccupationEventMock({
-          villageId,
-          targetTileId: getTileIdByCoordinates(database, { x: 1, y: 1 }),
-          troops: { HERO: 1 },
-        }),
-      ).validate(Date.now()),
-    ).toStrictEqual([]);
-  });
-
-  test('troopMovementOasisOccupation - rejects the movement if all slots are already used', async () => {
-    using database = await prepareTestDatabase();
-
-    const { id: villageId } = getTestVillage(database);
-
-    setTestBuildingLevel(database, villageId, 'HEROS_MANSION', 10);
-
-    database.exec({
-      sql: 'UPDATE oasis SET village_id = null WHERE village_id = $village_id;',
-      bind: { $village_id: villageId },
-    });
-
-    database.exec({
-      sql: `
-        UPDATE oasis
-        SET village_id = $village_id
-        WHERE tile_id = (SELECT tile_id FROM oasis LIMIT 1);
-      `,
-      bind: { $village_id: villageId },
-    });
-
-    expect(
-      getCreationRules(
-        database,
-        createTroopMovementOasisOccupationEventMock({
-          villageId,
-          targetTileId: getTileIdByCoordinates(database, { x: 1, y: 1 }),
-          troops: { HERO: 1 },
-        }),
-      ).validate(Date.now()),
-    ).toContain('No free oasis occupation slots available');
-  });
-
-  test('troopMovementOasisOccupation - rejects the movement if target is not oasis', async () => {
-    using database = await prepareTestDatabase();
-
-    const { id: villageId } = getTestVillage(database);
-
-    // Give some levels to hero's mansion so we don't get "No free oasis occupation slots available" error first
-    setTestBuildingLevel(database, villageId, 'HEROS_MANSION', 10);
-
-    database.exec({
-      sql: 'DELETE FROM oasis WHERE tile_id = (SELECT id FROM tiles WHERE x = 2 AND y = 2)',
-    });
-
-    expect(
-      getCreationRules(
-        database,
-        createTroopMovementOasisOccupationEventMock({
-          villageId,
-          targetTileId: getTileIdByCoordinates(database, { x: 2, y: 2 }),
-          troops: { HERO: 1 },
-        }),
-      ).validate(Date.now()),
-    ).toContain('Target must be an oasis');
-  });
-
-  test('troopMovementOasisOccupation - rejects the movement if already occupied by you', async () => {
-    using database = await prepareTestDatabase();
-
-    const { id: villageId } = getTestVillage(database);
-    const { targetTileId, x, y } = database.selectObject({
-      sql: `
-        SELECT t.id AS targetTileId, t.x, t.y
-        FROM tiles t
-        JOIN oasis o ON o.tile_id = t.id
-        LIMIT 1
-      `,
-      schema: z.strictObject({
-        targetTileId: tileIdSchema,
-        x: z.number(),
-        y: z.number(),
-      }),
-    })!;
-
-    database.exec({
-      sql: `
-        UPDATE oasis
-        SET
-          village_id = $villageId
-        WHERE
-          tile_id = (SELECT id FROM tiles WHERE x = $x AND y = $y)
-      `,
-      bind: { $villageId: villageId, $x: x, $y: y },
-    });
-
-    expect(
-      getCreationRules(
-        database,
-        createTroopMovementOasisOccupationEventMock({
-          villageId,
-          targetTileId,
-          troops: { HERO: 1 },
-        }),
-      ).validate(Date.now()),
-    ).toContain('Oasis is already occupied by you');
-  });
-});
-
-describe('oasis occupation movement', () => {
-  test('should occupy oasis and send troops back', async () => {
-    using database = await prepareTestDatabase();
-
-    const villageId = 1;
-    const originTileId = getVillageTileId(database, villageId);
-
-    const targetTileId = database.selectValue({
-      sql: 'SELECT tile_id FROM oasis WHERE village_id IS NULL LIMIT 1;',
-      schema: z.number(),
-    })!;
-
-    const resolvesAt = Date.now();
-
-    oasisOccupationMovementResolver.resolve(
+    const village = setupOccupation(database);
+    const oasisTileId = getOasisTileId(
       database,
-      createTroopMovementOasisOccupationEventMock({
-        villageId,
-        originTileId,
-        targetTileId,
-        startsAt: resolvesAt - 1000,
-        duration: 1000,
-        resolvesAt,
-        troops: { HERO: 1 },
-      }),
-      createEvents,
+      village.tileId,
+      'within reach',
     );
 
-    const occupyingVillageId = database.selectValue({
-      sql: 'SELECT village_id FROM oasis WHERE tile_id = $tile_id;',
-      bind: { $tile_id: targetTileId },
-      schema: z.number().nullable(),
-    });
+    expect(getErrors(database, village, oasisTileId)).toStrictEqual([]);
 
-    const returnEvent = database.selectObject({
-      sql: `
-        SELECT
-          JSON_EXTRACT(meta, '$.originTileId') AS origin_tile_id,
-          JSON_EXTRACT(meta, '$.targetTileId') AS target_tile_id,
-          JSON_EXTRACT(meta, '$.originalMovementType') AS original_movement_type
-        FROM
-          events
-        WHERE
-          type = 'troopMovementReturn'
-        LIMIT 1;
-      `,
-      schema: z.strictObject({
-        origin_tile_id: tileIdSchema,
-        target_tile_id: tileIdSchema,
-        original_movement_type: z.string(),
-      }),
-    })!;
+    expect(
+      getErrors(database, village, oasisTileId, { troops: { LEGIONNAIRE: 1 } }),
+    ).toStrictEqual(['Hero must be present in selected troops']);
 
-    expect(occupyingVillageId).toBe(villageId);
+    expect(
+      getErrors(
+        database,
+        village,
+        getOasisTileId(database, village.tileId, 'too far away'),
+      ),
+    ).toStrictEqual(['Oasis is too far away from the village']);
 
-    expect(returnEvent).toStrictEqual({
-      origin_tile_id: targetTileId,
-      target_tile_id: originTileId,
-      original_movement_type: 'troopMovementOasisOccupation',
-    });
+    setTestBuildingLevel(database, village.id, 'HEROS_MANSION', 9);
+
+    expect(getErrors(database, village, oasisTileId)).toStrictEqual([
+      'No free oasis occupation slots available',
+    ]);
+  });
+
+  test('needs more slots with every occupied oasis', async () => {
+    using database = await prepareTestDatabase();
+    const village = setupOccupation(database);
+    const occupiedTileId = getOasisTileId(
+      database,
+      village.tileId,
+      'too far away',
+    );
+    const oasisTileId = getOasisTileId(
+      database,
+      village.tileId,
+      'within reach',
+    );
+
+    occupyOasisForVillage(database, village.id, occupiedTileId, Date.now());
+
+    expect(getErrors(database, village, oasisTileId)).toStrictEqual([
+      'No free oasis occupation slots available',
+    ]);
+
+    setTestBuildingLevel(database, village.id, 'HEROS_MANSION', 15);
+
+    expect(getErrors(database, village, oasisTileId)).toStrictEqual([]);
+  });
+
+  test('is only possible for oases of others', async () => {
+    using database = await prepareTestDatabase();
+    const village = setupOccupation(database);
+    const oasisTileId = getOasisTileId(
+      database,
+      village.tileId,
+      'within reach',
+    );
+
+    setTestBuildingLevel(database, village.id, 'HEROS_MANSION', 20);
+
+    expect(getErrors(database, village, village.tileId)).toContain(
+      'Target must be an oasis',
+    );
+
+    occupyOasisForVillage(database, village.id, oasisTileId, Date.now());
+
+    expect(getErrors(database, village, oasisTileId)).toStrictEqual([
+      'Own villages and oases cannot be attacked',
+    ]);
+  });
+
+  test('leaves no room for capturing its animals', async () => {
+    using database = await prepareTestDatabase();
+    const village = setupOccupation(database);
+
+    expect(
+      getErrors(
+        database,
+        village,
+        getOasisTileId(database, village.tileId, 'within reach'),
+        { heroOasisAnimalAction: 'capture' },
+      ),
+    ).toStrictEqual(['Animals have to be defeated to occupy an oasis']);
   });
 });

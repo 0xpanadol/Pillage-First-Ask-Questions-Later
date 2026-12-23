@@ -13,6 +13,7 @@ CREATE TABLE scouting_reports
   wheat INTEGER CHECK (wheat >= 0),
   item_id INTEGER,
   item_amount INTEGER CHECK (item_amount > 0),
+  target_player_id INTEGER REFERENCES players (id) ON DELETE CASCADE,
 
   CHECK ((item_id IS NULL) = (item_amount IS NULL)),
 

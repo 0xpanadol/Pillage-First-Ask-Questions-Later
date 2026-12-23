@@ -77,6 +77,15 @@ export const foundNewVillageFormSchema = baseTroopFormSchema
     },
   );
 
+export const oasisOccupationFormSchema = baseTroopFormSchema.refine(
+  ({ units }) =>
+    units.some(({ selected, tier }) => selected > 0 && tier === 'hero'),
+  {
+    message: 'A hero has to lead the troops to occupy an oasis',
+    path: ['units'],
+  },
+);
+
 export const reinforcementRelocationFormSchema = z
   .strictObject({
     ...baseTroopFormSchema.shape,

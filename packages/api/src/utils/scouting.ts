@@ -128,6 +128,7 @@ export const resolveScouting = (
     target: scoutingTarget,
     attacker: { tribe: attacker.tribe, units: scouts },
     defender: {
+      playerId: defender.ownerId,
       tribe: defender.tribe,
       units: defender.troops,
       reinforcements: reinforcements.map(({ tileId, tribe, troops }) => ({

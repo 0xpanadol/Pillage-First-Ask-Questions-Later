@@ -4,13 +4,14 @@ import type {
   VillageQuest,
 } from '@pillage-first/types/models/quest';
 import type { ResourceFieldComposition } from '@pillage-first/types/models/resource-field-composition';
-import type { PlayableTribe } from '@pillage-first/types/models/tribe';
+import type { PlayableTribe, Tribe } from '@pillage-first/types/models/tribe';
 import type { NatureUnitId, Unit } from '@pillage-first/types/models/unit';
 import type { Village } from '@pillage-first/types/models/village';
 import { parseResourcesFromRFC } from '@pillage-first/utils/map';
 import { units } from './units';
 import { getHunterLodgeCatchableAnimals } from './utils/hunters-lodge';
 import { getUnitsByTribe } from './utils/units';
+import { getWallBuildingId } from './village';
 
 type VillageQuestDefinition = {
   id: VillageQuest['id'];
@@ -365,18 +366,10 @@ export const getVillageQuests = (
 
 export const newVillageQuestsFactory = (
   villageId: Village['id'],
-  tribe: PlayableTribe,
+  tribe: Tribe,
   resourceFieldComposition: ResourceFieldComposition,
 ): (VillageQuestDefinition & { villageId: Village['id'] })[] => {
-  const tribeToWallBuildingIdMap = new Map<PlayableTribe, Building['id']>([
-    ['romans', 'ROMAN_WALL'],
-    ['gauls', 'GAUL_WALL'],
-    ['teutons', 'TEUTONIC_WALL'],
-    ['huns', 'HUN_WALL'],
-    ['egyptians', 'EGYPTIAN_WALL'],
-  ]);
-
-  const tribalWall = tribeToWallBuildingIdMap.get(tribe)!;
+  const tribalWall = getWallBuildingId(tribe);
 
   const questsToCreate = [
     ...getVillageQuests(resourceFieldComposition),

@@ -12,7 +12,7 @@ import {
 } from '@pillage-first/utils/map';
 import type { BaseTroopFormValues, UnitSelection } from './schema';
 
-type UnitAmount = {
+export type UnitAmount = {
   unitId: Unit['id'];
   amount: number;
 };

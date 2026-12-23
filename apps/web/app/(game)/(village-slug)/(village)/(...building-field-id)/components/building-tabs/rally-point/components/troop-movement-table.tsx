@@ -54,7 +54,7 @@ const getMovementLabel = (
     case 'troopMovementReturn':
       return t('Return from');
     case 'troopMovementOasisOccupation':
-      return t('Occupy oasis');
+      return outgoing ? t('Occupation of') : t('Oasis occupation from');
     case 'troopMovementFindNewVillage':
       return t('Found village at');
     case 'troopMovementAdventure':

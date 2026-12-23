@@ -1,4 +1,5 @@
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
+import type { BattleUnit } from '@pillage-first/types/models/battle';
 import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { UnitId } from '@pillage-first/types/models/unit';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
@@ -23,14 +24,16 @@ export const sumUnitAmounts = <T extends { unitId: UnitId }>(
 };
 
 export const getLosses = (
-  units: readonly { amountBefore: number; amountAfter: number }[],
+  units: readonly (Pick<BattleUnit, 'amountBefore' | 'amountAfter'> &
+    Partial<Pick<BattleUnit, 'amountConsumed'>>)[],
 ) => {
   let amountBefore = 0;
   let amountAfter = 0;
 
   for (const unit of units) {
     amountBefore += unit.amountBefore;
-    amountAfter += unit.amountAfter;
+    // An administrator that takes over a village isn't a loss.
+    amountAfter += unit.amountAfter + (unit.amountConsumed ?? 0);
   }
 
   if (amountBefore === amountAfter) {

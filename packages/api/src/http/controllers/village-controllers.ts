@@ -6,6 +6,7 @@ import {
 } from '@pillage-first/types/dtos/village';
 import { gatherersHutExpeditionsSchema } from '@pillage-first/types/models/gatherers-hut-expeditions';
 import { villageSchema } from '@pillage-first/types/models/village';
+import { oasisOccupationRadius } from '@pillage-first/utils/game/oasis';
 import {
   createRearrangeSourceFieldsTableQuery,
   deleteRearrangedBuildingFieldsQuery,
@@ -72,7 +73,7 @@ export const getOccupiableOasisInRange = createController(
     sql: selectOccupiableOasisInRangeQuery,
     bind: {
       $village_id: villageId,
-      $radius: 3,
+      $radius: oasisOccupationRadius,
     },
     schema: getOccupiableOasisInRangeRowSchema,
   });

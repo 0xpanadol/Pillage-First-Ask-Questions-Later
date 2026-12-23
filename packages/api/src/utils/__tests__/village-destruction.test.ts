@@ -16,7 +16,6 @@ import {
 } from '@pillage-first/mocks/event';
 import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
-import { getReports as getReportListings } from '../../http/controllers/report-controllers';
 import { getEventResolver } from '../../http/events/resolver-registry';
 import { createEvents } from '../create-event';
 import { occupyOasisForVillage } from '../oasis';
@@ -25,8 +24,11 @@ import { addTroops } from '../troops';
 import { destroyVillage, isVillageDestroyed } from '../village-destruction';
 import {
   attack,
+  count,
   getBattle,
+  getListings,
   getReports,
+  getResources,
   getReturnMovement,
   getTroops,
   getTroopUpkeep,
@@ -35,49 +37,12 @@ import {
   RESOLVES_AT,
   raid,
   setTroopUpkeep,
+  setupPlayerVillages,
   setupVillages,
 } from './battle-helpers';
 import { insertEventFixture } from './event-resolver-helpers';
 
 const catapults: TroopAmounts = { ROMAN_CATAPULT: 1000, LEGIONNAIRE: 1000 };
-
-const count = (database: DbFacade, sql: string, id: number) => {
-  return database.selectValue({
-    sql,
-    bind: { $id: id },
-    schema: z.number(),
-  })!;
-};
-
-const getListings = (database: DbFacade) => {
-  return getReportListings(database, {
-    context: { playerId: PLAYER_ID },
-    query: { scope: 'global' },
-  } as unknown as Parameters<typeof getReportListings>[1]);
-};
-
-const getResources = (database: DbFacade, tileId: number) => {
-  return database.selectObject({
-    sql: 'SELECT wood, clay, iron, wheat FROM resource_sites WHERE tile_id = $tile_id;',
-    bind: { $tile_id: tileId },
-    schema: z.strictObject({
-      wood: z.number(),
-      clay: z.number(),
-      iron: z.number(),
-      wheat: z.number(),
-    }),
-  });
-};
-
-// The village founded first keeps the player in the game.
-const setupPlayerVillages = (database: DbFacade) => {
-  const { player: home, npc } = setupVillages(database);
-  const outpost = createTestVillage(database, 'Outpost', {
-    resourceSite: { updatedAt: RESOLVES_AT },
-  });
-
-  return { home, npc, outpost };
-};
 
 describe(isVillageDestroyed, () => {
   test('needs nothing left for catapults to hit and another village to live in', async () => {
@@ -101,7 +66,7 @@ describe(isVillageDestroyed, () => {
     expect(isVillageDestroyed(database, home.id)).toBe(false);
     expect(() => {
       destroyVillage(database, createEvents, home.id, RESOLVES_AT);
-    }).toThrow('The last village of a player cannot be destroyed');
+    }).toThrow('The last village of a player cannot be lost');
   });
 });
 

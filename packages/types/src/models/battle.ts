@@ -178,5 +178,11 @@ export type BattleUnit = z.infer<typeof battleUnitSchema>;
 export type BattleTroops = z.infer<typeof battleTroopsSchema>;
 export type BattleParticipant = z.infer<typeof battleParticipantSchema>;
 export type BattleOutcome = z.infer<typeof battleOutcomeSchema>;
+export type VillageConquestFailureReason = z.infer<
+  typeof villageConquestFailureReasonSchema
+>;
+export type OasisCaptureFailureReason = z.infer<
+  typeof oasisCaptureFailureReasonSchema
+>;
 export type BattleSiegeResult = z.infer<typeof battleSiegeResultSchema>;
 export type BattleType = z.infer<typeof battleSchema>;

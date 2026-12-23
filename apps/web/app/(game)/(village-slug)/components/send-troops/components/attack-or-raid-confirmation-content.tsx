@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Text } from 'app/components/text';
 import type { useAttackOrRaidForm } from '../hooks/use-attack-or-raid-form';
 import {
   AttackOrRaidCatapultTargetOptions,
@@ -7,6 +6,8 @@ import {
 } from './attack-or-raid-confirmation-options';
 import { AttackTargetDescription } from './attack-target-description';
 import { TroopMovementConfirmationContent } from './confirmation-modal';
+import { ConquestInformation } from './conquest-information';
+import { MovementDetailRow } from './movement-detail-row';
 
 type AttackOrRaidConfirmationContentProps = Pick<
   ReturnType<typeof useAttackOrRaidForm>,
@@ -75,13 +76,19 @@ export const AttackOrRaidConfirmationContent = ({
       unitTableDetailsLabel={unitTableDetailsLabel}
       details={
         attackTarget && (
-          <div className="flex justify-between gap-4">
-            <Text className="text-muted-foreground">{t('Defender')}:</Text>
-            <AttackTargetDescription
+          <>
+            <MovementDetailRow label={t('Defender')}>
+              <AttackTargetDescription
+                attackTarget={attackTarget}
+                className="font-medium text-right"
+              />
+            </MovementDetailRow>
+            <ConquestInformation
+              action={formData.action}
               attackTarget={attackTarget}
-              className="font-medium text-right"
+              units={formData.units}
             />
-          </div>
+          </>
         )
       }
     />

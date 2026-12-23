@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { buildingIdSchema } from '@pillage-first/types/models/building';
-import { buildingFieldSchema } from '@pillage-first/types/models/building-field';
 import { combatHeroStatsSchema } from '@pillage-first/types/models/combat';
 import { tileIdSchema, tileTypeSchema } from '@pillage-first/types/models/tile';
 import { tribeSchema } from '@pillage-first/types/models/tribe';
@@ -37,12 +36,6 @@ export const hospitalBuildingIdSchema = z.enum(['HOSPITAL', 'ASCLEPEION']);
 export const defensiveStructureRowSchema = z.strictObject({
   buildingId: buildingIdSchema,
   level: numberSchema,
-});
-
-export const siegeBuildingFieldRowSchema = z.strictObject({
-  fieldId: buildingFieldSchema.shape.id,
-  buildingId: buildingFieldSchema.shape.buildingId,
-  level: buildingFieldSchema.shape.level,
 });
 
 export const combatDefensesSchema = z.strictObject({

@@ -5,6 +5,7 @@ import {
   villageSchema,
 } from '@pillage-first/types/models/village';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
+import { getOasisSlotCount } from '@pillage-first/utils/game/oasis';
 import { oasisReinforcementToReturnSchema } from '../http/controllers/schemas/oasis-schemas';
 import type { CreateEvents } from '../http/events/resolver';
 import {
@@ -14,12 +15,17 @@ import {
   insertOasisEffectsForVillageQuery,
   occupyOasisQuery,
   selectOasisOccupationContextQuery,
+  selectOasisOccupationQuery,
   selectOasisReinforcementsToReturnQuery,
   updateOasisEffectsForVillageQuery,
 } from '../queries/oasis-queries';
 import { returnStationedTroops } from './reinforcements';
 import { updateResourceSiteResourcesAt } from './resource-site';
 import { getVillageTileId } from './village';
+import {
+  type OasisOccupation,
+  oasisOccupationRowSchema,
+} from './zod/oasis-schemas';
 
 type OccupyOasisForVillageResult = {
   previousOwnerVillageId: number | null;
@@ -30,6 +36,26 @@ const oasisOccupationContextSchema = z.strictObject({
   previous_owner_village_id: nullableVillageIdSchema,
   previous_owner_tile_id: villageSchema.shape.tileId.nullable(),
 });
+
+export const getOasisOccupation = (
+  db: DbFacade,
+  villageId: number,
+): OasisOccupation => {
+  return db.selectObject({
+    sql: selectOasisOccupationQuery,
+    bind: { $village_id: villageId },
+    schema: oasisOccupationRowSchema,
+  })!;
+};
+
+export const hasFreeOasisSlot = (db: DbFacade, villageId: number): boolean => {
+  const { occupiedOases, herosMansionLevel } = getOasisOccupation(
+    db,
+    villageId,
+  );
+
+  return occupiedOases < getOasisSlotCount(herosMansionLevel);
+};
 
 export const updateOasisEffectsForVillage = (
   db: DbFacade,

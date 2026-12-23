@@ -127,6 +127,7 @@ type CreateNewScoutingReport = Pick<
     }[];
   };
   defender: {
+    playerId: number | null;
     tribe: Tribe;
     units: { unitId: UnitId; amount: number }[];
     reinforcements?: {
@@ -1065,7 +1066,8 @@ export const insertScoutingReport = (
         iron,
         wheat,
         item_id,
-        item_amount
+        item_amount,
+        target_player_id
       )
       VALUES (
         $report_id,
@@ -1079,7 +1081,8 @@ export const insertScoutingReport = (
         $iron,
         $wheat,
         $item_id,
-        $item_amount
+        $item_amount,
+        $target_player_id
       )
       RETURNING id;
     `,
@@ -1087,6 +1090,7 @@ export const insertScoutingReport = (
       $report_id: reportId,
       $origin_tile_id: report.originTileId,
       $target_tile_id: report.targetTileId,
+      $target_player_id: report.defender.playerId,
       $perspective: report.perspective,
       $successful: report.successful ? 1 : 0,
       $target: report.target,

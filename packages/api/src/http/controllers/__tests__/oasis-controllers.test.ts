@@ -10,8 +10,9 @@ import { unitIdSchema } from '@pillage-first/types/models/unit';
 import { villageSchema } from '@pillage-first/types/models/village';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { createEvents } from '../../../utils/create-event';
+import { occupyOasisForVillage } from '../../../utils/oasis';
 import { buildingLevelChangeResolver } from '../../events/resolvers/building-level-change-resolver';
-import { abandonOasis, occupyOasis } from '../oasis-controllers';
+import { abandonOasis } from '../oasis-controllers';
 import { createControllerArgs } from './utils/controller-args';
 
 describe('oasis-controllers', () => {
@@ -120,7 +121,7 @@ describe('oasis-controllers', () => {
     });
   };
 
-  test('occupyOasis should occupy an oasis', async () => {
+  test('occupyOasisForVillage should occupy an oasis', async () => {
     using database = await prepareTestDatabase();
 
     const village = database.selectObject({
@@ -133,12 +134,7 @@ describe('oasis-controllers', () => {
       schema: z.number(),
     })!;
 
-    occupyOasis(
-      database,
-      createControllerArgs<'/tiles/:tileId/oasis/:oasisTileId', 'post'>({
-        path: { tileId: village.tile_id, oasisTileId },
-      }),
-    );
+    occupyOasisForVillage(database, village.id, oasisTileId, Date.now());
 
     const occupyingVillageId = database.selectValue({
       sql: 'SELECT village_id FROM oasis WHERE tile_id = $tile_id',
@@ -149,7 +145,7 @@ describe('oasis-controllers', () => {
     expect(occupyingVillageId).toBe(village.id);
   });
 
-  test('occupyOasis should move oasis effects from previous owner', async () => {
+  test('occupyOasisForVillage should move oasis effects from previous owner', async () => {
     using database = await prepareTestDatabase();
 
     const [previousOwner, nextOwner] = database.selectObjects({
@@ -162,19 +158,9 @@ describe('oasis-controllers', () => {
       schema: z.number(),
     })!;
 
-    occupyOasis(
-      database,
-      createControllerArgs<'/tiles/:tileId/oasis/:oasisTileId', 'post'>({
-        path: { tileId: previousOwner.tile_id, oasisTileId },
-      }),
-    );
+    occupyOasisForVillage(database, previousOwner.id, oasisTileId, Date.now());
 
-    occupyOasis(
-      database,
-      createControllerArgs<'/tiles/:tileId/oasis/:oasisTileId', 'post'>({
-        path: { tileId: nextOwner.tile_id, oasisTileId },
-      }),
-    );
+    occupyOasisForVillage(database, nextOwner.id, oasisTileId, Date.now());
 
     const previousOwnerEffectCount = database.selectValue({
       sql: `
@@ -214,7 +200,7 @@ describe('oasis-controllers', () => {
     expect(nextOwnerEffectCount).toBeGreaterThan(0);
   });
 
-  test('occupyOasis should apply current Waterworks multiplier to oasis effects', async () => {
+  test('occupyOasisForVillage should apply current Waterworks multiplier to oasis effects', async () => {
     using database = await prepareTestDatabase();
 
     const village = database.selectObject({
@@ -229,12 +215,7 @@ describe('oasis-controllers', () => {
       schema: z.number(),
     })!;
 
-    occupyOasis(
-      database,
-      createControllerArgs<'/tiles/:tileId/oasis/:oasisTileId', 'post'>({
-        path: { tileId: village.tile_id, oasisTileId },
-      }),
-    );
+    occupyOasisForVillage(database, village.id, oasisTileId, Date.now());
 
     const effects = selectOccupiedOasisBonusEffects(
       database,
@@ -262,12 +243,7 @@ describe('oasis-controllers', () => {
       schema: z.number(),
     })!;
 
-    occupyOasis(
-      database,
-      createControllerArgs<'/tiles/:tileId/oasis/:oasisTileId', 'post'>({
-        path: { tileId: village.tile_id, oasisTileId },
-      }),
-    );
+    occupyOasisForVillage(database, village.id, oasisTileId, Date.now());
 
     setTestBuildingLevel(database, village.id, 'WATERWORKS', 1, 19);
 
@@ -309,12 +285,7 @@ describe('oasis-controllers', () => {
       schema: z.number(),
     })!;
 
-    occupyOasis(
-      database,
-      createControllerArgs<'/tiles/:tileId/oasis/:oasisTileId', 'post'>({
-        path: { tileId: village.tile_id, oasisTileId },
-      }),
-    );
+    occupyOasisForVillage(database, village.id, oasisTileId, Date.now());
 
     abandonOasis(
       database,

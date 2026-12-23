@@ -442,6 +442,12 @@ const MapPageContents = () => {
                 targetTileId: tile.id,
               });
             }}
+            onOccupyOasis={(tile) => {
+              openMapSendTroopsModal({
+                mode: 'oasis-occupation',
+                targetTileId: tile.id,
+              });
+            }}
             onReinforceVillage={(tile) => {
               openMapSendTroopsModal({
                 mode: 'reinforcement',

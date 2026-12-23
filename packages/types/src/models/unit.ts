@@ -264,10 +264,12 @@ type SettlerUnit = BaseUnit & {
   recruitmentRequirements: [{ buildingId: 'RESIDENCE'; level: number }];
 };
 
-type ChiefUnit = BaseUnit & {
+export type AdministratorUnit = BaseUnit & {
   id: ChiefUnitId;
   category: 'administration';
   tier: 'administration';
+  // Loyalty a village loses to every administrator that survives an attack.
+  loyaltyReduction: readonly [min: number, max: number];
 };
 
 type ScoutUnit = BaseUnit & {
@@ -325,7 +327,7 @@ type OtherUnit = BaseUnit & {
 export type Unit =
   | HeroUnit
   | SettlerUnit
-  | ChiefUnit
+  | AdministratorUnit
   | ScoutUnit
   | SiegeUnit
   | CavalryUnit

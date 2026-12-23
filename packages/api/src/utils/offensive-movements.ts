@@ -14,7 +14,7 @@ import {
 import { selectVillageIdAndTileIdQuery } from '../queries/village-queries';
 import { getAnimalCaptureErrors, resolveAnimalCapture } from './animal-capture';
 import { resolveBattle } from './battle';
-import type { OffensiveMovement } from './combat';
+import type { OffensiveMovement, OffensiveMovementType } from './combat';
 import { resolveScouting } from './scouting';
 import { getCatapultTargetErrors } from './siege';
 import {
@@ -30,7 +30,7 @@ import { coercedBooleanSchema } from './zod/primitive-schemas';
 
 export const createOffensiveMovementRules = (
   database: DbFacade,
-  event: EventCreationArgs<'troopMovementAttack' | 'troopMovementRaid'>,
+  event: EventCreationArgs<OffensiveMovementType>,
 ) => ({
   validate: () => {
     const { villageId, originTileId, targetTileId, troops, scoutingTarget } =

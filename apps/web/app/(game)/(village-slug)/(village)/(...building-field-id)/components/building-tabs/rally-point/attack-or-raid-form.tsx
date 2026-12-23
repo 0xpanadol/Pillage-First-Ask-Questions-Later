@@ -26,13 +26,8 @@ export const AttackOrRaidForm = () => {
         }
       },
     });
-  const {
-    attackTarget,
-    closeConfirmationStep,
-    disabledUnitTiers,
-    form,
-    onFormSubmit,
-  } = attackOrRaidForm;
+  const { attackTarget, closeConfirmationStep, form, onFormSubmit } =
+    attackOrRaidForm;
 
   return (
     <Section>
@@ -43,9 +38,6 @@ export const AttackOrRaidForm = () => {
         <TroopSelectionForm
           form={form}
           onSubmit={onFormSubmit}
-          units={{
-            disabledUnitTiers,
-          }}
           target={{
             selector: 'coordinates',
             wrapperClassName: 'flex flex-wrap items-start gap-4',

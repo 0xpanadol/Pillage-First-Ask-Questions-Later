@@ -7,12 +7,16 @@ import {
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import {
   createTroopMovementAttackEventMock,
+  createTroopMovementOasisOccupationEventMock,
   createTroopMovementRaidEventMock,
 } from '@pillage-first/mocks/event';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
-import { getReport } from '../../http/controllers/report-controllers';
+import {
+  getReport,
+  getReports as getReportListings,
+} from '../../http/controllers/report-controllers';
 import { createEvents } from '../create-event';
 import { resolveOffensiveMovement } from '../offensive-movements';
 import {
@@ -47,6 +51,44 @@ export const setupVillages = (database: DbFacade) => {
   });
 
   return { player, npc };
+};
+
+export const count = (database: DbFacade, sql: string, id: number) => {
+  return database.selectValue({
+    sql,
+    bind: { $id: id },
+    schema: z.number(),
+  })!;
+};
+
+export const getListings = (database: DbFacade) => {
+  return getReportListings(database, {
+    context: { playerId: PLAYER_ID },
+    query: { scope: 'global' },
+  } as unknown as Parameters<typeof getReportListings>[1]);
+};
+
+export const getResources = (database: DbFacade, tileId: number) => {
+  return database.selectObject({
+    sql: 'SELECT wood, clay, iron, wheat FROM resource_sites WHERE tile_id = $tile_id;',
+    bind: { $tile_id: tileId },
+    schema: z.strictObject({
+      wood: z.number(),
+      clay: z.number(),
+      iron: z.number(),
+      wheat: z.number(),
+    }),
+  });
+};
+
+// The village founded first keeps the player in the game.
+export const setupPlayerVillages = (database: DbFacade) => {
+  const { player: home, npc } = setupVillages(database);
+  const outpost = createTestVillage(database, 'Outpost', {
+    resourceSite: { updatedAt: RESOLVES_AT },
+  });
+
+  return { home, npc, outpost };
 };
 
 export const getTroops = (
@@ -237,6 +279,25 @@ export const raid = (
       targetTileId,
       troops,
       ...options,
+    }),
+    createEvents,
+  );
+};
+
+export const occupyOasis = (
+  database: DbFacade,
+  origin: { id: number; tileId: number },
+  targetTileId: number,
+  troops: TroopAmounts,
+) => {
+  return resolveOffensiveMovement(
+    database,
+    createTroopMovementOasisOccupationEventMock({
+      ...attackArgs,
+      villageId: origin.id,
+      originTileId: origin.tileId,
+      targetTileId,
+      troops,
     }),
     createEvents,
   );

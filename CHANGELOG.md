@@ -1,3 +1,16 @@
+## Version 0.4.97
+
+#### Dec 23, 2026
+
+- [Feature] You can now conquer villages of other players. Send administrators along with an attack to lower the loyalty
+  of a village without a Residence. Once its loyalty reaches 0%, the village and its oases are yours.
+- [Feature] Oases now have to be fought for. Send your hero to occupy an oasis from the map, your Hero's Mansion or your
+  Rally Point. Oases of other players can be taken over as well, once you've lowered their loyalty.
+- [UIUXImprovement] You're now told before you send administrators if they can't conquer the village you've picked, and
+  why you can't occupy an oasis.
+- [UIUXImprovement] Administrators now show by how much they lower loyalty.
+- [UIUXImprovement] Reports now remember who an oasis belonged to at the time, even if it has changed hands since.
+
 ## Version 0.4.96
 
 #### Dec 23, 2026

@@ -29,9 +29,6 @@ type UseAttackOrRaidFormOptions = {
   onSuccess?: () => void;
 };
 
-// Conquest isn't part of battles yet.
-const disabledUnitTiers: UnitSelection['tier'][] = ['administration'];
-
 export type AttackOrRaidConfirmationOption =
   | {
       type: 'scoutingTarget';
@@ -260,7 +257,6 @@ export const useAttackOrRaidForm = ({
     attackTarget,
     catapultTargetBuildingIds,
     confirmationOption,
-    disabledUnitTiers,
     isConfirmDisabled,
     onFormSubmit,
     tribe,

@@ -1034,6 +1034,41 @@ export const upgradeDb = (
     db.execMulti({ sql: createVillageOwnershipHistoryTable });
   });
 
+  migrate('0.4.97', (db) => {
+    db.transaction((tx) => {
+      tx.exec({
+        sql: 'ALTER TABLE scouting_reports ADD COLUMN target_player_id INTEGER REFERENCES players (id) ON DELETE CASCADE;',
+      });
+
+      tx.exec({
+        sql: `
+          UPDATE scouting_reports
+          SET target_player_id = COALESCE(
+            (
+              SELECT voh.player_id
+              FROM village_ownership_history voh
+                JOIN reports r ON r.id = scouting_reports.report_id
+              WHERE voh.tile_id = scouting_reports.target_tile_id
+                AND voh.lost_at >= r.timestamp
+              ORDER BY voh.lost_at
+              LIMIT 1
+            ),
+            (
+              SELECT player_id
+              FROM villages
+              WHERE tile_id = scouting_reports.target_tile_id
+            ),
+            (
+              SELECT MAX(v.player_id)
+              FROM oasis o JOIN villages v ON v.id = o.village_id
+              WHERE o.tile_id = scouting_reports.target_tile_id
+            )
+          );
+        `,
+      });
+    });
+  });
+
   // If all migrations passed, bump it to current version
   if (databaseVersion !== targetDatabaseVersion) {
     database.exec({

@@ -61,6 +61,21 @@ const assessBuildingAmountRequirement = (
   return canBuildFirstInstance;
 };
 
+// Buildings with several tribe requirements are available to each of them.
+export const isBuildingAvailableToTribe = (
+  { buildingRequirements }: Building,
+  tribe: Tribe | undefined,
+): boolean => {
+  const tribeRequirements = buildingRequirements.filter((requirement) => {
+    return requirement.type === 'tribe';
+  });
+
+  return (
+    tribeRequirements.length === 0 ||
+    tribeRequirements.some((requirement) => requirement.tribe === tribe)
+  );
+};
+
 const assessTribeRequirement = (
   requirement: TribeBuildingRequirement,
   tribe: Tribe,

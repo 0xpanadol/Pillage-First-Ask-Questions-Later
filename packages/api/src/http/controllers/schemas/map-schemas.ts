@@ -24,6 +24,7 @@ import {
 
 export const getAttackTargetSchema = attackTargetDtoSchema.extend({
   isOasis: coercedBooleanSchema,
+  isLastVillage: coercedBooleanSchema,
 });
 
 export const getTilesSchema = z.strictObject({

@@ -35,6 +35,7 @@ import {
 import { formatTime } from 'app/utils/time';
 import type { BaseTroopFormValues, UnitSelection } from '../utils/schema';
 import { ArrivalTime } from './arrival-time';
+import { MovementDetailRow } from './movement-detail-row';
 
 type TroopConfirmationFormData = {
   units: UnitSelection[];
@@ -258,26 +259,22 @@ const TroopConfirmationMovementDetails = ({
 
   return (
     <div className="space-y-2 dark:border-border">
-      <div className="flex justify-between">
-        <Text className="text-muted-foreground">{t('Target')}:</Text>
+      <MovementDetailRow label={t('Target')}>
         <Text className="font-medium">
           ({targetCoordinates.x}|{targetCoordinates.y})
         </Text>
-      </div>
-      <div className="flex justify-between">
-        <Text className="text-muted-foreground">{t('Distance')}:</Text>
+      </MovementDetailRow>
+      <MovementDetailRow label={t('Distance')}>
         <Text className="font-medium">
           {distance.toFixed(1)} {t('tiles')}
         </Text>
-      </div>
-      <div className="flex justify-between">
-        <Text className="text-muted-foreground">{t('Travel duration')}:</Text>
+      </MovementDetailRow>
+      <MovementDetailRow label={t('Travel duration')}>
         <Text className="font-medium">{formatTime(travelDuration)}</Text>
-      </div>
-      <div className="flex justify-between">
-        <Text className="text-muted-foreground">{t('Arrival time')}:</Text>
+      </MovementDetailRow>
+      <MovementDetailRow label={t('Arrival time')}>
         <ArrivalTime travelDuration={travelDuration} />
-      </div>
+      </MovementDetailRow>
     </div>
   );
 };

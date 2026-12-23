@@ -26,6 +26,7 @@ import type {
 import type { TroopTrainingDurationEffectId } from '@pillage-first/types/models/effect';
 import type { Unit } from '@pillage-first/types/models/unit';
 import { formatNumber } from '@pillage-first/utils/format';
+import { isAdministrator } from '@pillage-first/utils/game/conquest';
 import { assessUnitResearchReadiness } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/academy/utils/unit-research-requirements';
 import { useUnitResearch } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/hooks/use-unit-research';
 import { useUnitImprovementLevel } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/unit-production-buildings/components/hooks/use-unit-improvement-level';
@@ -356,6 +357,17 @@ export const UnitAttributes = () => {
           ))}
         </div>
       </div>
+      {isAdministrator(unit) && (
+        <Text>
+          {t(
+            'Lowers the loyalty of attacked villages by {{min}}% to {{max}}%.',
+            {
+              min: unit.loyaltyReduction[0],
+              max: unit.loyaltyReduction[1],
+            },
+          )}
+        </Text>
+      )}
     </section>
   );
 };

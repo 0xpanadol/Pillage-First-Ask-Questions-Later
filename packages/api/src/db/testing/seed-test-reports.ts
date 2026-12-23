@@ -248,6 +248,7 @@ export const createScoutingIntelligenceFixture = (database: DbFacade) => {
       units: [{ unitId: 'ROMAN_SCOUT', amountBefore: 10, amountAfter: 8 }],
     },
     defender: {
+      playerId: target.player_id,
       tribe: 'romans',
       units: [{ unitId: 'ROMAN_SCOUT', amount: 20 }],
       reinforcements: [

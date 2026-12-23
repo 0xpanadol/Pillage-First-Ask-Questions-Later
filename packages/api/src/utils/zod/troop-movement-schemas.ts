@@ -1,16 +1,13 @@
 import { z } from 'zod';
-import { coordinatesSchema } from '@pillage-first/types/models/coordinates';
 import { heroSchema } from '@pillage-first/types/models/hero';
 import { playerSchema } from '@pillage-first/types/models/player';
 import { adventureReportSchema } from '@pillage-first/types/models/report';
-import { resourceFieldCompositionSchema } from '@pillage-first/types/models/resource-field-composition';
 import { tileIdSchema, tileTypeSchema } from '@pillage-first/types/models/tile';
-import { playableTribeSchema } from '@pillage-first/types/models/tribe';
 import {
   nullableVillageIdSchema,
   villageSchema,
 } from '@pillage-first/types/models/village';
-import { coercedBooleanSchema, numberSchema } from './primitive-schemas';
+import { coercedBooleanSchema } from './primitive-schemas';
 
 export const troopTargetRowSchema = z.strictObject({
   tile_id: tileIdSchema,
@@ -18,24 +15,6 @@ export const troopTargetRowSchema = z.strictObject({
   current_village_tile_id: villageSchema.shape.tileId,
   owning_village_id: nullableVillageIdSchema,
   is_player_target: coercedBooleanSchema.nullable(),
-});
-
-export const oasisOccupationTargetRowSchema = z.strictObject({
-  is_oasis: coercedBooleanSchema,
-  is_occupied_by_you: coercedBooleanSchema,
-});
-
-export const oasisOccupationSlotsRowSchema = z.strictObject({
-  occupiedOases: numberSchema,
-  occupiedOasisSlots: numberSchema.nullable(),
-});
-
-export const newVillageFoundationTileRowSchema = z.strictObject({
-  id: numberSchema,
-  x: coordinatesSchema.shape.x,
-  y: coordinatesSchema.shape.y,
-  resourceFieldComposition: resourceFieldCompositionSchema,
-  tribe: playableTribeSchema,
 });
 
 export const heroAdventureContextRowSchema = z.strictObject({

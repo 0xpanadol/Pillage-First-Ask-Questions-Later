@@ -1,17 +1,3 @@
-export const selectVillageBuildingFieldsQuery = `
-  SELECT
-    bf.field_id AS fieldId,
-    bi.building AS buildingId,
-    bf.level
-  FROM
-    building_fields bf
-      JOIN building_ids bi ON bi.id = bf.building_id
-  WHERE
-    bf.village_id = $village_id
-  ORDER BY
-    bf.field_id;
-`;
-
 const constructionEventFilter = `
   village_id = $village_id
   AND type IN ('buildingConstruction', 'buildingLevelChange', 'buildingDestruction')

@@ -389,3 +389,17 @@ export const updateRearrangedBuildingFieldEffectsQuery = `
       WHERE source_field_id IS NOT NULL
     );
 `;
+
+export const selectVillageBuildingFieldsQuery = `
+  SELECT
+    bf.field_id AS fieldId,
+    bi.building AS buildingId,
+    bf.level
+  FROM
+    building_fields bf
+      JOIN building_ids bi ON bi.id = bf.building_id
+  WHERE
+    bf.village_id = $village_id
+  ORDER BY
+    bf.field_id;
+`;

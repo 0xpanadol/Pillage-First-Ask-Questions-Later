@@ -50,10 +50,13 @@ const getVillageUnitCountQueryKeys = (
   });
 };
 
+type OffensiveMovementType =
+  'troopMovementAttack' | 'troopMovementRaid' | 'troopMovementOasisOccupation';
+
 const getBattleQueryKeys = ({
   affectedVillageIds,
   affectedTileIds,
-}: EventApiNotificationEvent<'troopMovementAttack' | 'troopMovementRaid'>) => {
+}: EventApiNotificationEvent<OffensiveMovementType>) => {
   return [
     [heroCacheKey],
     [heroInventoryCacheKey],
@@ -194,7 +197,7 @@ export const cachesToClearOnResolve: Handlers = {
       [loyaltyCacheKey],
       [tilesCacheKey],
       [occupiableOasisInRangeCacheKey],
-      // Buildings and whole villages can be destroyed.
+      // Buildings can be destroyed and whole villages can be lost or conquered.
       [culturePointsCacheKey],
       [eventsCacheKey],
       [scheduledBuildingUpgradesCacheKey],
@@ -204,15 +207,11 @@ export const cachesToClearOnResolve: Handlers = {
     ];
   },
   troopMovementRaid: getBattleQueryKeys,
-  troopMovementOasisOccupation: ({ affectedVillageIds }) => {
+  troopMovementOasisOccupation: (event) => {
     return [
-      [heroCacheKey],
-      [reportListingsCacheKey],
+      ...getBattleQueryKeys(event),
       [tilesCacheKey],
-      [currentVillageCacheKey],
-      [effectsCacheKey],
-      [troopMovementsCacheKey],
-      ...getVillageUnitCountQueryKeys(affectedVillageIds),
+      [occupiableOasisInRangeCacheKey],
     ];
   },
   troopMovementAdventure: () => {

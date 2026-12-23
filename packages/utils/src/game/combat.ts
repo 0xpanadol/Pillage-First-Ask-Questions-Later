@@ -20,6 +20,7 @@ import type { ResourceBundle } from '@pillage-first/types/models/resource';
 import type { Tile } from '@pillage-first/types/models/tile';
 import type { Tribe } from '@pillage-first/types/models/tribe';
 import type { Unit } from '@pillage-first/types/models/unit';
+import { isBuildingAvailableToTribe } from './building-requirements';
 import { getEffectBreakdown } from './calculate-computed-effect';
 
 const resourceTargetIds = [
@@ -55,32 +56,14 @@ export const getCatapultTargetBuildingIds = (
     return [...resourceTargetIds];
   }
 
-  const targetIds: BuildingId[] = [];
-
-  for (const { id, buildingRequirements } of buildings) {
-    if (!canCatapultsHitBuilding(id)) {
-      continue;
-    }
-
-    let availableForTribe = true;
-
-    for (const requirement of buildingRequirements) {
-      if (requirement.type !== 'tribe') {
-        continue;
-      }
-
-      availableForTribe = requirement.tribe === targetTribe;
-      if (availableForTribe) {
-        break;
-      }
-    }
-
-    if (availableForTribe) {
-      targetIds.push(id);
-    }
-  }
-
-  return targetIds;
+  return buildings
+    .filter((building) => {
+      return (
+        canCatapultsHitBuilding(building.id) &&
+        isBuildingAvailableToTribe(building, targetTribe)
+      );
+    })
+    .map(({ id }) => id);
 };
 
 export const getCatapultTargetCount = (

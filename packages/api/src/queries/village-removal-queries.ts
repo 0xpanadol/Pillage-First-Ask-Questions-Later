@@ -178,6 +178,10 @@ export const deleteVillageQuery = `
 export const deleteVillageTileDataQueries = [
   'farm_list_tiles',
   'effects',
-  'resource_sites',
   'loyalties',
 ].map((table) => `DELETE FROM ${table} WHERE tile_id = $tile_id;`);
+
+export const deleteResourceSiteQuery = `
+  DELETE FROM resource_sites
+  WHERE tile_id = $tile_id;
+`;

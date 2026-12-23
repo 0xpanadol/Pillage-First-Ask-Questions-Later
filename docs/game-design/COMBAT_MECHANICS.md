@@ -247,6 +247,48 @@ A hero with animal cages can capture the animals of an unoccupied oasis instead 
 - Animals travel home with the hero and join the village as reinforcements of the oasis. They defend it without eating any wheat, can't be sent anywhere else, and can be released at the Rally Point.
 - The hero turns back without using any cages if the oasis was occupied before they arrived.
 
+## Conquering villages
+
+An attack that includes administrators (senators, chiefs and their equivalents) lowers the loyalty of a village. The village changes hands once its loyalty reaches 0%. Raids never lower loyalty.
+
+Loyalty only drops if all of these are true, checked in this order:
+
+1. At least one administrator survived.
+2. No defender is left.
+3. The village has no Residence. Catapults of the same attack can still tear it down first.
+4. The village isn't the last one of its owner.
+5. The attacker has enough culture points for another village.
+
+Every surviving administrator lowers loyalty by a random amount:
+
+| Tribe                                          | Reduction |
+|------------------------------------------------|-----------|
+| Romans                                         | 20 - 30%  |
+| Huns                                           | 15 - 30%  |
+| Gauls, Teutons, Egyptians, Spartans, Natarians | 20 - 25%  |
+
+A large celebration in any village of the attacker raises the upper end by 5%. One in any village of the defender lowers the lower end by 5%.
+
+When a village is conquered:
+
+- One administrator stays behind and is used up.
+- The rest of the army stays in the village as reinforcements. There's no loot, but the attacker gets the world items of the village.
+- Buildings and resource fields keep their levels. Buildings that the tribe of the new owner can't build are removed, and so is the wall if the tribes differ.
+- Oases stay with the village.
+- Loyalty starts at 0% and only grows with a Residence.
+- Everything else goes the way of a destroyed village: troops, constructions, merchants and the hero of the previous owner.
+
+## Occupying oases
+
+Oases are occupied by a separate kind of attack that has to include a hero. The target has to be within 3 squares of the village, and the village needs a free slot: one at level 10 of its Hero's Mansion, a second at level 15 and a third at level 20.
+
+If the hero survives and no defender is left:
+
+- An unoccupied oasis is taken over at once.
+- An oasis of another player loses 100 / (4 - n)% of its loyalty, rounded up, where n is the number of oases its village occupies. That's 34% with one, 50% with two and 100% with three oases. It changes hands at 0%.
+
+An oasis that was taken over starts with 100% loyalty, and the army returns home.
+
 ## Destroyed villages
 
 A village is destroyed by a siege that leaves nothing standing that catapults could hit. The last village of a player is never destroyed.

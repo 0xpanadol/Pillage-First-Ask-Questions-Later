@@ -26,8 +26,10 @@ import {
 } from './zod/battle-schemas';
 import { apiEffectsJsonSchema } from './zod/effect-schemas';
 
-export type OffensiveMovement =
-  GameEvent<'troopMovementAttack'> | GameEvent<'troopMovementRaid'>;
+export type OffensiveMovementType =
+  'troopMovementAttack' | 'troopMovementRaid' | 'troopMovementOasisOccupation';
+
+export type OffensiveMovement = GameEvent<OffensiveMovementType>;
 
 export type MovementParticipant = Omit<CombatParticipant, 'heroStats'> & {
   tileId: number;

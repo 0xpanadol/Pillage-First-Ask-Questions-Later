@@ -57,6 +57,12 @@
     "./game/combat": {
       "default": "./src/game/combat.ts"
     },
+    "./game/conquest": {
+      "default": "./src/game/conquest.ts"
+    },
+    "./game/oasis": {
+      "default": "./src/game/oasis.ts"
+    },
     "./game/scouting": {
       "default": "./src/game/scouting.ts"
     },

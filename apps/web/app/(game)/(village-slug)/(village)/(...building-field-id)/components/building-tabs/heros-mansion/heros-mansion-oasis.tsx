@@ -1,17 +1,19 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { oasisSlotHerosMansionLevels } from '@pillage-first/utils/game/oasis';
 import { Bookmark } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/bookmark';
-import { useOccupiableOasisInRange } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/heros-mansion/hooks/use-occupiable-oasis-in-range';
 import {
   OverflowContainer,
   Section,
   SectionContent,
 } from 'app/(game)/(village-slug)/components/building-layout';
-import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { OasisOccupationModal } from 'app/(game)/(village-slug)/components/send-troops/oasis-occupation-modal';
 import { useTabParam } from 'app/(game)/(village-slug)/hooks/routes/use-tab-param';
-import { useMe } from 'app/(game)/(village-slug)/hooks/use-me';
-import { useVillageTroops } from 'app/(game)/(village-slug)/hooks/use-village-troops';
+import {
+  type OasisOccupationObstacle,
+  useOasisOccupation,
+} from 'app/(game)/(village-slug)/hooks/use-oasis-occupation';
+import { useOccupiableOasisInRange } from 'app/(game)/(village-slug)/hooks/use-occupiable-oasis-in-range';
 import { InformationPopover } from 'app/(game)/components/information-popover';
 import { Icon } from 'app/components/icon';
 import {
@@ -139,76 +141,50 @@ const OccupiedOasisSlot = ({ occupiedOasis }: OccupiedOasisSlotProps) => {
 };
 
 type OccupiableOasisSlotActionsProps = {
-  occupiableOasis: OccupiableOasis;
-  freeSlots: number;
+  obstacle: OasisOccupationObstacle | null;
+  onOccupy: () => void;
 };
 
 const OccupiableOasisSlotActions = ({
-  occupiableOasis,
-  freeSlots,
+  obstacle,
+  onOccupy,
 }: OccupiableOasisSlotActionsProps) => {
-  const { oasis, player } = occupiableOasis;
-
   const { t } = useTranslation();
-  const { player: me } = useMe();
-  const { occupyOasis } = useOccupiableOasisInRange();
-  const { villageTroops } = useVillageTroops();
-  const { currentVillage } = useCurrentVillage();
 
-  const isHeroAvailable = useMemo(() => {
-    return villageTroops.some(
-      ({ unitId, tileId, sourceTileId }) =>
-        unitId === 'HERO' &&
-        tileId === currentVillage.tileId &&
-        sourceTileId === currentVillage.tileId,
+  if (obstacle === null) {
+    return (
+      <Button
+        size="fit"
+        onClick={onOccupy}
+      >
+        {t('Occupy')}
+      </Button>
     );
-  }, [villageTroops, currentVillage.tileId]);
-
-  const isOccupiedByPlayer = player !== null && player.id === me.id;
-
-  if (isOccupiedByPlayer) {
-    return <Text>{t('You already occupy this oasis')}</Text>;
   }
 
-  if (!isHeroAvailable) {
-    return <Text>{t('Hero is not available')}</Text>;
-  }
+  const explanations: Record<OasisOccupationObstacle, string> = {
+    'out-of-reach': t('Out of reach'),
+    'own-oasis': t('Already yours'),
+    'no-free-slot': t('No free slot'),
+    'hero-away': t('Hero is away'),
+  };
 
-  if (freeSlots < 1) {
-    return <Text>{t('No free slots available')}</Text>;
-  }
-
-  return (
-    <Button
-      size="fit"
-      onClick={() => occupyOasis({ oasisTileId: oasis.id })}
-    >
-      {t('Occupy')}
-    </Button>
-  );
+  return <Text>{explanations[obstacle]}</Text>;
 };
 
 type OccupiableOasisSlotProps = {
   occupiableOasis: OccupiableOasis;
-  freeSlots: number;
-};
+} & OccupiableOasisSlotActionsProps;
 
 const OccupiableOasisSlot = ({
   occupiableOasis,
-  freeSlots,
+  obstacle,
+  onOccupy,
 }: OccupiableOasisSlotProps) => {
   const { oasis, village, player } = occupiableOasis;
 
   return (
-    <TableRow key={oasis.id}>
-      <TableCell>
-        {player === null && <Text>/</Text>}
-        {player !== null && (
-          <Text variant="link">
-            <Link to={`../profile/${player.slug}`}>{player.name}</Link>
-          </Text>
-        )}
-      </TableCell>
+    <TableRow>
       <TableCell>
         {village === null && <Text>/</Text>}
         {village !== null && (
@@ -216,8 +192,13 @@ const OccupiableOasisSlot = ({
             <Link
               to={`../map?x=${village.coordinates.x}&y=${village.coordinates.y}`}
             >
-              {village.name} ({village.coordinates.x} | {village.coordinates.y})
+              {village.name}
             </Link>
+          </Text>
+        )}
+        {player !== null && (
+          <Text variant="link">
+            <Link to={`../profile/${player.slug}`}>{player.name}</Link>
           </Text>
         )}
       </TableCell>
@@ -233,8 +214,8 @@ const OccupiableOasisSlot = ({
       </TableCell>
       <TableCell>
         <OccupiableOasisSlotActions
-          occupiableOasis={occupiableOasis}
-          freeSlots={freeSlots}
+          obstacle={obstacle}
+          onOccupy={onOccupy}
         />
       </TableCell>
     </TableRow>
@@ -243,47 +224,18 @@ const OccupiableOasisSlot = ({
 
 export const HerosMansionOasis = () => {
   const { t } = useTranslation();
-  const { occupiableOasisInRange } = useOccupiableOasisInRange();
-  const { currentVillage } = useCurrentVillage();
-
-  const heroMansionLevel = useMemo(() => {
-    return (
-      currentVillage.buildingFields.find(
-        ({ buildingId }) => buildingId === 'HEROS_MANSION',
-      )?.level ?? 0
-    );
-  }, [currentVillage.buildingFields]);
-
-  const oasisOccupiedByCurrentVillage = occupiableOasisInRange.filter(
-    ({ village }) => {
-      return village?.id === currentVillage.id;
-    },
-  );
-
-  const [firstOccupiedOasis, secondOccupiedOasis, thirdOccupiedOasis]: (
-    | OccupiableOasis
-    | undefined
-  )[] = oasisOccupiedByCurrentVillage;
-
-  const availableSlots = (() => {
-    if (heroMansionLevel === 20) {
-      return 3;
-    }
-
-    if (heroMansionLevel >= 15) {
-      return 2;
-    }
-
-    if (heroMansionLevel >= 10) {
-      return 1;
-    }
-
-    return 0;
-  })();
-
-  const occupiedSlots = oasisOccupiedByCurrentVillage.length;
-
-  const freeSlots = availableSlots - occupiedSlots;
+  const {
+    getOccupationObstacle,
+    herosMansionLevel,
+    occupiableOasisInRange,
+    occupiedOases,
+  } = useOasisOccupation();
+  const {
+    closeModal,
+    data: targetTileId,
+    isOpen,
+    openModal,
+  } = useDialog<number>();
 
   const { tabIndex, navigateToTab } = useTabParam(
     tabs,
@@ -297,7 +249,7 @@ export const HerosMansionOasis = () => {
         <InformationPopover ariaLabel={t('Oasis management')}>
           <Text>
             {t(
-              "A village can occupy an oasis if it attacks the oasis and subdues all the animals that are present. The attack must also include a hero, who must survive the attack. The oasis will only be captured if there is a level 10, 15 or 20 hero's mansion built in the attacking village, and can still have an empty oasis slot (1 on level 10, 2 on level 15 and 3 on level 20).",
+              "A village can occupy an oasis if it attacks the oasis and subdues all the animals that are present. The attack must also include a hero, who must survive the attack. The oasis will only be captured if there is a level 10, 15 or 20 hero's mansion built in the attacking village, and can still have an empty oasis slot (1 on level 10, 2 on level 15 and 3 on level 20). Oases of other players lose loyalty with every such victory, and only change hands once it drops to 0%.",
             )}
           </Text>
         </InformationPopover>
@@ -343,33 +295,22 @@ export const HerosMansionOasis = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {!!firstOccupiedOasis && (
-                    <OccupiedOasisSlot occupiedOasis={firstOccupiedOasis} />
-                  )}
-                  {!firstOccupiedOasis && (
-                    <UnoccupiedOasisSlot
-                      heroMansionLevel={heroMansionLevel}
-                      heroMansionLevelRequirement={10}
-                    />
-                  )}
-                  {!!secondOccupiedOasis && (
-                    <OccupiedOasisSlot occupiedOasis={secondOccupiedOasis} />
-                  )}
-                  {!secondOccupiedOasis && (
-                    <UnoccupiedOasisSlot
-                      heroMansionLevel={heroMansionLevel}
-                      heroMansionLevelRequirement={15}
-                    />
-                  )}
-                  {!!thirdOccupiedOasis && (
-                    <OccupiedOasisSlot occupiedOasis={thirdOccupiedOasis} />
-                  )}
-                  {!thirdOccupiedOasis && (
-                    <UnoccupiedOasisSlot
-                      heroMansionLevel={heroMansionLevel}
-                      heroMansionLevelRequirement={20}
-                    />
-                  )}
+                  {oasisSlotHerosMansionLevels.map((level, index) => {
+                    const occupiedOasis = occupiedOases.at(index);
+
+                    return occupiedOasis ? (
+                      <OccupiedOasisSlot
+                        key={level}
+                        occupiedOasis={occupiedOasis}
+                      />
+                    ) : (
+                      <UnoccupiedOasisSlot
+                        key={level}
+                        heroMansionLevel={herosMansionLevel}
+                        heroMansionLevelRequirement={level}
+                      />
+                    );
+                  })}
                 </TableBody>
               </Table>
             </OverflowContainer>
@@ -390,10 +331,7 @@ export const HerosMansionOasis = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHeaderCell>
-                      <Text>{t('Player')}</Text>
-                    </TableHeaderCell>
-                    <TableHeaderCell>
-                      <Text>{t('Village')}</Text>
+                      <Text>{t('Owner')}</Text>
                     </TableHeaderCell>
                     <TableHeaderCell>
                       <Text>{t('Coordinates')}</Text>
@@ -410,8 +348,9 @@ export const HerosMansionOasis = () => {
                   {occupiableOasisInRange.map((occupiableOasis) => (
                     <OccupiableOasisSlot
                       key={occupiableOasis.oasis.id}
-                      freeSlots={freeSlots}
                       occupiableOasis={occupiableOasis}
+                      obstacle={getOccupationObstacle(occupiableOasis.oasis.id)}
+                      onOccupy={() => openModal(occupiableOasis.oasis.id)}
                     />
                   ))}
                 </TableBody>
@@ -420,6 +359,13 @@ export const HerosMansionOasis = () => {
           </SectionContent>
         </TabPanel>
       </Tabs>
+      {targetTileId !== null && (
+        <OasisOccupationModal
+          isOpen={isOpen}
+          onClose={closeModal}
+          targetTileId={targetTileId}
+        />
+      )}
     </Section>
   );
 };
