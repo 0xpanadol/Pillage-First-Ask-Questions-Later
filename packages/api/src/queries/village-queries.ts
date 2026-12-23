@@ -1,3 +1,21 @@
+// The population of a village is stored as the wheat its buildings consume.
+export const villagePopulation = `
+  COALESCE(
+    (
+      SELECT SUM(-e.value)
+      FROM effects e
+      WHERE
+        e.tile_id = v.tile_id
+        AND e.effect_id = 1 /* wheatProduction */
+        AND e.type_id = 1 /* base */
+        AND e.scope_id = 2 /* village */
+        AND e.source_id = 1 /* building */
+        AND e.source_specifier = 0
+    ),
+    0
+  )
+`;
+
 export const selectVillageBySlugQuery = `
   SELECT
     v.id,

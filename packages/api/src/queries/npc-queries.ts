@@ -1,20 +1,4 @@
-// The population of a village is stored as the wheat its buildings consume.
-const population = `
-  COALESCE(
-    (
-      SELECT SUM(-e.value)
-      FROM effects e
-      WHERE
-        e.tile_id = v.tile_id
-        AND e.effect_id = 1 /* wheatProduction */
-        AND e.type_id = 1 /* base */
-        AND e.scope_id = 2 /* village */
-        AND e.source_id = 1 /* building */
-        AND e.source_specifier = 0
-    ),
-    0
-  )
-`;
+import { villagePopulation } from './village-queries';
 
 const playerVillage = `
   SELECT
@@ -22,7 +6,7 @@ const playerVillage = `
     v.tile_id AS tileId,
     t.x,
     t.y,
-    ${population} AS population
+    ${villagePopulation} AS population
   FROM
     villages v
       JOIN tiles t ON t.id = v.tile_id
@@ -52,7 +36,7 @@ export const selectNpcNeighboursQuery = `
     t.x,
     t.y,
     fr.reputation,
-    ${population} AS population
+    ${villagePopulation} AS population
   FROM
     villages v
       CROSS JOIN tiles t ON t.id = v.tile_id

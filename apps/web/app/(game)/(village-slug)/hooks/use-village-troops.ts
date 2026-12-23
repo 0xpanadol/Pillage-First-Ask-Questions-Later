@@ -10,8 +10,10 @@ import type {
 import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { Village } from '@pillage-first/types/models/village';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { useStationedTroops } from 'app/(game)/(village-slug)/hooks/use-stationed-troops';
 import {
   effectsCacheKey,
+  farmListsCacheKey,
   sentReinforcementsCacheKey,
   troopMovementsCacheKey,
   villageTroopsCacheKey,
@@ -52,18 +54,9 @@ export const useVillageTroops = () => {
   const { apiClient } = use(ApiContext);
   const { currentVillage } = useCurrentVillage();
 
-  const { data: villageTroops } = useSuspenseQuery({
-    queryKey: [villageTroopsCacheKey, currentVillage.tileId],
-    queryFn: async () => {
-      const { data } = await apiClient.get('/tiles/:tileId/stationed-troops', {
-        path: {
-          tileId: currentVillage.tileId,
-        },
-      });
-
-      return data;
-    },
-  });
+  const { stationedTroops: villageTroops } = useStationedTroops(
+    currentVillage.tileId,
+  );
 
   const { data: sentReinforcements } = useSuspenseQuery({
     queryKey: [sentReinforcementsCacheKey, currentVillage.tileId],
@@ -118,6 +111,7 @@ export const useVillageTroops = () => {
         [villageTroopsCacheKey, currentVillage.tileId],
         [villageUnitCountCacheKey, currentVillage.id],
         [troopMovementsCacheKey],
+        [farmListsCacheKey],
       ]);
     },
   });

@@ -70,7 +70,6 @@ type BuildingCardProps = {
 
 const unfinishedBuildings = new Set<Building['id']>([
   'HORSE_DRINKING_TROUGH',
-  'RALLY_POINT',
   'EMBASSY',
   'COMMAND_CENTER',
   'MARKETPLACE',

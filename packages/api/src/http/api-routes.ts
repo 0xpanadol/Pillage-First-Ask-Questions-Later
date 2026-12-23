@@ -40,16 +40,16 @@ import {
 } from './controllers/event-controllers';
 import { getFactionOverviews } from './controllers/faction-controllers';
 import {
-  addTileToFarmList,
-  cloneFarmList,
-  createFarmList,
   deleteFarmList,
+  deleteFarmListTargets,
+  deleteFarmListTile,
   getFarmList,
-  getFarmLists,
-  getMeFarmLists,
-  removeTileFromAllPlayerFarmLists,
-  removeTileFromFarmList,
-  updateFarmList,
+  listFarmLists,
+  patchFarmList,
+  patchFarmListTargets,
+  postFarmList,
+  postFarmListClone,
+  postFarmListRaids,
 } from './controllers/farm-list-controllers';
 import { getFilters, updateFilters } from './controllers/filter-controllers';
 import {
@@ -249,16 +249,16 @@ export const apiRoutes = [
   createRoute(removeMapMarker),
 
   // Farm List
-  createRoute(getFarmLists),
-  createRoute(getMeFarmLists),
-  createRoute(createFarmList),
+  createRoute(listFarmLists),
+  createRoute(postFarmList),
   createRoute(getFarmList),
-  createRoute(updateFarmList),
+  createRoute(patchFarmList),
   createRoute(deleteFarmList),
-  createRoute(addTileToFarmList),
-  createRoute(cloneFarmList),
-  createRoute(removeTileFromFarmList),
-  createRoute(removeTileFromAllPlayerFarmLists),
+  createRoute(postFarmListClone),
+  createRoute(patchFarmListTargets),
+  createRoute(deleteFarmListTargets),
+  createRoute(deleteFarmListTile),
+  createRoute(postFarmListRaids),
 
   // Gameplay settings
   createRoute(getGameplaySettings),

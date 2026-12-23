@@ -1,3 +1,15 @@
+## Version 0.4.108
+
+#### Dec 23, 2026
+
+- [Feature] Farm lists are finished! Fill them with villages and oases, decide which troops visit each of them, and send
+  up to 100 raids at once from the Rally Point. The list shows you what every target is worth, how the last raid went and
+  when the next one arrives.
+- [Feature] You can now add villages and oases to your farm lists directly from the map.
+- [Feature] Farm lists can now be cloned, for example to use the same targets in another village.
+- [BugFix] New farm lists now belong to the village you've chosen instead of the one you're currently in.
+- [BugFix] Oases that you occupy are now removed from your farm lists.
+
 ## Version 0.4.107
 
 #### Dec 23, 2026

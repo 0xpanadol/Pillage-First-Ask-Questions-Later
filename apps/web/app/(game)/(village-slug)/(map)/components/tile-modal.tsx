@@ -40,6 +40,7 @@ import { ReputationBadge } from 'app/(game)/(village-slug)/components/reputation
 import { Resources } from 'app/(game)/(village-slug)/components/resources';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
 import { useGameNavigation } from 'app/(game)/(village-slug)/hooks/routes/use-game-navigation';
+import { useFarmLists } from 'app/(game)/(village-slug)/hooks/use-farm-lists';
 import {
   type OasisOccupationObstacle,
   useOasisOccupation,
@@ -101,6 +102,7 @@ type TileModalActionsProps = {
   onFoundNewVillage: (tile: OccupiableTile) => void;
   onReinforceVillage: (tile: OccupiedOccupiableTile | OasisTile) => void;
   onSendResources: (tile: OccupiedOccupiableTile) => void;
+  onAddToFarmList: (tile: OccupiedOccupiableTile | OasisTile) => void;
 };
 
 type TileModalMarkerProps = {
@@ -363,11 +365,51 @@ const TileModalPlayerInfo = ({ tile }: TileModalProps) => {
   );
 };
 
+type FarmListActionProps = {
+  tile: OccupiedOccupiableTile | OasisTile;
+} & Pick<TileModalActionsProps, 'onAddToFarmList'>;
+
+const FarmListAction = ({ tile, onAddToFarmList }: FarmListActionProps) => {
+  const { t } = useTranslation();
+  const intl = useIntl();
+  const { farmLists, removeTileFromFarmLists } = useFarmLists();
+
+  const farmListNames = farmLists
+    .filter(({ tileIds }) => tileIds.includes(tile.id))
+    .map(({ name }) => name);
+
+  return (
+    <>
+      <Button
+        variant="textLink"
+        onClick={() => onAddToFarmList(tile)}
+      >
+        {t('Add to farm list')}
+      </Button>
+      {farmListNames.length > 0 && (
+        <>
+          <Button
+            variant="textLink"
+            onClick={() => removeTileFromFarmLists(tile.id)}
+          >
+            {t('Remove from farm lists')}
+          </Button>
+          <Text className="text-gray-500">
+            {t('Already on farm lists: {{names}}', {
+              names: intl.list.format(farmListNames),
+            })}
+          </Text>
+        </>
+      )}
+    </>
+  );
+};
+
 type OasisTileModalProps = {
   tile: OasisTile;
 } & Pick<
   TileModalActionsProps,
-  'onAttackOrRaid' | 'onOccupyOasis' | 'onReinforceVillage'
+  'onAttackOrRaid' | 'onOccupyOasis' | 'onReinforceVillage' | 'onAddToFarmList'
 >;
 
 type OasisTileModalAnimalsProps = {
@@ -487,6 +529,7 @@ const OasisTileModal = ({
   onAttackOrRaid,
   onOccupyOasis,
   onReinforceVillage,
+  onAddToFarmList,
 }: OasisTileModalProps) => {
   const { t } = useTranslation();
   const { oasisBonuses } = useOasisBonuses(tile.id);
@@ -563,6 +606,14 @@ const OasisTileModal = ({
           >
             {t('Attack or raid')}
           </Button>
+        )}
+        {isOccupiable && !isOwnedByPlayer && (
+          <Suspense fallback={<Skeleton className="h-5 w-32" />}>
+            <FarmListAction
+              tile={tile}
+              onAddToFarmList={onAddToFarmList}
+            />
+          </Suspense>
         )}
         {isOccupiable && !isOwnedByPlayer && (
           <Suspense fallback={<Skeleton className="h-5 w-32" />}>
@@ -692,7 +743,10 @@ type OccupiedOccupiableTileModalProps = {
   tile: OccupiedOccupiableTile;
 } & Pick<
   TileModalActionsProps,
-  'onAttackOrRaid' | 'onReinforceVillage' | 'onSendResources'
+  | 'onAttackOrRaid'
+  | 'onReinforceVillage'
+  | 'onSendResources'
+  | 'onAddToFarmList'
 >;
 
 type SendResourcesActionProps = {
@@ -726,6 +780,7 @@ const OccupiedOccupiableTileModal = ({
   onAttackOrRaid,
   onReinforceVillage,
   onSendResources,
+  onAddToFarmList,
 }: OccupiedOccupiableTileModalProps) => {
   const { t } = useTranslation();
   const { currentVillage } = useCurrentVillage();
@@ -758,6 +813,14 @@ const OccupiedOccupiableTileModal = ({
           >
             {t('Attack or raid')}
           </Button>
+        )}
+        {!isOwnedByPlayer && (
+          <Suspense fallback={<Skeleton className="h-5 w-32" />}>
+            <FarmListAction
+              tile={tile}
+              onAddToFarmList={onAddToFarmList}
+            />
+          </Suspense>
         )}
         {isOwnedByPlayer && (
           <Text variant="link">
@@ -920,6 +983,7 @@ export const TileDialog = ({
   onOccupyOasis,
   onReinforceVillage,
   onSendResources,
+  onAddToFarmList,
 }: TileDialogProps) => {
   const { t } = useTranslation();
   if (!tile || (!isOasisTile(tile) && !isOccupiableTile(tile))) {
@@ -967,6 +1031,7 @@ export const TileDialog = ({
               onAttackOrRaid={onAttackOrRaid}
               onOccupyOasis={onOccupyOasis}
               onReinforceVillage={onReinforceVillage}
+              onAddToFarmList={onAddToFarmList}
             />
           ) : isOccupiedOccupiableTile(tile) ? (
             <OccupiedOccupiableTileModal
@@ -974,6 +1039,7 @@ export const TileDialog = ({
               onAttackOrRaid={onAttackOrRaid}
               onReinforceVillage={onReinforceVillage}
               onSendResources={onSendResources}
+              onAddToFarmList={onAddToFarmList}
             />
           ) : (
             <OccupiableTileModal

@@ -1,15 +1,19 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaPen } from 'react-icons/fa6';
-import { LuTrash } from 'react-icons/lu';
+import { FARM_LIST_TARGET_LIMIT } from '@pillage-first/game-assets/utils/farm-lists';
+import type { FarmListDto } from '@pillage-first/types/dtos/farm-list';
+import { partition } from '@pillage-first/utils/array';
 import { Bookmark } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/bookmark';
-import { CreateFarmListModal } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/components/farm-list/create-farm-list-modal';
-import { EditFarmListModal } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/components/farm-list/edit-farm-list-modal';
-import { useFarmLists } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/hooks/use-farm-lists';
+import {
+  type FarmListFormAction,
+  FarmListFormModal,
+} from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/components/farm-list/farm-list-form-modal';
+import { VillageFarmLists } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/components/farm-list/village-farm-lists';
 import {
   Section,
   SectionContent,
 } from 'app/(game)/(village-slug)/components/building-layout';
+import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { useFarmLists } from 'app/(game)/(village-slug)/hooks/use-farm-lists';
 import { usePlayerVillageListing } from 'app/(game)/(village-slug)/hooks/use-player-village-listing';
 import { InformationPopover } from 'app/(game)/components/information-popover';
 import { Text } from 'app/components/text';
@@ -19,153 +23,100 @@ import { useDialog } from 'app/hooks/use-dialog';
 
 export const RallyPointFarmList = () => {
   const { t } = useTranslation();
-  const {
-    isOpen: isCreateFarmListModalOpen,
-    openModal: openCreateFarmListModalOpen,
-    closeModal: closeCreateFarmListModal,
-  } = useDialog();
-  const {
-    isOpen: isEditFarmListModalOpen,
-    openModal: openEditFarmListModalOpen,
-    closeModal: closeEditFarmListModal,
-    data: editModalData,
-  } = useDialog<number>();
   const { farmLists, deleteFarmList } = useFarmLists();
+  const { playerVillages } = usePlayerVillageListing();
+  const { currentVillage } = useCurrentVillage();
   const {
-    data: listToDelete,
+    data: formAction,
+    openModal: openFormModal,
+    closeModal: closeFormModal,
+  } = useDialog<FarmListFormAction>();
+  const {
+    data: farmListToDelete,
     openModal: requestDeletion,
     closeModal: cancelDeletion,
-  } = useDialog<(typeof farmLists)[number]>();
-  const { playerVillages } = usePlayerVillageListing();
+  } = useDialog<FarmListDto>();
 
-  const farmListsByVillage = useMemo(() => {
-    const grouped: Record<number, typeof farmLists> = {};
-    for (const list of farmLists) {
-      if (!grouped[list.villageId]) {
-        grouped[list.villageId] = [];
-      }
-      grouped[list.villageId].push(list);
-    }
-    return grouped;
-  }, [farmLists]);
-
-  const villagesWithLists = useMemo(() => {
-    return playerVillages.filter((v) => farmListsByVillage[v.id]);
-  }, [playerVillages, farmListsByVillage]);
+  const farmListsByVillageId = Map.groupBy(
+    farmLists,
+    ({ villageId }) => villageId,
+  );
+  // The village that the player is looking at comes first.
+  const villages = partition(
+    playerVillages,
+    ({ id }) => id === currentVillage.id,
+  ).flat();
 
   return (
     <Section>
       <SectionContent>
         <Bookmark tab="farm-list" />
-        <InformationPopover ariaLabel={t('Farm List')}>
+        <InformationPopover ariaLabel={t('Farm lists')}>
           <Text>
             {t(
-              'The Farm List allows you to manage and send multiple raids quickly and efficiently, saving time and improving resource farming. Each farm list belong to a village and holds up to 100 targets.',
+              'Farm lists remember which villages and oases you like to raid, and with which troops. Send raids to all of them at once instead of one by one. Every list belongs to a village and holds up to {{limit}} targets.',
+              { limit: FARM_LIST_TARGET_LIMIT },
+            )}
+          </Text>
+          <Text>
+            {t(
+              "The closest targets are raided first. Targets that you don't have enough troops for are skipped.",
             )}
           </Text>
         </InformationPopover>
-        <Text as="h2">{t('Farm List')}</Text>
+        <Text as="h2">{t('Farm lists')}</Text>
+        {farmLists.length === 0 && (
+          <Text>
+            {t(
+              "You don't have any farm lists yet. Create one, then fill it with villages and oases that are worth raiding.",
+            )}
+          </Text>
+        )}
       </SectionContent>
-      <SectionContent>
-        <Text className="font-medium">
-          {t('You currently have {{count}} farm lists.', {
-            count: farmLists.length,
-          })}
-        </Text>
-      </SectionContent>
-      {villagesWithLists.length > 0 && (
-        <SectionContent>
-          {villagesWithLists.map((village) => (
-            <div
-              key={village.id}
-              className="flex flex-col gap-2"
-            >
-              <Text className="font-semibold px-1">{village.name}</Text>
-              <div className="flex flex-col gap-2">
-                {farmListsByVillage[village.id].map((list) => (
-                  <details
-                    key={list.id}
-                    className="group border"
-                  >
-                    <summary className="flex items-center justify-between p-2 cursor-pointer hover:bg-muted/50 transition-colors list-none">
-                      <div className="flex items-center gap-2">
-                        <Text className="font-medium">{list.name}</Text>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <span className="font-normal text-muted-foreground">
-                          {list.targetCount}/100
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-8"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            openEditFarmListModalOpen(list.id);
-                          }}
-                        >
-                          <FaPen className="size-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                          aria-label={t('Delete {{name}}', { name: list.name })}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            requestDeletion(list);
-                          }}
-                        >
-                          <LuTrash className="size-4" />
-                        </Button>
-                      </div>
-                    </summary>
-                    <div className="p-2 border-t bg-muted/10">
-                      <Text className="text-sm text-muted-foreground text-center">
-                        {t('No targets in this farm list.')}
-                      </Text>
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </div>
-          ))}
-        </SectionContent>
+      {villages.map((village) => {
+        const villageFarmLists = farmListsByVillageId.get(village.id);
+
+        if (!villageFarmLists) {
+          return null;
+        }
+
+        return (
+          <VillageFarmLists
+            key={village.id}
+            village={village}
+            farmLists={villageFarmLists}
+            onEdit={(farmList) => openFormModal({ mode: 'edit', farmList })}
+            onClone={(farmList) => openFormModal({ mode: 'clone', farmList })}
+            onDelete={requestDeletion}
+          />
+        );
+      })}
+      <Button
+        size="fit"
+        className="self-end"
+        onClick={() => openFormModal({ mode: 'create' })}
+      >
+        {t('Create farm list')}
+      </Button>
+      {formAction && (
+        <FarmListFormModal
+          action={formAction}
+          onClose={closeFormModal}
+        />
       )}
-      <SectionContent>
-        <div className="flex justify-end w-full">
-          <Button
-            size="fit"
-            onClick={() => openCreateFarmListModalOpen()}
-          >
-            {t('Create new list')}
-          </Button>
-        </div>
-      </SectionContent>
-      {listToDelete && (
+      {farmListToDelete && (
         <ConfirmationDialog
           open
           title={t('Delete farm list?')}
           description={t(
             'Deleting "{{name}}" will permanently remove the list and all its targets.',
-            { name: listToDelete.name },
+            { name: farmListToDelete.name },
           )}
           confirmLabel={t('Delete farm list')}
           onClose={cancelDeletion}
-          onConfirm={() => deleteFarmList(listToDelete.id)}
+          onConfirm={() => deleteFarmList(farmListToDelete.id)}
         />
       )}
-      <CreateFarmListModal
-        isOpen={isCreateFarmListModalOpen}
-        onClose={closeCreateFarmListModal}
-      />
-      <EditFarmListModal
-        isOpen={isEditFarmListModalOpen}
-        id={editModalData!}
-        onClose={closeEditFarmListModal}
-      />
     </Section>
   );
 };

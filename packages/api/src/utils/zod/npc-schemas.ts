@@ -2,13 +2,9 @@ import { z } from 'zod';
 import { coordinatesSchema } from '@pillage-first/types/models/coordinates';
 import { mapSizeSchema } from '@pillage-first/types/models/server';
 import { tribeSchema } from '@pillage-first/types/models/tribe';
-import { troopAmountsSchema } from '@pillage-first/types/models/troop';
 import { villageSchema } from '@pillage-first/types/models/village';
 import { numberSchema } from './primitive-schemas';
-
-export const troopAmountsJsonSchema = z
-  .string()
-  .transform((value) => troopAmountsSchema.parse(JSON.parse(value)));
+import { troopAmountsJsonSchema } from './troop-schemas';
 
 export const playerVillageRowSchema = z.strictObject({
   id: villageSchema.shape.id,

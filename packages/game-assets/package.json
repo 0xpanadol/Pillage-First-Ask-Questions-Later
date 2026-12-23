@@ -93,6 +93,9 @@
     "./utils/adventures": {
       "default": "./src/utils/adventures.ts"
     },
+    "./utils/farm-lists": {
+      "default": "./src/utils/farm-lists.ts"
+    },
     "./utils/units": {
       "default": "./src/utils/units.ts"
     },

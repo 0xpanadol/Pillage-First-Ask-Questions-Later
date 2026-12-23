@@ -1,265 +1,243 @@
 import { z } from 'zod';
 import {
+  cloneFarmListDtoSchema,
+  createFarmListDtoSchema,
+  type FarmListRaidsDto,
   farmListDetailsDtoSchema,
   farmListDtoSchema,
+  farmListRaidsDtoSchema,
+  farmListTileIdsDtoSchema,
+  sendFarmListRaidsDtoSchema,
+  setFarmListTargetsDtoSchema,
   updateFarmListDtoSchema,
 } from '@pillage-first/types/dtos/farm-list';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
+import type { DbFacade } from '@pillage-first/utils/facades/database';
 import {
   deleteFarmListQuery,
-  deleteFarmListTileQuery,
-  deletePlayerFarmListTileQuery,
-  insertClonedFarmListTilesQuery,
-  insertFarmListQuery,
-  insertFarmListTileQuery,
-  selectFarmListNameQuery,
-  selectFarmListQuery,
-  selectFarmListTileCountQuery,
-  selectFarmListTileIdsQuery,
-  selectLastInsertedRowIdQuery,
   selectPlayerFarmListsQuery,
-  selectVillageFarmListsQuery,
-  updateFarmListNameQuery,
-  updateFarmListVillageQuery,
+  updateFarmListQuery,
 } from '../../queries/farm-list-queries';
-import { numberSchema } from '../../utils/zod/primitive-schemas';
-import { createController } from '../controller';
+import { createEvents } from '../../utils/create-event';
 import {
-  farmListSchema,
-  farmListTileRowSchema,
-} from './schemas/farm-list-schemas';
+  cloneFarmList,
+  createFarmList,
+  getFarmListTargets,
+  getPlayerFarmList,
+  removeFarmListTargets,
+  removeTileFromPlayerFarmLists,
+  sendFarmListRaids,
+  setFarmListTargets,
+} from '../../utils/farm-lists';
+import { getVillagePlayerId } from '../../utils/village';
+import { farmListRowSchema } from '../../utils/zod/farm-list-schemas';
+import { createController } from '../controller';
 
-export const getMeFarmLists = createController('/me/farm-lists', {
-  summary: 'Get player farm lists',
+const farmListPathSchema = z.strictObject({
+  farmListId: z.coerce.number(),
+});
+
+const assertVillageOwnership = (
+  database: DbFacade,
+  villageId: number,
+  playerId: number,
+): void => {
+  if (getVillagePlayerId(database, villageId) !== playerId) {
+    throw new Error('Village does not belong to player');
+  }
+};
+
+export const listFarmLists = createController('/me/farm-lists', {
+  summary: 'Get farm lists of the player',
   response: z.array(farmListDtoSchema),
 })(({ database, context: { playerId } }) => {
   return database.selectObjects({
     sql: selectPlayerFarmListsQuery,
     bind: { $player_id: playerId },
-    schema: farmListSchema,
+    schema: farmListRowSchema,
   });
 });
 
-export const getFarmLists = createController(
-  '/villages/:villageId/farm-lists',
-  {
-    summary: 'Get farm lists',
-    requestParams: {
-      path: z.strictObject({
-        villageId: z.coerce.number(),
-      }),
-    },
-    response: z.array(farmListDtoSchema),
-  },
-)(({ database, path: { villageId } }) => {
-  return database.selectObjects({
-    sql: selectVillageFarmListsQuery,
-    bind: { $village_id: villageId },
-    schema: farmListSchema,
-  });
-});
-
-export const createFarmList = createController(
+export const postFarmList = createController(
   '/villages/:villageId/farm-lists',
   'post',
   {
-    summary: 'Create farm list',
+    summary: 'Create a farm list',
     requestParams: {
-      path: z.strictObject({
-        villageId: z.coerce.number(),
-      }),
+      path: z.strictObject({ villageId: z.coerce.number() }),
     },
-    requestBody: z.strictObject({
-      name: z.string(),
-    }),
+    requestBody: createFarmListDtoSchema,
   },
-)(({ database, path: { villageId }, body: { name } }) => {
-  database.exec({
-    sql: insertFarmListQuery,
-    bind: { $village_id: villageId, $name: name },
-  });
-});
+)(
+  ({
+    database,
+    context: { playerId },
+    path: { villageId },
+    body: { name },
+  }) => {
+    database.transaction((db) => {
+      assertVillageOwnership(db, villageId, playerId);
+      createFarmList(db, villageId, name);
+    });
+  },
+);
 
 export const getFarmList = createController('/farm-lists/:farmListId', {
-  summary: 'Get farm list details',
-  requestParams: {
-    path: z.strictObject({
-      farmListId: z.coerce.number(),
-    }),
-  },
+  summary: 'Get a farm list with its targets',
+  requestParams: { path: farmListPathSchema },
   response: farmListDetailsDtoSchema,
-})(({ database, path: { farmListId } }) => {
-  const farmList = database.selectObject({
-    sql: selectFarmListQuery,
-    bind: { $farm_list_id: farmListId },
-    schema: farmListSchema,
-  })!;
-
-  const tileRows = database.selectObjects({
-    sql: selectFarmListTileIdsQuery,
-    bind: { $farm_list_id: farmListId },
-    schema: farmListTileRowSchema,
-  });
+})(({ database, context: { playerId }, path: { farmListId } }) => {
+  const farmList = getPlayerFarmList(database, farmListId, playerId);
+  const { id, name, villageId } = farmList;
 
   return {
-    ...farmList,
-    tileIds: tileRows.map((r) => r.tile_id),
+    id,
+    name,
+    villageId,
+    targets: getFarmListTargets(database, farmList, playerId),
   };
+});
+
+export const patchFarmList = createController(
+  '/farm-lists/:farmListId',
+  'patch',
+  {
+    summary: 'Rename a farm list or move it to another village',
+    requestParams: { path: farmListPathSchema },
+    requestBody: updateFarmListDtoSchema,
+  },
+)(({ database, context: { playerId }, path: { farmListId }, body }) => {
+  database.transaction((db) => {
+    const farmList = getPlayerFarmList(db, farmListId, playerId);
+    const { name = farmList.name, villageId = farmList.villageId } = body;
+
+    assertVillageOwnership(db, villageId, playerId);
+
+    db.exec({
+      sql: updateFarmListQuery,
+      bind: { $farm_list_id: farmList.id, $name: name, $village_id: villageId },
+    });
+  });
 });
 
 export const deleteFarmList = createController(
   '/farm-lists/:farmListId',
   'delete',
   {
-    summary: 'Delete farm list',
-    requestParams: {
-      path: z.strictObject({
-        farmListId: z.coerce.number(),
-      }),
-    },
+    summary: 'Delete a farm list',
+    requestParams: { path: farmListPathSchema },
   },
-)(({ database, path: { farmListId } }) => {
-  database.exec({
-    sql: deleteFarmListQuery,
-    bind: { $farm_list_id: farmListId },
-  });
-});
+)(({ database, context: { playerId }, path: { farmListId } }) => {
+  database.transaction((db) => {
+    const { id } = getPlayerFarmList(db, farmListId, playerId);
 
-export const addTileToFarmList = createController(
-  '/farm-lists/:farmListId/tiles',
-  'post',
-  {
-    summary: 'Add tile to farm list',
-    requestParams: {
-      path: z.strictObject({
-        farmListId: z.coerce.number(),
-      }),
-    },
-    requestBody: z.strictObject({
-      tileId: tileIdSchema,
-    }),
-  },
-)(({ database, path: { farmListId }, body: { tileId } }) => {
-  database.transaction(() => {
-    const count = database.selectValue({
-      sql: selectFarmListTileCountQuery,
-      bind: { $farm_list_id: farmListId },
-      schema: farmListDtoSchema.shape.targetCount,
-    })!;
-
-    if (count >= 100) {
-      throw new Error('Farm list cannot have more than 100 tiles');
-    }
-
-    database.exec({
-      sql: insertFarmListTileQuery,
-      bind: { $farm_list_id: farmListId, $tile_id: tileId },
+    db.exec({
+      sql: deleteFarmListQuery,
+      bind: { $farm_list_id: id },
     });
   });
 });
 
-export const removeTileFromFarmList = createController(
-  '/farm-lists/:farmListId/tiles/:tileId',
+export const postFarmListClone = createController(
+  '/farm-lists/:farmListId/clone',
+  'post',
+  {
+    summary: 'Clone a farm list to a village',
+    requestParams: { path: farmListPathSchema },
+    requestBody: cloneFarmListDtoSchema,
+  },
+)(
+  ({
+    database,
+    context: { playerId },
+    path: { farmListId },
+    body: { name, villageId },
+  }) => {
+    database.transaction((db) => {
+      const { id } = getPlayerFarmList(db, farmListId, playerId);
+
+      assertVillageOwnership(db, villageId, playerId);
+      cloneFarmList(db, id, villageId, name);
+    });
+  },
+);
+
+export const patchFarmListTargets = createController(
+  '/farm-lists/:farmListId/targets',
+  'patch',
+  {
+    summary: 'Add targets to a farm list or change their troops',
+    requestParams: { path: farmListPathSchema },
+    requestBody: setFarmListTargetsDtoSchema,
+  },
+)(
+  ({
+    database,
+    context: { playerId },
+    path: { farmListId },
+    body: { tileIds, troops },
+  }) => {
+    database.transaction((db) => {
+      const farmList = getPlayerFarmList(db, farmListId, playerId);
+
+      setFarmListTargets(db, farmList, playerId, tileIds, troops);
+    });
+  },
+);
+
+export const deleteFarmListTargets = createController(
+  '/farm-lists/:farmListId/targets',
   'delete',
   {
-    summary: 'Remove tile from farm list',
-    requestParams: {
-      path: z.strictObject({
-        farmListId: z.coerce.number(),
-        tileId: z.coerce.number().pipe(tileIdSchema),
-      }),
-    },
+    summary: 'Remove targets from a farm list',
+    requestParams: { path: farmListPathSchema },
+    requestBody: farmListTileIdsDtoSchema,
   },
-)(({ database, path: { farmListId, tileId } }) => {
-  database.exec({
-    sql: deleteFarmListTileQuery,
-    bind: { $farm_list_id: farmListId, $tile_id: tileId },
+)(({ database, context: { playerId }, path: { farmListId }, body }) => {
+  database.transaction((db) => {
+    const { id } = getPlayerFarmList(db, farmListId, playerId);
+
+    removeFarmListTargets(db, id, body);
   });
 });
 
-export const removeTileFromAllPlayerFarmLists = createController(
-  '/me/farm-lists/tiles/:tileId',
+export const deleteFarmListTile = createController(
+  '/me/farm-lists/targets/:tileId',
   'delete',
   {
-    summary: 'Remove tile from all player farm lists',
+    summary: 'Remove a target from all farm lists of the player',
     requestParams: {
       path: z.strictObject({ tileId: z.coerce.number().pipe(tileIdSchema) }),
     },
   },
 )(({ database, context: { playerId }, path: { tileId } }) => {
-  database.exec({
-    sql: deletePlayerFarmListTileQuery,
-    bind: { $tile_id: tileId, $player_id: playerId },
-  });
+  removeTileFromPlayerFarmLists(database, tileId, playerId);
 });
 
-export const cloneFarmList = createController(
-  '/farm-lists/:farmListId/clone',
+export const postFarmListRaids = createController(
+  '/farm-lists/:farmListId/raids',
   'post',
   {
-    summary: 'Clone farm list to another village',
-    requestParams: {
-      path: z.strictObject({
-        farmListId: z.coerce.number(),
-      }),
-    },
-    requestBody: z.strictObject({
-      villageId: numberSchema,
-    }),
+    summary: 'Raid the targets of a farm list',
+    requestParams: { path: farmListPathSchema },
+    requestBody: sendFarmListRaidsDtoSchema,
+    response: farmListRaidsDtoSchema,
   },
-)(({ database, path: { farmListId }, body: { villageId } }) => {
-  database.transaction(() => {
-    const sourceFarmList = database.selectValue({
-      sql: selectFarmListNameQuery,
-      bind: { $farm_list_id: farmListId },
-      schema: farmListDtoSchema.shape.name,
-    })!;
+)(
+  ({
+    database,
+    context: { playerId },
+    path: { farmListId },
+    body: { tileIds },
+  }) => {
+    let raids: FarmListRaidsDto = { sentRaids: 0, skippedRaids: 0 };
 
-    database.exec({
-      sql: insertFarmListQuery,
-      bind: { $village_id: villageId, $name: sourceFarmList },
+    database.transaction((db) => {
+      const farmList = getPlayerFarmList(db, farmListId, playerId);
+
+      raids = sendFarmListRaids(db, createEvents, farmList, playerId, tileIds);
     });
 
-    const clonedFarmListId = database.selectValue({
-      sql: selectLastInsertedRowIdQuery,
-      schema: farmListDtoSchema.shape.id,
-    })!;
-
-    database.exec({
-      sql: insertClonedFarmListTilesQuery,
-      bind: {
-        $cloned_farm_list_id: clonedFarmListId,
-        $farm_list_id: farmListId,
-      },
-    });
-  });
-});
-
-export const updateFarmList = createController(
-  '/farm-lists/:farmListId',
-  'patch',
-  {
-    summary: 'Update farm list',
-    requestParams: {
-      path: z.strictObject({
-        farmListId: z.coerce.number(),
-      }),
-    },
-    requestBody: updateFarmListDtoSchema,
+    return raids;
   },
-)(({ database, path: { farmListId }, body: { name, villageId } }) => {
-  database.transaction(() => {
-    if (name !== undefined) {
-      database.exec({
-        sql: updateFarmListNameQuery,
-        bind: { $name: name, $farm_list_id: farmListId },
-      });
-    }
-    if (villageId !== undefined) {
-      database.exec({
-        sql: updateFarmListVillageQuery,
-        bind: { $village_id: villageId, $farm_list_id: farmListId },
-      });
-    }
-  });
-});
+);

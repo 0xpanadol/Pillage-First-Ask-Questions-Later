@@ -21,10 +21,11 @@ export const useAttackTarget = (tileId: Tile['id'] | undefined) => {
     [apiClient],
   );
 
-  const { data: attackTarget = null } = useQuery({
-    queryKey: [attackTargetCacheKey, tileId],
-    queryFn: tileId === undefined ? skipToken : () => getAttackTarget(tileId),
-  });
+  const { data: attackTarget = null, isSuccess: isAttackTargetFetched } =
+    useQuery({
+      queryKey: [attackTargetCacheKey, tileId],
+      queryFn: tileId === undefined ? skipToken : () => getAttackTarget(tileId),
+    });
 
   // Targets can change hands while the form is open.
   const refetchAttackTarget = useCallback(
@@ -40,6 +41,7 @@ export const useAttackTarget = (tileId: Tile['id'] | undefined) => {
 
   return {
     attackTarget,
+    isAttackTargetFetched,
     refetchAttackTarget,
   };
 };

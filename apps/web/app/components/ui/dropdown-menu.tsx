@@ -59,6 +59,22 @@ export const DropdownMenuContent = ({
   );
 };
 
+export const DropdownMenuItem = ({
+  className,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Item>) => {
+  return (
+    <DropdownMenuPrimitive.Item
+      data-slot="dropdown-menu-item"
+      className={clsx(
+        'text-popover-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden non-selectable data-disabled:pointer-events-none data-disabled:opacity-50',
+        className,
+      )}
+      {...props}
+    />
+  );
+};
+
 export const DropdownMenuRadioItem = ({
   className,
   children,

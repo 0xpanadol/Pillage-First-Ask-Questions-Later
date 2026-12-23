@@ -80,6 +80,7 @@ const getBattleQueryKeys = ({
     [oasisAnimalFinderCacheKey],
     [reputationsCacheKey],
     [nearbyTradeOffersCacheKey],
+    [farmListsCacheKey],
     ...getVillageUnitCountQueryKeys(affectedVillageIds),
     ...affectedVillageIds.flatMap((villageId) => [
       [woundedTroopsCacheKey, villageId],
@@ -247,7 +248,6 @@ export const cachesToClearOnResolve: Handlers = {
       [factionsCacheKey],
       [tradeRoutesCacheKey],
       [tradeOffersCacheKey],
-      [farmListsCacheKey],
     ];
   },
   troopMovementRaid: getBattleQueryKeys,

@@ -30,6 +30,7 @@ import createBreweryCelebrationsTable from '../schemas/brewery-celebrations-sche
 import createCulturePointsTable from '../schemas/culture-points-schema.sql?raw';
 import createEventsTable from '../schemas/events-schema.sql?raw';
 import createFactionReputationTable from '../schemas/faction-reputation-schema.sql?raw';
+import createFarmListTilesTable from '../schemas/farm-list-tiles-schema.sql?raw';
 import createFiltersTable from '../schemas/filters-schema.sql?raw';
 import createGameplaySettingsTable from '../schemas/gameplay-settings-schema.sql?raw';
 import createHeroAuctionBuyListingsTable from '../schemas/hero-auction-buy-listings-schema.sql?raw';
@@ -1174,6 +1175,20 @@ export const upgradeDb = (
           sql: 'ALTER TABLE gameplay_settings ADD COLUMN paused_at INTEGER;',
         });
       }
+    });
+  });
+
+  migrate('0.4.108', (db) => {
+    db.transaction((tx) => {
+      // There was no way to add targets to farm lists before.
+      tx.execMulti({
+        sql: `
+          DROP TABLE farm_list_tiles;
+          ${createFarmListTilesTable}
+        `,
+      });
+
+      setupGlobalWriteTriggers(tx);
     });
   });
 

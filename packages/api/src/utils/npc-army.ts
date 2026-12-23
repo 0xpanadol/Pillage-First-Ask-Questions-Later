@@ -8,7 +8,7 @@ import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { isScout } from '@pillage-first/utils/game/scouting';
 import { randomFloat } from '@pillage-first/utils/math';
 import { selectHomeTroopsQuery } from '../queries/npc-queries';
-import { troopAmountsJsonSchema } from './zod/npc-schemas';
+import { troopAmountsJsonSchema } from './zod/troop-schemas';
 
 const isSoldier = (unit: Unit): boolean => {
   const { category } = unit;

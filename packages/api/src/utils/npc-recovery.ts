@@ -32,11 +32,8 @@ import { addTroopWheatConsumption } from './reinforcements';
 import { changeTrapperCageAmount, getTrapperCageStats } from './trapper';
 import { addTroops } from './troops';
 import { villageBuildingFieldRowSchema } from './zod/building-schemas';
-import {
-  type NpcVillage,
-  npcVillageRowSchema,
-  troopAmountsJsonSchema,
-} from './zod/npc-schemas';
+import { type NpcVillage, npcVillageRowSchema } from './zod/npc-schemas';
+import { troopAmountsJsonSchema } from './zod/troop-schemas';
 
 const recruitTroops = (
   database: DbFacade,

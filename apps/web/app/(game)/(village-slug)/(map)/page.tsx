@@ -23,6 +23,7 @@ import type { Coordinates } from '@pillage-first/types/models/coordinates';
 import type { Tile } from '@pillage-first/types/models/tile';
 import type { Route } from '@react-router/types/app/(game)/(village-slug)/(map)/+types/page';
 import { Cell } from 'app/(game)/(village-slug)/(map)/components/cell';
+import { MapFarmListModal } from 'app/(game)/(village-slug)/(map)/components/map-farm-list-modal';
 import { MapFilters } from 'app/(game)/(village-slug)/(map)/components/map-filters';
 import {
   MapRulerCell,
@@ -89,6 +90,12 @@ const MapPageContents = () => {
     closeModal: closeSendResourcesModal,
     data: sendResourcesModalData,
   } = useDialog<MapSendResourcesAction>();
+  const {
+    isOpen: isFarmListModalOpen,
+    openModal: openFarmListModal,
+    closeModal: closeFarmListModal,
+    data: farmListTileId,
+  } = useDialog<Tile['id']>();
   const { map } = useMap();
   const { height, width } = useWindowSize();
   const isWiderThanLg = useMediaQuery('(min-width: 1024px)');
@@ -465,6 +472,10 @@ const MapPageContents = () => {
                 },
               });
             }}
+            onAddToFarmList={(tile) => {
+              closeTileModal();
+              openFarmListModal(tile.id);
+            }}
           />
         </Suspense>
       </Dialog>
@@ -477,6 +488,11 @@ const MapPageContents = () => {
         action={sendResourcesModalData}
         isOpen={isSendResourcesModalOpen}
         onClose={closeSendResourcesModal}
+      />
+      <MapFarmListModal
+        tileId={farmListTileId}
+        isOpen={isFarmListModalOpen}
+        onClose={closeFarmListModal}
       />
       <Tooltip
         anchorSelect="[data-tile-id]"

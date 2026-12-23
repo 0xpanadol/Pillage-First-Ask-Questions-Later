@@ -22,7 +22,17 @@ const selectTableTriggersQuery =
   "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = $table ORDER BY name;";
 
 // Tests start from the newest schema, so later changes are undone first.
+const undoFarmListTroops = `
+  DROP TABLE farm_list_tiles;
+  CREATE TABLE farm_list_tiles (
+    farm_list_id INTEGER NOT NULL REFERENCES farm_lists (id) ON DELETE CASCADE,
+    tile_id INTEGER NOT NULL REFERENCES tiles (id),
+    PRIMARY KEY (farm_list_id, tile_id)
+  ) STRICT, WITHOUT ROWID;
+  CREATE INDEX idx_farm_list_tiles_tile_id ON farm_list_tiles (tile_id);
+`;
 const undoWorldTime = `
+  ${undoFarmListTroops}
   ALTER TABLE gameplay_settings DROP COLUMN paused_at;
   ALTER TABLE gameplay_settings DROP COLUMN are_attacks_while_away_enabled;
 `;
@@ -304,5 +314,16 @@ describe(upgradeDb, () => {
 
     expect(getTableState(database, 'gameplay_settings')).toEqual(expectedState);
     expect(getGameplaySettings(database)).toStrictEqual(expectedSettings);
+  });
+
+  test('0.4.108 lets farm lists remember troops', async () => {
+    using database = await prepareTestDatabase();
+    const expectedState = getTableState(database, 'farm_list_tiles');
+
+    database.execMulti({ sql: undoFarmListTroops });
+
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.107'));
+
+    expect(getTableState(database, 'farm_list_tiles')).toEqual(expectedState);
   });
 });

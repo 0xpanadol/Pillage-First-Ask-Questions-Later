@@ -19,9 +19,10 @@ import {
   selectOasisReinforcementsToReturnQuery,
   updateOasisEffectsForVillageQuery,
 } from '../queries/oasis-queries';
+import { removeTileFromPlayerFarmLists } from './farm-lists';
 import { returnStationedTroops } from './reinforcements';
 import { updateResourceSiteResourcesAt } from './resource-site';
-import { getVillageTileId } from './village';
+import { getVillagePlayerId, getVillageTileId } from './village';
 import {
   type OasisOccupation,
   oasisOccupationRowSchema,
@@ -131,6 +132,13 @@ export const occupyOasisForVillage = (
     sql: 'DELETE FROM troops WHERE tile_id = $tile AND source_tile_id = $tile',
     bind: { $tile: oasisTileId },
   });
+
+  // Players have no reason to raid what belongs to them.
+  removeTileFromPlayerFarmLists(
+    db,
+    oasisTileId,
+    getVillagePlayerId(db, villageId),
+  );
 
   return { previousOwnerVillageId };
 };
