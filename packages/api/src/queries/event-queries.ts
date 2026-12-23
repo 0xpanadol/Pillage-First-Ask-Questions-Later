@@ -57,6 +57,14 @@ export const selectEventsByTypeQuery = `
     resolves_at;
 `;
 
+export const selectEventExistsByTypeQuery = `
+  SELECT EXISTS (
+    SELECT 1
+    FROM events
+    WHERE type = $type
+  );
+`;
+
 export const selectVillageEventExistsByTypeQuery = `
   SELECT
     EXISTS

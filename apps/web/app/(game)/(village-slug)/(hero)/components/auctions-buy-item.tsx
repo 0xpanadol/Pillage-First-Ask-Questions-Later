@@ -2,15 +2,13 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getItemDefinition } from '@pillage-first/game-assets/utils/items';
 import { formatNumber } from '@pillage-first/utils/format';
-import { AuctionFilters } from 'app/(game)/(village-slug)/(hero)/components/auction-filters';
 import { AuctionPrice } from 'app/(game)/(village-slug)/(hero)/components/auction-price';
-import { useAuctionFilters } from 'app/(game)/(village-slug)/(hero)/components/hooks/use-auction-filters';
+import { HeroItemFilters } from 'app/(game)/(village-slug)/(hero)/components/hero-item-filters';
 import { useHeroAuctionBuyListings } from 'app/(game)/(village-slug)/(hero)/components/hooks/use-hero-auctions';
+import { useHeroItemFilters } from 'app/(game)/(village-slug)/(hero)/components/hooks/use-hero-item-filters';
 import { ItemTooltip } from 'app/(game)/(village-slug)/(hero)/components/item-tooltip';
-import {
-  getAuctionWearableOwnershipStatus,
-  isAuctionItemVisible,
-} from 'app/(game)/(village-slug)/(hero)/components/utils/auction-items';
+import { getAuctionWearableOwnershipStatus } from 'app/(game)/(village-slug)/(hero)/components/utils/auction-items';
+import { isHeroItemVisible } from 'app/(game)/(village-slug)/(hero)/components/utils/hero-items';
 import {
   OverflowContainer,
   Section,
@@ -44,7 +42,7 @@ type AuctionsBuyItemProps = { silverAmount: number };
 export const AuctionsBuyItem = ({ silverAmount }: AuctionsBuyItemProps) => {
   const { t } = useTranslation();
 
-  const { page, handlePageChange, ...auctionFilters } = useAuctionFilters();
+  const { page, handlePageChange, ...filters } = useHeroItemFilters();
   const { buyListings, buyListing, isBuyingListing } =
     useHeroAuctionBuyListings();
   const { heroInventory } = useHeroInventory();
@@ -52,9 +50,9 @@ export const AuctionsBuyItem = ({ silverAmount }: AuctionsBuyItemProps) => {
 
   const filteredListings = useMemo(() => {
     return buyListings.filter(({ itemId }) =>
-      isAuctionItemVisible(itemId, auctionFilters.auctionFilters),
+      isHeroItemVisible(itemId, filters.itemFilters),
     );
-  }, [buyListings, auctionFilters.auctionFilters]);
+  }, [buyListings, filters.itemFilters]);
 
   const pagination = usePagination(filteredListings, 20, page);
 
@@ -70,7 +68,7 @@ export const AuctionsBuyItem = ({ silverAmount }: AuctionsBuyItemProps) => {
         </InformationPopover>
         <Text as="h2">{t('Buy items')}</Text>
       </SectionContent>
-      <AuctionFilters {...auctionFilters} />
+      <HeroItemFilters {...filters} />
       <OverflowContainer>
         <Table>
           <TableHeader>

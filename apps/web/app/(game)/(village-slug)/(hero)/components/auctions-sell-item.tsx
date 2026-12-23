@@ -2,15 +2,13 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getItemDefinition } from '@pillage-first/game-assets/utils/items';
 import { formatNumber } from '@pillage-first/utils/format';
-import { AuctionFilters } from 'app/(game)/(village-slug)/(hero)/components/auction-filters';
 import { AuctionPrice } from 'app/(game)/(village-slug)/(hero)/components/auction-price';
-import { useAuctionFilters } from 'app/(game)/(village-slug)/(hero)/components/hooks/use-auction-filters';
+import { HeroItemFilters } from 'app/(game)/(village-slug)/(hero)/components/hero-item-filters';
 import { useHeroAuctionSellListings } from 'app/(game)/(village-slug)/(hero)/components/hooks/use-hero-auctions';
+import { useHeroItemFilters } from 'app/(game)/(village-slug)/(hero)/components/hooks/use-hero-item-filters';
 import { ItemTooltip } from 'app/(game)/(village-slug)/(hero)/components/item-tooltip';
-import {
-  isAuctionItemVisible,
-  isAuctionSellableItem,
-} from 'app/(game)/(village-slug)/(hero)/components/utils/auction-items';
+import { isAuctionSellableItem } from 'app/(game)/(village-slug)/(hero)/components/utils/auction-items';
+import { isHeroItemVisible } from 'app/(game)/(village-slug)/(hero)/components/utils/hero-items';
 import {
   Section,
   SectionContent,
@@ -52,7 +50,7 @@ const getEstimatedPriceRange = (
 
 export const AuctionsSellItem = () => {
   const { t } = useTranslation();
-  const { page, handlePageChange, ...auctionFilters } = useAuctionFilters();
+  const { page, handlePageChange, ...filters } = useHeroItemFilters();
   const { heroInventory } = useHeroInventory();
   const { sellListings, sellItem, isSellingItem } =
     useHeroAuctionSellListings();
@@ -61,11 +59,10 @@ export const AuctionsSellItem = () => {
   const filteredInventory = useMemo(() => {
     return heroInventory.filter(({ id }) => {
       return (
-        isAuctionSellableItem(id) &&
-        isAuctionItemVisible(id, auctionFilters.auctionFilters)
+        isAuctionSellableItem(id) && isHeroItemVisible(id, filters.itemFilters)
       );
     });
-  }, [heroInventory, auctionFilters.auctionFilters]);
+  }, [heroInventory, filters.itemFilters]);
 
   const pagination = usePagination(filteredInventory, 20, page);
 
@@ -81,7 +78,7 @@ export const AuctionsSellItem = () => {
         </InformationPopover>
         <Text as="h2">{t('Sell items')}</Text>
       </SectionContent>
-      <AuctionFilters {...auctionFilters} />
+      <HeroItemFilters {...filters} />
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>

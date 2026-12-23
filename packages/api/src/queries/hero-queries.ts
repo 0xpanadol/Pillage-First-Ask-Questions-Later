@@ -21,6 +21,110 @@ export const selectHeroIdByPlayerIdQuery = `
   WHERE player_id = $player_id;
 `;
 
+export const selectHeroVillageQuery = `
+  SELECT
+    v.id AS villageId,
+    v.tile_id AS tileId,
+    v.slug AS villageSlug
+  FROM
+    heroes h
+      JOIN villages v ON v.id = h.village_id
+  WHERE
+    h.player_id = $player_id;
+`;
+
+export const selectIsHeroTravellingQuery = `
+  SELECT EXISTS (
+    SELECT 1
+    FROM
+      events e
+        JOIN villages v ON v.id = e.village_id
+    WHERE
+      v.player_id = $player_id
+      AND e.type LIKE 'troopMovement%'
+      AND json_extract(e.meta, '$.troops.HERO') > 0
+  );
+`;
+
+export const updateHeroHealthQuery = `
+  UPDATE heroes
+  SET
+    health = $health,
+    next_health_regeneration_at = $next_health_regeneration_at
+  WHERE
+    id = $hero_id;
+`;
+
+export const selectHeroSpentAttributePointsQuery = `
+  SELECT attack_power + resource_production + attack_bonus + defence_bonus
+  FROM
+    hero_selectable_attributes
+  WHERE
+    hero_id = $hero_id;
+`;
+
+export const resetHeroSelectableAttributesQuery = `
+  UPDATE hero_selectable_attributes
+  SET
+    attack_power = 0,
+    resource_production = 0,
+    attack_bonus = 0,
+    defence_bonus = 0
+  WHERE
+    hero_id = $hero_id;
+`;
+
+export const addHeroAdventurePointsQuery = `
+  UPDATE hero_adventures
+  SET
+    available = available + $amount
+  WHERE
+    hero_id = $hero_id;
+`;
+
+export const deletePendingHeroRevivalsQuery = `
+  DELETE
+  FROM
+    events
+  WHERE
+    type = 'heroRevival'
+    AND village_id IN (
+      SELECT id
+      FROM villages
+      WHERE player_id = $player_id
+    );
+`;
+
+export const selectEquippedHeroItemQuery = `
+  SELECT
+    item_id AS itemId,
+    amount
+  FROM
+    hero_equipped_items
+  WHERE
+    hero_id = $hero_id
+    AND slot = $slot;
+`;
+
+export const upsertEquippedHeroItemQuery = `
+  INSERT INTO
+    hero_equipped_items (hero_id, slot, item_id, amount)
+  VALUES
+    ($hero_id, $slot, $item_id, $amount)
+  ON CONFLICT(hero_id, slot) DO UPDATE SET
+    item_id = EXCLUDED.item_id,
+    amount = EXCLUDED.amount;
+`;
+
+export const deleteEquippedHeroItemQuery = `
+  DELETE
+  FROM
+    hero_equipped_items
+  WHERE
+    hero_id = $hero_id
+    AND slot = $slot;
+`;
+
 export const selectHeroInventoryAmountByHeroIdAndItemIdQuery = `
   SELECT amount
   FROM

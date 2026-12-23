@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { silverItem } from '@pillage-first/game-assets/items';
-import { AuctionPrice } from 'app/(game)/(village-slug)/(hero)/components/auction-price';
 import { AuctionsBuyItem } from 'app/(game)/(village-slug)/(hero)/components/auctions-buy-item';
 import { AuctionsSellItem } from 'app/(game)/(village-slug)/(hero)/components/auctions-sell-item';
 import { AuctionsTradeHistory } from 'app/(game)/(village-slug)/(hero)/components/auctions-trade-history';
+import { SilverBalance } from 'app/(game)/(village-slug)/(hero)/components/silver-balance';
+import { getOwnedHeroItemAmount } from 'app/(game)/(village-slug)/(hero)/components/utils/hero-items';
 import {
   Section,
   SectionContent,
@@ -21,8 +22,7 @@ export const Auctions = () => {
   const { tabIndex, navigateToTab } = useTabParam(tabs, 'auctions-tab');
 
   const { heroInventory } = useHeroInventory();
-  const silverAmount =
-    heroInventory.find(({ id }) => id === silverItem.id)?.amount ?? 0;
+  const silverAmount = getOwnedHeroItemAmount(heroInventory, silverItem.id);
 
   return (
     <Section>
@@ -36,13 +36,7 @@ export const Auctions = () => {
         </InformationPopover>
         <Text as="h2">{t('Auctions')}</Text>
       </SectionContent>
-      <div
-        className="flex items-center gap-2"
-        aria-live="polite"
-      >
-        <span className="font-semibold">{t('Silver balance')}:</span>
-        <AuctionPrice price={silverAmount} />
-      </div>
+      <SilverBalance amount={silverAmount} />
       <Tabs
         value={tabs[tabIndex] ?? tabs[0]}
         onValueChange={(value) => {

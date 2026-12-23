@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Countdown } from 'app/(game)/(village-slug)/components/countdown';
+import { HeroMovementStatus } from 'app/(game)/(village-slug)/(hero)/components/hero-movement-status';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
 import { useHero } from 'app/(game)/(village-slug)/hooks/use-hero';
 import { useHeroAdventures } from 'app/(game)/(village-slug)/hooks/use-hero-adventures';
@@ -8,24 +8,13 @@ import { useHeroAdventures } from 'app/(game)/(village-slug)/hooks/use-hero-adve
 export const useAdventuresActionsErrorBag = () => {
   const { t } = useTranslation();
   const { available } = useHeroAdventures();
-  const { hero, isHeroAlive } = useHero();
+  const { hero, isHeroAlive, isHeroTravelling } = useHero();
   const { currentVillage } = useCurrentVillage();
 
   const errorBag: ReactNode[] = [];
-  const movement =
-    hero.status.type === 'adventure' || hero.status.type === 'travel'
-      ? hero.status
-      : null;
 
-  if (movement) {
-    errorBag.push(
-      <span key="hero-movement">
-        {movement.type === 'adventure'
-          ? t('Your hero is currently on an adventure. Returns in ')
-          : t('Your hero is travelling. Arrives in ')}
-        <Countdown endsAt={movement.endsAt} />
-      </span>,
-    );
+  if (isHeroTravelling) {
+    errorBag.push(<HeroMovementStatus key="hero-movement" />);
   }
 
   if (available === 0) {

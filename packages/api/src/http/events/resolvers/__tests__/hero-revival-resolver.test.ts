@@ -15,6 +15,7 @@ import { createHeroRevivalEventMock } from '@pillage-first/mocks/event';
 import { playableTribeSchema } from '@pillage-first/types/models/tribe';
 import { getCreationRules } from '../../../../utils/__tests__/event-resolver-helpers';
 import { createEvents } from '../../../../utils/create-event';
+import { insertEvents } from '../../../../utils/insert-events';
 import { heroRevivalResolver } from '../hero-revival-resolver';
 
 describe('creation validation', () => {
@@ -39,6 +40,19 @@ describe('creation validation', () => {
       ).toStrictEqual(expectedErrors);
     },
   );
+});
+
+test('rejects a second revival while the first one is in progress', async () => {
+  using database = await prepareTestDatabase();
+
+  const { id: villageId } = getTestVillage(database);
+  const event = createHeroRevivalEventMock({ villageId });
+  database.exec({ sql: 'UPDATE heroes SET health = 0;' });
+  insertEvents(database, [event]);
+
+  expect(getCreationRules(database, event).validate(Date.now())).toStrictEqual([
+    'Hero is already being revived',
+  ]);
 });
 
 describe('creation cost', () => {

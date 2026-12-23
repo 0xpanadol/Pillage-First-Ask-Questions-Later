@@ -25,6 +25,7 @@ import createEventsTable from '../schemas/events-schema.sql?raw';
 import createFactionReputationTable from '../schemas/faction-reputation-schema.sql?raw';
 import createFiltersTable from '../schemas/filters-schema.sql?raw';
 import createHeroAuctionBuyListingsTable from '../schemas/hero-auction-buy-listings-schema.sql?raw';
+import createHeroEquippedItemsTable from '../schemas/hero-equipped-items-schema.sql?raw';
 import createEnemyCasualtyTotalsTable from '../schemas/history-tables/enemy-casualty-totals-schema.sql?raw';
 import createGatheringResourceTotalsTable from '../schemas/history-tables/gathering-resource-totals-schema.sql?raw';
 import createHuntingCaptureHistoryTable from '../schemas/history-tables/hunting-capture-history-schema.sql?raw';
@@ -1008,6 +1009,23 @@ export const upgradeDb = (
         WHERE json_type(meta, '$.troops') = 'text'
           AND json_type(meta ->> '$.troops') = 'object';
       `,
+    });
+  });
+
+  migrate('0.4.93', (db) => {
+    db.transaction((tx) => {
+      // Boots were missing from the list of slots, so they could never be equipped
+      tx.execMulti({
+        sql: `
+          ALTER TABLE hero_equipped_items RENAME TO old_hero_equipped_items;
+          ${createHeroEquippedItemsTable}
+          INSERT INTO hero_equipped_items (hero_id, slot, item_id, amount)
+          SELECT hero_id, slot, item_id, COALESCE(amount, 1) FROM old_hero_equipped_items;
+          DROP TABLE old_hero_equipped_items;
+        `,
+      });
+
+      setupGlobalWriteTriggers(tx);
     });
   });
 

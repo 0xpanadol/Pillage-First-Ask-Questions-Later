@@ -11,6 +11,8 @@ export const heroLoadoutSlotSchema = z.enum([
   'consumable',
 ]);
 
+export type HeroLoadoutSlot = z.infer<typeof heroLoadoutSlotSchema>;
+
 export const heroLoadoutSchema = z.strictObject({
   itemId: z.number(),
   slot: heroLoadoutSlotSchema,

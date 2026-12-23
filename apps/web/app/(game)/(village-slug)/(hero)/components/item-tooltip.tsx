@@ -10,7 +10,7 @@ type ItemTooltipProps = {
   className?: string;
 };
 
-const itemRarityClassNameByRarity = {
+export const itemRarityClassNames = {
   common: 'text-rarity-common',
   uncommon: 'text-rarity-uncommon',
   rare: 'text-rarity-rare',
@@ -56,7 +56,7 @@ export const ItemTooltip = ({
           <div className="flex flex-col gap-1 leading-6">
             <span className="font-medium">{itemName}</span>
             <span className="font-medium">
-              <span className={itemRarityClassNameByRarity[item.rarity]}>
+              <span className={itemRarityClassNames[item.rarity]}>
                 {t(item.rarity)}
               </span>{' '}
               <span className="text-muted-foreground">{t(item.category)}</span>

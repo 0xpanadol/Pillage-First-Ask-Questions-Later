@@ -95,7 +95,7 @@ export const HuntersLodgeAnimalCages = () => {
         <Text as="h2">{t('Animal cages')}</Text>
         <Alert variant="warning">
           {t(
-            'Hero inventory is not yet implemented. You will not be able to use your cages until then.',
+            'You can equip animal cages in your hero inventory, but capturing animals is not yet implemented.',
           )}
         </Alert>
       </SectionContent>

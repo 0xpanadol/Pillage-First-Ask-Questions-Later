@@ -3,6 +3,7 @@ import { prngMulberry32 } from 'ts-seedrandom';
 import { getAdventurePointTimings } from '@pillage-first/game-assets/utils/adventures';
 import { seededRandomIntFromInterval } from '@pillage-first/utils/random';
 import { useAdventuresActionsErrorBag } from 'app/(game)/(village-slug)/(hero)/components/hooks/use-adventures-actions-error-bag';
+import { OwnedHeroItem } from 'app/(game)/(village-slug)/(hero)/components/owned-hero-item';
 import {
   Section,
   SectionContent,
@@ -152,6 +153,7 @@ export const HeroAdventures = () => {
           {t('Start adventure')}
         </Button>
         <ErrorBag errorBag={errorBag} />
+        <OwnedHeroItem name="ADVENTURE_MAP" />
       </SectionContent>
     </Section>
   );

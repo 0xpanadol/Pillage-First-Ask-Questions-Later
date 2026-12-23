@@ -175,19 +175,18 @@ export const deleteHeroEffectsQuery = `
       );
 `;
 
-export const insertHeroEffectsQuery = `
-  INSERT INTO effects (tile_id, effect_id, value, type_id, scope_id, source_id, source_specifier)
+// Production of every resource, based on the attribute points and selected resource of the player's hero.
+const heroResourceProduction = `
   SELECT
     v.tile_id,
-    ei.id,
-    CASE
-      WHEN LOWER(ti.tribe) = 'egyptians' THEN 12 * hsa.resource_production
-      ELSE 9 * hsa.resource_production
-    END,
-    1,
-    2,
-    2,
-    0
+    ei.id AS effect_id,
+    hsa.resource_production * CASE
+      WHEN h.resource_to_produce = 'shared'
+        THEN IIF(ti.tribe = 'egyptians', 12, 9)
+      WHEN ei.effect = h.resource_to_produce || 'Production'
+        THEN IIF(ti.tribe = 'egyptians', 40, 30)
+      ELSE 0
+    END AS value
   FROM
     heroes AS h
       JOIN villages AS v ON v.id = h.village_id
@@ -202,7 +201,32 @@ export const insertHeroEffectsQuery = `
       'clayProduction',
       'ironProduction',
       'wheatProduction'
-    );
+    )
+`;
+
+export const insertHeroEffectsQuery = `
+  INSERT INTO effects (tile_id, effect_id, value, type_id, scope_id, source_id, source_specifier)
+  SELECT
+    production.tile_id,
+    production.effect_id,
+    production.value,
+    1 /* base */,
+    2 /* village */,
+    2 /* hero */,
+    0
+  FROM (${heroResourceProduction}) AS production;
+`;
+
+export const updateHeroResourceProductionEffectsQuery = `
+  UPDATE effects
+  SET
+    value = production.value
+  FROM (${heroResourceProduction}) AS production
+  WHERE
+    effects.effect_id = production.effect_id
+    AND effects.tile_id = production.tile_id
+    AND effects.source_id = 2 /* hero */
+    AND effects.source_specifier = 0;
 `;
 
 export const updateHeroVillageEffectsByVillageIdQuery = `

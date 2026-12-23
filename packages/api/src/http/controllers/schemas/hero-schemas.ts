@@ -5,7 +5,6 @@ import {
   heroAuctionHistoryEntryDtoSchema,
   heroAuctionSellListingDtoSchema,
   heroInventoryEntryDtoSchema,
-  heroProductionUpdateDtoSchema,
 } from '@pillage-first/types/dtos/hero';
 import {
   heroResourceToProduceSchema,
@@ -77,12 +76,6 @@ export const getHeroAuctionHistoryEntrySchema = z.strictObject({
   completed_at: heroAuctionHistoryEntryDtoSchema.shape.completedAt,
 });
 
-export const heroResourceProductionRowSchema = z.strictObject({
-  resource_production:
-    heroSchema.shape.selectableAttributes.shape.resourceProduction,
-  tribe: tribeSchema,
-});
-
 export const heroSelectableAttributesRowSchema = z.strictObject({
   id: heroSchema.shape.id,
   tribe: tribeSchema,
@@ -94,19 +87,14 @@ export const heroSelectableAttributesRowSchema = z.strictObject({
   defenceBonus: heroSchema.shape.selectableAttributes.shape.defenceBonus,
 });
 
-export const equippedHeroItemRowSchema = z.strictObject({
-  item_id: heroInventoryEntryDtoSchema.shape.id,
-  amount: heroInventoryEntryDtoSchema.shape.amount,
+export const heroItemAmountSchema = z.strictObject({
+  itemId: numberSchema.int().positive(),
+  amount: numberSchema.int().positive(),
 });
 
 export const heroAdventureVillageRowSchema = z.strictObject({
   health: heroSchema.shape.stats.shape.health,
   isHeroStationedInOwnVillage: coercedBooleanSchema,
   tileId: tileIdSchema,
-  villageId: villageSchema.shape.id,
-});
-
-export const heroVillageRowSchema = z.strictObject({
-  ...heroProductionUpdateDtoSchema.shape,
   villageId: villageSchema.shape.id,
 });

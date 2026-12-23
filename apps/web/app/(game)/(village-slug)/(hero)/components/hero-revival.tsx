@@ -5,6 +5,7 @@ import {
   calculateHeroRevivalCost,
   calculateHeroRevivalTime,
 } from '@pillage-first/game-assets/utils/hero';
+import { OwnedHeroItem } from 'app/(game)/(village-slug)/(hero)/components/owned-hero-item';
 import { useReviveHero } from 'app/(game)/(village-slug)/(hero)/hooks/use-revive-hero';
 import { SectionContent } from 'app/(game)/(village-slug)/components/building-layout';
 import { Countdown } from 'app/(game)/(village-slug)/components/countdown';
@@ -106,6 +107,7 @@ export const HeroRevival = () => {
           <ErrorBag errorBag={errorBag} />
         </div>
       )}
+      <OwnedHeroItem name="REVIVAL_POTION" />
     </SectionContent>
   );
 };

@@ -54,6 +54,8 @@ export const useHero = () => {
 
   const { experience } = hero.stats;
   const isHeroAlive = hero.status.type !== 'dead';
+  const isHeroTravelling =
+    hero.status.type === 'adventure' || hero.status.type === 'travel';
 
   const { mutate: updateHeroAttributes } = useMutation({
     mutationFn: async (attributes: Hero['selectableAttributes']) => {
@@ -104,6 +106,7 @@ export const useHero = () => {
     experience,
     health,
     isHeroAlive,
+    isHeroTravelling,
     updateHeroAttributes,
     updateHeroResourceToProduce,
   };

@@ -1,3 +1,15 @@
+## Version 0.4.93
+
+#### Dec 23, 2026
+
+- [Feature] Added hero inventory. You can now equip your hero, see the bonuses of worn items and use potions, scrolls,
+  books, adventure maps and loyalty seals.
+- [Feature] Revival potions and adventure maps can also be used directly from the Attributes and Adventures tabs.
+- [BugFix] Fixed an issue where your hero couldn't wear boots.
+- [BugFix] Fixed an issue where a revived hero would go back to producing all resources instead of the selected one.
+- [BugFix] Fixed an issue where using multiple experience scrolls at once would only spend one of them.
+- [BugFix] Fixed an issue where your hero could be revived twice at the same time.
+
 ## Version 0.4.92
 
 #### Dec 21, 2026

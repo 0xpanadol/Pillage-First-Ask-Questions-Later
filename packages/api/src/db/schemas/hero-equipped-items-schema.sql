@@ -7,6 +7,7 @@ CREATE TABLE hero_equipped_items
      'head',
      'torso',
      'legs',
+     'boots',
      'right-hand',
      'left-hand',
      'horse',
@@ -14,7 +15,7 @@ CREATE TABLE hero_equipped_items
       )
     ),
   item_id INTEGER NOT NULL,
-  amount INTEGER DEFAULT 1,
+  amount INTEGER NOT NULL DEFAULT 1 CHECK (amount > 0),
 
   PRIMARY KEY (hero_id, slot),
 

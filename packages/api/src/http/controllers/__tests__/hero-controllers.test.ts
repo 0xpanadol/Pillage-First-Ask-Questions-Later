@@ -4,7 +4,7 @@ import {
   getTestVillage,
   prepareTestDatabase,
 } from '@pillage-first/api/testing';
-import { artifacts, silverItem } from '@pillage-first/game-assets/items';
+import { silverItem } from '@pillage-first/game-assets/items';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import {
   createTroopMovementAdventureEventMock,
@@ -14,7 +14,6 @@ import {
 import { effectIdSchema } from '@pillage-first/types/models/effect';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
 import { villageSchema } from '@pillage-first/types/models/village';
-import { insertEffectQuery } from '../../../queries/effect-queries';
 import { insertEvents } from '../../../utils/insert-events';
 import { resolveEvent } from '../../events/resolve-event';
 import {
@@ -787,7 +786,7 @@ describe('hero-controllers', () => {
         database,
         createControllerArgs<'/me/hero/equipped-items', 'patch'>({
           path: { playerId },
-          body: { itemId, slot, amount: 1 },
+          body: { itemId, amount: 1 },
         }),
       );
 
@@ -840,7 +839,7 @@ describe('hero-controllers', () => {
         database,
         createControllerArgs<'/me/hero/equipped-items', 'patch'>({
           path: { playerId },
-          body: { itemId: newItemId, slot, amount: 1 },
+          body: { itemId: newItemId, amount: 1 },
         }),
       );
 
@@ -861,42 +860,6 @@ describe('hero-controllers', () => {
       });
 
       expect(inventoryOld).toBe(1);
-    });
-
-    test('should add effects when equipping an item with effects', async () => {
-      using database = await prepareTestDatabase();
-
-      const heroId = database.selectValue({
-        sql: 'SELECT id FROM heroes WHERE player_id = $player_id',
-        bind: { $player_id: playerId },
-        schema: z.number(),
-      })!;
-
-      const itemId = artifacts[0].id;
-      const slot = 'consumable'; // Using consumable because non-equipable items can't be equipped, but for testing we use a valid slot
-
-      // Seed inventory
-      database.exec({
-        sql: 'INSERT INTO hero_inventory (hero_id, item_id, amount) VALUES ($hero_id, $itemId, 1)',
-        bind: { $hero_id: heroId, $itemId: String(itemId) },
-      });
-
-      equipHeroItem(
-        database,
-        createControllerArgs<'/me/hero/equipped-items', 'patch'>({
-          path: { playerId },
-          body: { itemId, slot, amount: 1 },
-        }),
-      );
-
-      // Verify effects added
-      const effectIds = database.selectValues({
-        sql: "SELECT effect_id FROM effects WHERE source_id = (SELECT id FROM effect_source_ids WHERE source = 'hero') AND source_specifier = $itemId",
-        bind: { $itemId: itemId },
-        schema: z.number(),
-      });
-
-      expect(effectIds.length).toBeGreaterThan(0);
     });
 
     test('should apply helmet experience modifier to gained experience', async () => {
@@ -920,7 +883,7 @@ describe('hero-controllers', () => {
         database,
         createControllerArgs<'/me/hero/equipped-items', 'patch'>({
           path: { playerId },
-          body: { itemId: helmetItemId, slot: 'head', amount: 1 },
+          body: { itemId: helmetItemId, amount: 1 },
         }),
       );
 
@@ -974,7 +937,7 @@ describe('hero-controllers', () => {
         database,
         createControllerArgs<'/me/hero/equipped-items', 'patch'>({
           path: { playerId },
-          body: { itemId, slot: 'legs', amount: 1 },
+          body: { itemId, amount: 1 },
         }),
       );
 
@@ -1012,7 +975,7 @@ describe('hero-controllers', () => {
         schema: z.number(),
       })!;
 
-      const itemId = 1021; // HEALING_POTION
+      const itemId = 1023; // ANIMAL_CAGE
       const slot = 'consumable';
 
       // Seed inventory
@@ -1026,7 +989,7 @@ describe('hero-controllers', () => {
         database,
         createControllerArgs<'/me/hero/equipped-items', 'patch'>({
           path: { playerId },
-          body: { itemId, slot, amount: 5 },
+          body: { itemId, amount: 5 },
         }),
       );
 
@@ -1044,7 +1007,7 @@ describe('hero-controllers', () => {
         database,
         createControllerArgs<'/me/hero/equipped-items', 'patch'>({
           path: { playerId },
-          body: { itemId, slot, amount: 3 },
+          body: { itemId, amount: 3 },
         }),
       );
 
@@ -1111,61 +1074,6 @@ describe('hero-controllers', () => {
       });
 
       expect(inventory).toBe(1);
-    });
-
-    test('should remove effects when unequipping an item', async () => {
-      using database = await prepareTestDatabase();
-
-      const heroId = database.selectValue({
-        sql: 'SELECT id FROM heroes WHERE player_id = $player_id',
-        bind: { $player_id: playerId },
-        schema: z.number(),
-      })!;
-
-      const itemId = 1001;
-      const slot = 'consumable';
-
-      // Seed equipped
-      database.exec({
-        sql: 'INSERT INTO hero_equipped_items (hero_id, slot, item_id, amount) VALUES ($hero_id, $slot, $itemId, 1)',
-        bind: { $hero_id: heroId, $slot: slot, $itemId: itemId },
-      });
-
-      // Seed effects
-      const effectId = database.selectValue({
-        sql: 'SELECT id FROM effect_ids LIMIT 1',
-        schema: z.number(),
-      })!;
-
-      database.exec({
-        sql: insertEffectQuery,
-        bind: {
-          $effect_id: effectId,
-          $value: 1,
-          $type: 'bonus',
-          $scope: 'kingdom',
-          $source: 'hero',
-          $tile_id: null,
-          $source_specifier: itemId,
-        },
-      });
-
-      unequipHeroItem(
-        database,
-        createControllerArgs<'/me/hero/equipped-items/:slot', 'delete'>({
-          context: { playerId },
-          path: { slot },
-        }),
-      );
-
-      // Verify effects removed
-      const effectIds = database.selectValues({
-        sql: "SELECT effect_id FROM effects WHERE source_id = (SELECT id FROM effect_source_ids WHERE source = 'hero') AND source_specifier = $itemId",
-        bind: { $itemId: itemId },
-        schema: z.number(),
-      });
-
-      expect(effectIds).toHaveLength(0);
     });
   });
 

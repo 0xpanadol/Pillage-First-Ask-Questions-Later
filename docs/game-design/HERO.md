@@ -10,3 +10,35 @@ covers implementation details, notes important files, and caveats.
 Each player has a special **Hero** unit. This unit is unique, and only one per player is permitted. Hero is the
 strongest unit in the game, and is also the only unit in the game that brings special bonuses to the village it's
 currently in.
+
+## 3. Items
+
+Items are defined in `packages/game-assets/src/items.ts`. A hero owns items in its **inventory** and wears them in its
+**equipment slots**.
+
+### Equipment
+
+Each item can only be equipped in the slot listed in its definition. Items without a slot (`non-equipable`) can't be
+equipped.
+
+* Wearable items take up the whole slot. Equipping another one returns the previous item to the inventory.
+* The `consumable` slot holds a stack of a single item. Equipping more of the same item adds to the stack.
+* Equipment can't be changed while a hero is travelling.
+
+Bonuses of equipped items are recalculated by `updateHeroEquipmentBonuses` after every change.
+
+### Usable items
+
+Usable items are spent directly from the inventory. Only the amount that has an effect is spent.
+
+| Item              | Effect                                                                   | Requirement                         |
+|-------------------|--------------------------------------------------------------------------|-------------------------------------|
+| Healing potion    | Restores 1 health per potion                                             | Hero is alive and not at full health |
+| Revival potion    | Revives the hero immediately and cancels its revival, if one is underway | Hero is dead                        |
+| Book of Wisdom    | Returns all spent ability points                                         | Hero has spent ability points       |
+| Experience scroll | Grants 10 experience per scroll, increased by experience modifier        | None                                |
+| Adventure map     | Grants 1 adventure point per map                                         | None                                |
+| Loyalty seal      | Restores 1% loyalty per seal to the hero's home village                  | Village loyalty is below 100%       |
+
+Items are equipped and used by `packages/api/src/utils/hero-items.ts`. To add a new usable item, add its effect to
+`heroItemEffects`, its caches to `queryKeysByUsedItem` and its button to `actionByItemName`.

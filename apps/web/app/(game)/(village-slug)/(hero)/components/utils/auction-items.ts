@@ -1,9 +1,6 @@
 import { getItemDefinition } from '@pillage-first/game-assets/utils/items';
-import type {
-  HeroItem,
-  HeroItemRarity,
-  HeroItemSlot,
-} from '@pillage-first/types/models/hero-item';
+import type { HeroItem } from '@pillage-first/types/models/hero-item';
+import { heroItemRarityOrder } from 'app/(game)/(village-slug)/(hero)/components/utils/hero-items';
 
 type HeroItemEntry = {
   id: number;
@@ -15,30 +12,6 @@ type HeroLoadoutEntry = {
 
 export type AuctionWearableOwnershipStatus =
   'owned' | 'better-owned' | 'equipped' | 'better-equipped';
-
-const rarityValueByRarity = {
-  common: 1,
-  uncommon: 2,
-  rare: 3,
-  epic: 4,
-} satisfies Record<HeroItemRarity, number>;
-
-export const isAuctionItemVisible = (
-  itemId: number,
-  auctionFilters: HeroItemSlot[],
-): boolean => {
-  const item = getItemDefinition(itemId);
-
-  if (item.category === 'consumable') {
-    return auctionFilters.includes('consumable');
-  }
-
-  if (item.category === 'artifact') {
-    return auctionFilters.includes('non-equipable');
-  }
-
-  return auctionFilters.includes(item.slot);
-};
 
 export const isAuctionSellableItem = (itemId: number): boolean => {
   const item = getItemDefinition(itemId);
@@ -53,10 +26,10 @@ const isBetterWearableItem = (
   return (
     ownedItem.category === 'wearable' &&
     ownedItem.slot === auctionItem.slot &&
-    (rarityValueByRarity[ownedItem.rarity] >
-      rarityValueByRarity[auctionItem.rarity] ||
-      (rarityValueByRarity[ownedItem.rarity] ===
-        rarityValueByRarity[auctionItem.rarity] &&
+    (heroItemRarityOrder[ownedItem.rarity] >
+      heroItemRarityOrder[auctionItem.rarity] ||
+      (heroItemRarityOrder[ownedItem.rarity] ===
+        heroItemRarityOrder[auctionItem.rarity] &&
         (ownedItem.basePrice ?? 0) > (auctionItem.basePrice ?? 0)))
   );
 };

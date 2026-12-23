@@ -7,18 +7,18 @@ import {
   getHeroHealthAt,
 } from '@pillage-first/game-assets/utils/hero';
 import { getItemDefinition } from '@pillage-first/game-assets/utils/items';
-import { heroInventoryEntryDtoSchema } from '@pillage-first/types/dtos/hero';
-import type { ResourceProductionEffectId } from '@pillage-first/types/models/effect';
 import {
-  type HeroResourceToProduce,
-  heroResourceToProduceSchema,
-  heroSchema,
-} from '@pillage-first/types/models/hero';
-import type { Resource } from '@pillage-first/types/models/resource';
+  heroInventoryEntryDtoSchema,
+  heroProductionUpdateDtoSchema,
+} from '@pillage-first/types/dtos/hero';
+import { heroSchema } from '@pillage-first/types/models/hero';
 import { tribeSchema } from '@pillage-first/types/models/tribe';
+import { villageSchema } from '@pillage-first/types/models/village';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import {
   deleteHeroEffectsQuery,
+  insertHeroEffectsQuery,
+  updateHeroResourceProductionEffectsQuery,
   updateHeroVillageEffectsByVillageIdQuery,
 } from '../queries/effect-queries';
 import {
@@ -26,10 +26,12 @@ import {
   insertHeroItemIntoHeroInventoryByHeroIdQuery,
   selectHeroIdByPlayerIdQuery,
   selectHeroInventoryAmountByHeroIdAndItemIdQuery,
+  selectHeroVillageQuery,
   updateHeroInventoryItemAmountByHeroIdAndItemIdQuery,
   updateHeroVillageByCurrentVillageQuery,
 } from '../queries/hero-queries';
 import { updateResourceSiteResourcesAt } from './resource-site';
+import { addTroops } from './troops';
 import { getVillageTileId } from './village';
 import { numberSchema } from './zod/primitive-schemas';
 
@@ -49,19 +51,10 @@ const equippedItemIdRowSchema = z.strictObject({
   item_id: heroInventoryEntryDtoSchema.shape.id,
 });
 
-const resourceProductionEffectIds = [
-  'woodProduction',
-  'clayProduction',
-  'ironProduction',
-  'wheatProduction',
-] satisfies ResourceProductionEffectId[];
-
-const resourceProductionEffectByResource = {
-  wood: 'woodProduction',
-  clay: 'clayProduction',
-  iron: 'ironProduction',
-  wheat: 'wheatProduction',
-} satisfies Record<Resource, ResourceProductionEffectId>;
+const heroVillageRowSchema = z.strictObject({
+  ...heroProductionUpdateDtoSchema.shape,
+  villageId: villageSchema.shape.id,
+});
 
 const baseHeroSpeed = 6;
 const baseHeroHealthRegeneration = 10;
@@ -74,6 +67,15 @@ export const getHeroIdByPlayerId = (
     sql: selectHeroIdByPlayerIdQuery,
     bind: { $player_id: playerId },
     schema: heroSchema.shape.id,
+  })!;
+};
+
+// Hero's home village. Everything a hero contributes to a village applies to this one.
+export const getHeroVillage = (database: DbFacade, playerId: number) => {
+  return database.selectObject({
+    sql: selectHeroVillageQuery,
+    bind: { $player_id: playerId },
+    schema: heroVillageRowSchema,
   })!;
 };
 
@@ -142,15 +144,6 @@ export const removeHeroInventoryItem = (
       $amount: amount,
     },
   });
-};
-
-const getHeroResourceProductionPerPoint = (tribe: string) => {
-  const isEgyptian = tribe.toLowerCase() === 'egyptians';
-
-  return {
-    shared: isEgyptian ? 12 : 9,
-    focused: isEgyptian ? 40 : 30,
-  };
 };
 
 const getHeroEquipmentBonuses = (database: DbFacade, heroId: number) => {
@@ -324,57 +317,37 @@ export const onHeroDeath = (database: DbFacade, timestamp: number) => {
   });
 };
 
-export const updateHeroResourceProductionEffects = ({
-  database,
-  villageId,
-  tribe,
-  resourceProduction,
-  resourceToProduce,
-}: {
-  database: DbFacade;
-  villageId: number;
-  tribe: string;
-  resourceProduction: number;
-  resourceToProduce: HeroResourceToProduce;
-}): void => {
-  const productionPerPoint = getHeroResourceProductionPerPoint(tribe);
-  const parsedResourceToProduce =
-    heroResourceToProduceSchema.parse(resourceToProduce);
+export const reviveHero = (
+  database: DbFacade,
+  playerId: number,
+  timestamp: number,
+) => {
+  const { villageId, tileId } = getHeroVillage(database, playerId);
 
-  const effects = resourceProductionEffectIds.map((effectId) => ({
-    effectId,
-    value:
-      parsedResourceToProduce === 'shared'
-        ? productionPerPoint.shared * resourceProduction
-        : resourceProductionEffectByResource[parsedResourceToProduce] ===
-            effectId
-          ? productionPerPoint.focused * resourceProduction
-          : 0,
-  }));
+  updateResourceSiteResourcesAt(database, tileId, timestamp);
 
   database.exec({
-    sql: `
-      UPDATE effects
-      SET
-        value = json_extract(effect.value, '$.value')
-      FROM
-        json_each($effects) AS effect
-        JOIN effect_ids
-          ON effect_ids.effect = json_extract(effect.value, '$.effectId')
-      WHERE
-        effects.effect_id = effect_ids.id
-        AND effects.source_id = (
-          SELECT id FROM effect_source_ids WHERE source = 'hero'
-        )
-        AND effects.source_specifier = 0
-        AND effects.tile_id = (
-          SELECT tile_id FROM villages WHERE id = $village_id
-        );
-    `,
-    bind: {
-      $effects: JSON.stringify(effects),
-      $village_id: villageId,
-    },
+    sql: 'UPDATE heroes SET health = 100, next_health_regeneration_at = NULL WHERE player_id = $player_id;',
+    bind: { $player_id: playerId },
+  });
+
+  database.exec({
+    sql: insertHeroEffectsQuery,
+    bind: { $player_id: playerId },
+  });
+
+  addTroops(database, tileId, tileId, { HERO: 1 });
+
+  return { villageId, tileId };
+};
+
+export const updateHeroResourceProductionEffects = (
+  database: DbFacade,
+  playerId: number,
+): void => {
+  database.exec({
+    sql: updateHeroResourceProductionEffectsQuery,
+    bind: { $player_id: playerId },
   });
 };
 

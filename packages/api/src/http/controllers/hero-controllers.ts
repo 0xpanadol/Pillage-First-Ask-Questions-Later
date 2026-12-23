@@ -3,7 +3,6 @@ import {
   calculateHeroAttributePoints,
   calculateHeroLevel,
 } from '@pillage-first/game-assets/utils/hero';
-import { getItemDefinition } from '@pillage-first/game-assets/utils/items';
 import {
   heroInventoryEntryDtoSchema,
   heroLoadoutEntryDtoSchema,
@@ -16,19 +15,16 @@ import {
 import { heroAdventuresSchema } from '@pillage-first/types/models/hero-adventures';
 import { heroLoadoutSlotSchema } from '@pillage-first/types/models/hero-loadout';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
-import { tribeSchema } from '@pillage-first/types/models/tribe';
-import { villageSchema } from '@pillage-first/types/models/village';
 import { getPlayerHeroAdventureStateAt } from '../../utils/adventures';
 import { createEvents } from '../../utils/create-event';
 import {
-  getHeroHealthStateAt,
-  getNextHeroHealthRegenerationAt,
+  getHeroVillage,
   updateHeroEquipmentBonuses,
   updateHeroResourceProductionEffects,
 } from '../../utils/hero';
 import { syncHeroAuctionState } from '../../utils/hero-auctions';
+import { consumeItem, equipItem, unequipItem } from '../../utils/hero-items';
 import { updateResourceSiteResourcesAt } from '../../utils/resource-site';
-import { getVillageTileId } from '../../utils/village';
 import { numberSchema } from '../../utils/zod/primitive-schemas';
 import { createController } from '../controller';
 import {
@@ -37,14 +33,12 @@ import {
   mapHeroLoadoutEntry,
 } from './mappers/hero-mapper';
 import {
-  equippedHeroItemRowSchema,
   getHeroInventorySchema,
   getHeroLoadoutSchema,
   getHeroSchema,
   heroAdventureVillageRowSchema,
-  heroResourceProductionRowSchema,
+  heroItemAmountSchema,
   heroSelectableAttributesRowSchema,
-  heroVillageRowSchema,
 } from './schemas/hero-schemas';
 
 export const getHero = createController('/me/hero', {
@@ -250,16 +244,7 @@ export const changeHeroAttributes = createController(
     context: { playerId },
     body: { attackPower, resourceProduction, attackBonus, defenceBonus },
   }) => {
-    const { villageId, tileId, villageSlug } = database.selectObject({
-      sql: `
-        SELECT v.id AS villageId, v.tile_id AS tileId, v.slug AS villageSlug
-        FROM heroes h
-        JOIN villages v ON v.id = h.village_id
-        WHERE h.player_id = $player_id
-      `,
-      bind: { $player_id: playerId },
-      schema: heroVillageRowSchema,
-    })!;
+    const { tileId, villageSlug } = getHeroVillage(database, playerId);
 
     database.transaction(() => {
       const hero = database.selectObject({
@@ -346,19 +331,7 @@ export const changeHeroAttributes = createController(
 
       updateHeroEquipmentBonuses(database, hero.id);
 
-      const resourceToProduce = database.selectValue({
-        sql: 'SELECT resource_to_produce FROM heroes WHERE player_id = $player_id',
-        bind: { $player_id: playerId },
-        schema: heroResourceToProduceSchema,
-      })!;
-
-      updateHeroResourceProductionEffects({
-        database,
-        villageId,
-        tribe: hero.tribe,
-        resourceProduction,
-        resourceToProduce,
-      });
+      updateHeroResourceProductionEffects(database, playerId);
     });
 
     return { tileId, villageSlug };
@@ -376,16 +349,7 @@ export const changeHeroResourceToProduce = createController(
     response: heroProductionUpdateDtoSchema,
   },
 )(({ database, context: { playerId }, body: { resource } }) => {
-  const { villageId, tileId, villageSlug } = database.selectObject({
-    sql: `
-      SELECT v.id AS villageId, v.tile_id AS tileId, v.slug AS villageSlug
-      FROM heroes h
-      JOIN villages v ON v.id = h.village_id
-      WHERE h.player_id = $player_id
-    `,
-    bind: { $player_id: playerId },
-    schema: heroVillageRowSchema,
-  })!;
+  const { tileId, villageSlug } = getHeroVillage(database, playerId);
 
   database.transaction(() => {
     database.exec({
@@ -402,30 +366,9 @@ export const changeHeroResourceToProduce = createController(
       },
     });
 
-    const hero = database.selectObject({
-      sql: `
-        SELECT hsa.resource_production, ti.tribe
-        FROM
-          hero_selectable_attributes hsa
-            JOIN heroes h ON hsa.hero_id = h.id
-            JOIN players p ON h.player_id = p.id
-            JOIN tribe_ids ti ON p.tribe_id = ti.id
-        WHERE
-          p.id = $player_id
-      `,
-      bind: { $player_id: playerId },
-      schema: heroResourceProductionRowSchema,
-    })!;
-
     updateResourceSiteResourcesAt(database, tileId, Date.now());
 
-    updateHeroResourceProductionEffects({
-      database,
-      villageId,
-      tribe: hero.tribe,
-      resourceProduction: hero.resource_production,
-      resourceToProduce: resource,
-    });
+    updateHeroResourceProductionEffects(database, playerId);
   });
 
   return { tileId, villageSlug };
@@ -436,151 +379,11 @@ export const equipHeroItem = createController(
   'patch',
   {
     summary: 'Equip hero item',
-    requestBody: z.strictObject({
-      itemId: numberSchema,
-      slot: heroLoadoutSlotSchema,
-      amount: numberSchema,
-    }),
+    requestBody: heroItemAmountSchema,
   },
-)(({ database, context: { playerId }, body: { itemId, slot, amount } }) => {
+)(({ database, context: { playerId }, body: { itemId, amount } }) => {
   database.transaction(() => {
-    const heroId = database.selectValue({
-      sql: 'SELECT id FROM heroes WHERE player_id = $player_id',
-      bind: { $player_id: playerId },
-      schema: heroSchema.shape.id,
-    })!;
-
-    // 1. Get currently equipped item in this slot (if any)
-    const currentlyEquipped = database.selectObject({
-      sql: 'SELECT item_id, amount FROM hero_equipped_items WHERE hero_id = $hero_id AND slot = $slot',
-      bind: { $hero_id: heroId, $slot: slot },
-      schema: equippedHeroItemRowSchema,
-    });
-
-    if (currentlyEquipped && currentlyEquipped.item_id !== itemId) {
-      // If a DIFFERENT item is there, move it back to inventory
-      database.exec({
-        sql: `
-          INSERT INTO
-            hero_inventory (hero_id, item_id, amount)
-          VALUES
-            ($hero_id, $equippedItemId, $equippedAmount)
-          ON CONFLICT(hero_id, item_id) DO UPDATE SET
-            amount = amount + EXCLUDED.amount
-        `,
-        bind: {
-          $hero_id: heroId,
-          $equippedItemId: String(currentlyEquipped.item_id),
-          $equippedAmount: currentlyEquipped.amount,
-        },
-      });
-
-      // Remove effects of replaced item
-      database.exec({
-        sql: "DELETE FROM effects WHERE source_specifier = $itemId AND source_id = (SELECT id FROM effect_source_ids WHERE source = 'hero')",
-        bind: { $itemId: currentlyEquipped.item_id },
-      });
-
-      // Remove from equipped
-      database.exec({
-        sql: 'DELETE FROM hero_equipped_items WHERE hero_id = $hero_id AND slot = $slot',
-        bind: { $hero_id: heroId, $slot: slot },
-      });
-    }
-
-    // 2. Remove new item from inventory
-    database.exec({
-      sql: `
-        DELETE
-        FROM
-          hero_inventory
-        WHERE
-          hero_id = $hero_id
-          AND item_id = $itemId
-          AND amount = $amount
-      `,
-      bind: { $hero_id: heroId, $itemId: itemId, $amount: amount },
-    });
-
-    database.exec({
-      sql: `
-        UPDATE hero_inventory
-        SET
-          amount = amount - $amount
-        WHERE
-          hero_id = $hero_id
-          AND item_id = $itemId
-          AND amount > $amount
-      `,
-      bind: { $hero_id: heroId, $itemId: itemId, $amount: amount },
-    });
-
-    // 3. Equip the new item
-    database.exec({
-      sql: `
-        INSERT INTO
-          hero_equipped_items (hero_id, slot, item_id, amount)
-        VALUES
-          ($hero_id, $slot, $itemId, $amount)
-        ON CONFLICT(hero_id, slot) DO UPDATE SET
-          amount = amount + EXCLUDED.amount
-      `,
-      bind: { $hero_id: heroId, $slot: slot, $itemId: itemId, $amount: amount },
-    });
-
-    // 4. Handle effects of newly equipped item
-    const itemDef = getItemDefinition(itemId);
-
-    if (itemDef.effects) {
-      const tileId = database.selectValue({
-        sql: 'SELECT tile_id FROM villages WHERE player_id = $player_id LIMIT 1',
-        bind: { $player_id: playerId },
-        schema: villageSchema.shape.tileId,
-      });
-
-      database.exec({
-        sql: `
-          INSERT INTO effects (
-            effect_id,
-            value,
-            type_id,
-            scope_id,
-            source_id,
-            tile_id,
-            source_specifier
-          )
-          SELECT
-            effect_ids.id,
-            json_extract(effect.value, '$.value'),
-            effect_type_ids.id,
-            effect_scope_ids.id,
-            effect_source_ids.id,
-            CASE
-              WHEN json_extract(effect.value, '$.scope') = 'village'
-                THEN $tile_id
-              ELSE NULL
-            END,
-            $source_specifier
-          FROM
-            json_each($effects) AS effect
-            JOIN effect_ids
-              ON effect_ids.effect = json_extract(effect.value, '$.id')
-            JOIN effect_type_ids
-              ON effect_type_ids.type = json_extract(effect.value, '$.type')
-            JOIN effect_scope_ids
-              ON effect_scope_ids.scope = json_extract(effect.value, '$.scope')
-            JOIN effect_source_ids
-              ON effect_source_ids.source = 'hero';
-        `,
-        bind: {
-          $effects: JSON.stringify(itemDef.effects),
-          $tile_id: tileId ?? null,
-          $source_specifier: itemId,
-        },
-      });
-    }
-
-    updateHeroEquipmentBonuses(database, heroId);
+    equipItem(database, playerId, itemId, amount);
   });
 });
 
@@ -597,211 +400,15 @@ export const unequipHeroItem = createController(
   },
 )(({ database, context: { playerId }, path: { slot } }) => {
   database.transaction(() => {
-    const heroId = database.selectValue({
-      sql: 'SELECT id FROM heroes WHERE player_id = $player_id',
-      bind: { $player_id: playerId },
-      schema: heroSchema.shape.id,
-    })!;
-
-    const equipped = database.selectObject({
-      sql: 'SELECT item_id, amount FROM hero_equipped_items WHERE hero_id = $hero_id AND slot = $slot',
-      bind: { $hero_id: heroId, $slot: slot },
-      schema: equippedHeroItemRowSchema,
-    });
-
-    if (equipped) {
-      // Move to inventory
-      database.exec({
-        sql: `
-          INSERT INTO
-            hero_inventory (hero_id, item_id, amount)
-          VALUES
-            ($hero_id, $itemId, $amount)
-          ON CONFLICT(hero_id, item_id) DO UPDATE SET
-            amount = amount + EXCLUDED.amount
-        `,
-        bind: {
-          $hero_id: heroId,
-          $itemId: equipped.item_id,
-          $amount: equipped.amount,
-        },
-      });
-
-      // Remove effects
-      database.exec({
-        sql: "DELETE FROM effects WHERE source_specifier = $itemId AND source_id = (SELECT id FROM effect_source_ids WHERE source = 'hero')",
-        bind: { $itemId: equipped.item_id },
-      });
-
-      // Remove from equipped
-      database.exec({
-        sql: 'DELETE FROM hero_equipped_items WHERE hero_id = $hero_id AND slot = $slot',
-        bind: { $hero_id: heroId, $slot: slot },
-      });
-
-      updateHeroEquipmentBonuses(database, heroId);
-    }
+    unequipItem(database, playerId, slot);
   });
 });
 
 export const useHeroItem = createController('/me/hero/item', 'post', {
   summary: 'Use hero item',
-  requestBody: z.strictObject({
-    itemId: numberSchema,
-    amount: numberSchema,
-  }),
+  requestBody: heroItemAmountSchema,
 })(({ database, context: { playerId }, body: { itemId, amount } }) => {
   database.transaction(() => {
-    const heroId = database.selectValue({
-      sql: 'SELECT id FROM heroes WHERE player_id = $player_id',
-      bind: { $player_id: playerId },
-      schema: heroSchema.shape.id,
-    })!;
-
-    // Check inventory
-    const inventoryAmount =
-      database.selectValue({
-        sql: 'SELECT amount FROM hero_inventory WHERE hero_id = $hero_id AND item_id = $itemId',
-        bind: { $hero_id: heroId, $itemId: itemId },
-        schema: heroInventoryEntryDtoSchema.shape.amount,
-      }) ?? 0;
-
-    if (inventoryAmount < amount) {
-      throw new Error('Not enough items in inventory');
-    }
-
-    let itemsToUse = amount;
-
-    if (itemId === 1021) {
-      // HEALING_POTION
-      const now = Date.now();
-      const { health, nextHealthRegenerationAt, interval } =
-        getHeroHealthStateAt(database, heroId, now);
-
-      const healthNeeded = 100 - health;
-
-      if (healthNeeded <= 0) {
-        return; // Already at full health
-      }
-
-      itemsToUse = Math.min(amount, healthNeeded);
-      const nextHealth = health + itemsToUse;
-
-      database.exec({
-        sql: 'UPDATE heroes SET health = $health, next_health_regeneration_at = $next_at WHERE id = $hero_id',
-        bind: {
-          $hero_id: heroId,
-          $health: nextHealth,
-          $next_at: getNextHeroHealthRegenerationAt(
-            nextHealth,
-            nextHealthRegenerationAt,
-            interval,
-            now,
-          ),
-        },
-      });
-    } else if (itemId === 1022) {
-      // BOOK_OF_WISDOM
-      itemsToUse = 1;
-
-      const hero = database.selectValue({
-        sql: `
-          SELECT ti.tribe
-          FROM
-            heroes h
-              JOIN players p ON h.player_id = p.id
-              JOIN tribe_ids ti ON p.tribe_id = ti.id
-          WHERE
-            h.id = $hero_id
-        `,
-        bind: { $hero_id: heroId },
-        schema: tribeSchema,
-      })!;
-
-      const initialStrength = hero.toLowerCase() === 'romans' ? 100 : 80;
-
-      const villageId = database.selectValue({
-        sql: 'SELECT village_id FROM heroes WHERE player_id = $player_id',
-        bind: { $player_id: playerId },
-        schema: heroSchema.shape.villageId,
-      })!;
-
-      updateResourceSiteResourcesAt(
-        database,
-        getVillageTileId(database, villageId),
-        Date.now(),
-      );
-
-      database.exec({
-        sql: `
-          UPDATE hero_selectable_attributes
-          SET
-            attack_power = 0,
-            resource_production = 0,
-            attack_bonus = 0,
-            defence_bonus = 0
-          WHERE
-            hero_id = $hero_id
-        `,
-        bind: { $hero_id: heroId },
-      });
-
-      database.exec({
-        sql: `
-          UPDATE heroes
-          SET
-            base_attack_power = $initialStrength,
-            attack_bonus = 0,
-            defence_bonus = 0
-          WHERE
-            id = $hero_id
-        `,
-        bind: { $hero_id: heroId, $initialStrength: initialStrength },
-      });
-
-      updateHeroEquipmentBonuses(database, heroId);
-
-      updateHeroResourceProductionEffects({
-        database,
-        villageId,
-        tribe: hero,
-        resourceProduction: 0,
-        resourceToProduce: 'shared',
-      });
-    } else if (itemId === 1030) {
-      // EXPERIENCE_SCROLL
-      itemsToUse = 1;
-      const experienceToAdd = 10 * amount; // 10 experience per scroll
-
-      database.exec({
-        sql: `
-          UPDATE heroes
-          SET
-            experience = experience + CAST(ROUND($experienceToAdd * (1 + experience_modifier / 100.0)) AS INTEGER)
-          WHERE
-            id = $hero_id
-        `,
-        bind: { $hero_id: heroId, $experienceToAdd: experienceToAdd },
-      });
-    } else {
-      throw new Error('Item effect not implemented');
-    }
-
-    // Remove used items from inventory
-    if (inventoryAmount === itemsToUse) {
-      database.exec({
-        sql: 'DELETE FROM hero_inventory WHERE hero_id = $hero_id AND item_id = $itemId',
-        bind: { $hero_id: heroId, $itemId: String(itemId) },
-      });
-    } else {
-      database.exec({
-        sql: 'UPDATE hero_inventory SET amount = amount - $itemsUsed WHERE hero_id = $hero_id AND item_id = $itemId',
-        bind: {
-          $hero_id: heroId,
-          $itemId: String(itemId),
-          $itemsUsed: itemsToUse,
-        },
-      });
-    }
+    consumeItem(database, playerId, itemId, amount, Date.now());
   });
 });
