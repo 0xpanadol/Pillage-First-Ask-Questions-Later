@@ -1,46 +1,28 @@
 import { clsx } from 'clsx';
-import { Suspense, use, useMemo } from 'react';
+import { type PropsWithChildren, Suspense, use, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { TbShieldCheck } from 'react-icons/tb';
 import { Link } from 'react-router';
 import type { TroopMovementCategory } from '@pillage-first/types/dtos/troop-movement';
 import { Countdown } from 'app/(game)/(village-slug)/components/countdown';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { useCountdown } from 'app/(game)/(village-slug)/hooks/use-countdown';
 import { useEventsByType } from 'app/(game)/(village-slug)/hooks/use-events-by-type';
 import { useGameLayoutState } from 'app/(game)/(village-slug)/hooks/use-game-layout-state';
+import { useGameplaySettings } from 'app/(game)/(village-slug)/hooks/use-gameplay-settings';
 import { useVillageTroopMovementStats } from 'app/(game)/(village-slug)/hooks/use-village-troop-movement-stats';
 import { GameLayoutContext } from 'app/(game)/(village-slug)/providers/game-layout-context';
 import { Icon } from 'app/components/icon';
 import { Separator } from 'app/components/ui/separator';
 
-type TroopMovementProps = {
-  type: TroopMovementCategory | 'huntingParty' | 'gatheringTrip';
-  count: number;
-  earliestResolvesAt: number;
+type SidebarBadgeProps = PropsWithChildren<{
   href?: string;
-};
+}>;
 
-const TroopMovement = ({
-  type,
-  count,
-  earliestResolvesAt,
-  href,
-}: TroopMovementProps) => {
+const SidebarBadge = ({ href, children }: SidebarBadgeProps) => {
   const content = (
     <div className="inline-flex gap-1 bg-background border-2 border-l-0 items-center rounded-r-xs border-white/80 dark:border-border/80 py-0.5 px-2 lg:py-1 shadow-sm font-semibold text-xs lg:text-base transition-colors">
-      <span className="inline-flex gap-2 min-w-16">
-        <Icon
-          type={type}
-          shouldShowTooltip={false}
-          className={clsx(
-            'size-4 lg:size-6',
-            type === 'offensiveMovementIncoming' && 'animate-scale-pulse',
-          )}
-        />
-        <Countdown endsAt={earliestResolvesAt} />
-      </span>
-      <Separator orientation="vertical" />
-      <span className="inline-flex min-w-4 lg:min-w-6 justify-end">
-        {count > 9 ? '9+' : count}
-      </span>
+      {children}
     </div>
   );
 
@@ -56,6 +38,70 @@ const TroopMovement = ({
   }
 
   return content;
+};
+
+type TroopMovementProps = {
+  type: TroopMovementCategory | 'huntingParty' | 'gatheringTrip';
+  count: number;
+  earliestResolvesAt: number;
+  href?: string;
+};
+
+const TroopMovement = ({
+  type,
+  count,
+  earliestResolvesAt,
+  href,
+}: TroopMovementProps) => {
+  return (
+    <SidebarBadge href={href}>
+      <span className="inline-flex gap-2 min-w-16">
+        <Icon
+          type={type}
+          shouldShowTooltip={false}
+          className={clsx(
+            'size-4 lg:size-6',
+            type === 'offensiveMovementIncoming' && 'animate-scale-pulse',
+          )}
+        />
+        <Countdown endsAt={earliestResolvesAt} />
+      </span>
+      <Separator orientation="vertical" />
+      <span className="inline-flex min-w-4 lg:min-w-6 justify-end">
+        {count > 9 ? '9+' : count}
+      </span>
+    </SidebarBadge>
+  );
+};
+
+const BeginnersProtection = () => {
+  const { t } = useTranslation();
+  const {
+    gameplaySettings: { npcAggression, protectionEndsAt },
+  } = useGameplaySettings();
+  const currentTime = useCountdown();
+
+  // Nobody needs protection from peaceful players.
+  if (npcAggression === 'peaceful' || currentTime >= protectionEndsAt) {
+    return null;
+  }
+
+  return (
+    <SidebarBadge href="preferences?tab=gameplay">
+      <span
+        className="inline-flex gap-2 min-w-16"
+        data-tooltip-id="general-tooltip"
+        data-tooltip-content={t("Beginner's protection")}
+      >
+        <TbShieldCheck
+          aria-label={t("Beginner's protection")}
+          className="size-4 lg:size-6 text-sky-600"
+          role="img"
+        />
+        <Countdown endsAt={protectionEndsAt} />
+      </span>
+    </SidebarBadge>
+  );
 };
 
 const HuntersLodgeHuntMovement = () => {
@@ -150,6 +196,7 @@ const TroopMovementsContent = () => {
         'flex flex-col gap-1 lg:gap-2 fixed left-safe lg:top-40 z-20 transition-[left,top] ease-out',
       )}
     >
+      <BeginnersProtection />
       {findNewVillage && (
         <TroopMovement
           {...findNewVillage}

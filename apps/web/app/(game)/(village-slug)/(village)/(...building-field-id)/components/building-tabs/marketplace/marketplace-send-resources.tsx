@@ -16,7 +16,11 @@ export const MarketplaceSendResources = () => {
       <SectionContent>
         <Bookmark tab="send-resources" />
         <InformationPopover ariaLabel={t('Send resources')}>
-          <Text>{t('Transfer resources between your villages.')}</Text>
+          <Text>
+            {t(
+              'Transfer resources between your villages. To send a gift to another player, select their village on the map.',
+            )}
+          </Text>
         </InformationPopover>
         <Text as="h2">{t('Send resources')}</Text>
       </SectionContent>

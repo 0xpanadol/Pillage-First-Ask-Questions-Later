@@ -1,4 +1,6 @@
+import { DEFAULT_NPC_AGGRESSION } from '@pillage-first/game-assets/npc';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
+import type { EditableGameplaySettings } from '@pillage-first/types/models/gameplay-settings';
 import type { Server } from '@pillage-first/types/models/server';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import createBuildingDataIndexes from '../indexes/building-data-indexes.sql?raw';
@@ -30,6 +32,7 @@ import createFactionReputationTable from '../schemas/faction-reputation-schema.s
 import createFarmListTilesTable from '../schemas/farm-list-tiles-schema.sql?raw';
 import createFarmListsTable from '../schemas/farm-lists-schema.sql?raw';
 import createFiltersTable from '../schemas/filters-schema.sql?raw';
+import createGameplaySettingsTable from '../schemas/gameplay-settings-schema.sql?raw';
 import createGatherersHutExpeditionsTable from '../schemas/gatherers-hut-expeditions-schema.sql?raw';
 import createGatheringExpeditionReportUnitsTable from '../schemas/gathering-expedition-report-units-schema.sql?raw';
 import createGatheringExpeditionReportsTable from '../schemas/gathering-expedition-reports-schema.sql?raw';
@@ -118,6 +121,7 @@ import { eventsSeeder } from '../seeders/events-seeder';
 import { factionIdsSeeder } from '../seeders/faction-ids-seeder';
 import { factionReputationSeeder } from '../seeders/faction-reputation-seeder';
 import { filtersSeeder } from '../seeders/filters-seeder';
+import { gameplaySettingsSeeder } from '../seeders/gameplay-settings-seeder';
 import { gatherersHutExpeditionsSeeder } from '../seeders/gatherers-hut-expeditions-seeder';
 import { heroAdventuresSeeder } from '../seeders/hero-adventures-seeder';
 import { heroSeeder } from '../seeders/hero-seeder';
@@ -151,10 +155,18 @@ import { setupGlobalWriteTriggers } from '../triggers/global-write-triggers';
 import { setupHistoryTriggers } from '../triggers/history-triggers';
 import createReportRetentionTriggers from '../triggers/report-retention-triggers.sql?raw';
 
+type MigrateAndSeedOptions = {
+  gameplaySettings?: EditableGameplaySettings;
+  onProgress?: () => void;
+};
+
 export const migrateAndSeed = (
   database: DbFacade,
   server: Server,
-  onProgress?: () => void,
+  {
+    gameplaySettings = { npcAggression: DEFAULT_NPC_AGGRESSION },
+    onProgress,
+  }: MigrateAndSeedOptions = {},
 ): void => {
   database.transaction((db) => {
     // Lookup tables
@@ -214,6 +226,10 @@ export const migrateAndSeed = (
     // Server
     db.execMulti({ sql: createServersTable });
     serverSeeder(db, server);
+
+    // Gameplay settings
+    db.execMulti({ sql: createGameplaySettingsTable });
+    gameplaySettingsSeeder(db, server, gameplaySettings);
 
     // Map filters
     db.execMulti({ sql: createMapFiltersTable });

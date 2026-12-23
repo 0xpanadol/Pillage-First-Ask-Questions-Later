@@ -1,5 +1,6 @@
 import type { OpfsSAHPoolDatabase, SAHPoolUtil } from '@sqlite.org/sqlite-wasm';
 import { migrateAndSeed } from '@pillage-first/api/db';
+import type { EditableGameplaySettings } from '@pillage-first/types/models/gameplay-settings';
 import type { Server } from '@pillage-first/types/models/server';
 import { env } from '@pillage-first/utils/env';
 import {
@@ -11,6 +12,7 @@ import { encodeAppVersionToDatabaseUserVersion } from '@pillage-first/utils/vers
 
 export type CreateNewGameWorldWorkerPayload = {
   server: Server;
+  gameplaySettings: EditableGameplaySettings;
   port: MessagePort;
 };
 
@@ -34,7 +36,7 @@ let dbFacade: DbFacade | null = null;
 globalThis.addEventListener(
   'message',
   async (event: MessageEvent<CreateNewGameWorldWorkerPayload>) => {
-    const { server, port } = event.data;
+    const { server, gameplaySettings, port } = event.data;
 
     try {
       const { default: sqlite3InitModule } = await import(
@@ -68,10 +70,13 @@ globalThis.addEventListener(
         `,
       });
 
-      migrateAndSeed(dbFacade, server, () => {
-        port.postMessage({
-          type: 'progress',
-        } satisfies CreateNewGameWorldWorkerResponse);
+      migrateAndSeed(dbFacade, server, {
+        gameplaySettings,
+        onProgress: () => {
+          port.postMessage({
+            type: 'progress',
+          } satisfies CreateNewGameWorldWorkerResponse);
+        },
       });
 
       port.postMessage({

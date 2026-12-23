@@ -2,7 +2,9 @@ import { describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import {
   createTestVillage,
+  getTestVillage,
   prepareTestDatabase,
+  setTestIdleTroops,
 } from '@pillage-first/api/testing';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import { calculateUnitUpgradeCostForLevel } from '@pillage-first/game-assets/utils/units';
@@ -18,6 +20,7 @@ import { villageSchema } from '@pillage-first/types/models/village';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { selectEventByIdQuery } from '../../../queries/event-queries';
 import { updateResourceSiteResourcesByTileIdToValuesQuery } from '../../../queries/resource-site-queries';
+import { NPC_ID } from '../../../utils/__tests__/battle-helpers';
 import { insertEventFixture } from '../../../utils/__tests__/event-resolver-helpers';
 import { insertEvents } from '../../../utils/insert-events';
 import { insertScheduledBuildingUpgrade } from '../../../utils/scheduled-building-upgrades';
@@ -25,6 +28,7 @@ import {
   cancelConstructionEvent,
   cancelDemolitionEvent,
   cancelUnitImprovementEvent,
+  createNewEvents,
   getVillageEvents,
   getVillageEventsByType,
 } from '../event-controllers';
@@ -38,6 +42,59 @@ const getVillageTileId = (database: DbFacade, villageId: number) =>
   })!;
 
 describe('event-controllers', () => {
+  test('createNewEvents should only accept villages of the player', async () => {
+    using database = await prepareTestDatabase();
+
+    const home = getTestVillage(database);
+    const npcVillage = createTestVillage(database, 'Npc village', {
+      playerId: NPC_ID,
+    });
+
+    const attackFrom = ({ id, tileId }: typeof npcVillage) => {
+      setTestIdleTroops(database, 'PHALANX', 1, tileId);
+      createNewEvents(
+        database,
+        createControllerArgs<'/events', 'post'>({
+          body: {
+            type: 'troopMovementRaid',
+            villageId: id,
+            originTileId: tileId,
+            targetTileId: id === home.id ? npcVillage.tileId : home.tileId,
+            troops: { PHALANX: 1 },
+          },
+        }),
+      );
+    };
+
+    expect(() => {
+      attackFrom(npcVillage);
+    }).toThrow('Village does not belong to player');
+
+    attackFrom(home);
+
+    expect(
+      getVillageEventsByType(
+        database,
+        createControllerArgs<'/villages/:villageId/events/:eventType'>({
+          path: { villageId: home.id, eventType: 'troopMovementRaid' },
+        }),
+      ),
+    ).toHaveLength(1);
+  });
+
+  test('createNewEvents should reject events of the game world', async () => {
+    using database = await prepareTestDatabase();
+
+    expect(() => {
+      createNewEvents(
+        database,
+        createControllerArgs<'/events', 'post'>({
+          body: { type: 'npcActivity', villageId: null },
+        }),
+      );
+    }).toThrow('Village does not belong to player');
+  });
+
   test('getVillageEvents should return events for a village', async () => {
     using database = await prepareTestDatabase();
 

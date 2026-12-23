@@ -14,6 +14,7 @@ import {
   getDeveloperSettings,
   incrementHeroAdventurePoints,
   killHero,
+  launchNpcAttack,
   levelUpHero,
   spawnHeroItem,
   updateDeveloperSettings,
@@ -41,6 +42,10 @@ import {
   updateFarmList,
 } from './controllers/farm-list-controllers';
 import { getFilters, updateFilters } from './controllers/filter-controllers';
+import {
+  getGameplaySettings,
+  updateGameplaySettings,
+} from './controllers/gameplay-settings-controllers';
 import {
   buyHeroAuctionListing,
   getHeroAuctionBuyListings,
@@ -173,6 +178,7 @@ export const apiRoutes = [
   // Developer Tools
   createRoute(getDeveloperSettings),
   createRoute(updateDeveloperSettings),
+  createRoute(launchNpcAttack),
   createRoute(updateVillageResources),
   createRoute(adjustCulturePoints),
   createRoute(spawnHeroItem),
@@ -228,6 +234,10 @@ export const apiRoutes = [
   createRoute(cloneFarmList),
   createRoute(removeTileFromFarmList),
   createRoute(removeTileFromAllPlayerFarmLists),
+
+  // Gameplay settings
+  createRoute(getGameplaySettings),
+  createRoute(updateGameplaySettings),
 
   // Preferences
   createRoute(getPreferences),

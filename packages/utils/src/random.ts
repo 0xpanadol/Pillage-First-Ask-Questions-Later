@@ -19,6 +19,29 @@ export const randomArrayElement = <T>(array: T[]): T => {
   return array[Math.floor(Math.random() * array.length)];
 };
 
+export const randomWeightedArrayElement = <T>(
+  array: T[],
+  getWeight: (element: T) => number,
+): T | undefined => {
+  let totalWeight = 0;
+
+  for (const element of array) {
+    totalWeight += getWeight(element);
+  }
+
+  let remainingWeight = Math.random() * totalWeight;
+
+  for (const element of array) {
+    remainingWeight -= getWeight(element);
+
+    if (remainingWeight < 0) {
+      return element;
+    }
+  }
+
+  return array.at(-1);
+};
+
 export const seededShuffle = <T>(prng: PRNGFunction, array: T[]): T[] => {
   const result = [...array];
 

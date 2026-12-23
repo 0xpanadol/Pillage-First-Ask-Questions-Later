@@ -16,6 +16,7 @@ import {
 import { resourcesSchema } from '@pillage-first/types/models/resource';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
 import { selectVillageMerchantStatsByVillageIdQuery } from '../../../../queries/marketplace-queries';
+import { NPC_ID } from '../../../../utils/__tests__/battle-helpers';
 import {
   getCreationRules,
   getDatabaseChangeCount,
@@ -110,26 +111,48 @@ describe('creation validation', () => {
     event.targetVillageId = -1;
     expect(
       getCreationRules(database, event).validate(Date.now()),
-    ).toStrictEqual([
-      'Target village does not exist or does not belong to player',
-    ]);
+    ).toStrictEqual(['Target village does not exist']);
   });
 
-  test('rejects a transfer to another player’s village', async () => {
+  test('allows gifts between the player and NPC players', async () => {
     using database = await prepareTestDatabase();
 
-    const playerId = database.selectValue({
-      sql: 'SELECT id FROM players WHERE id != $player_id LIMIT 1;',
-      bind: { $player_id: PLAYER_ID },
-      schema: z.number(),
-    })!;
-    const event = createOutgoingTransfer(database, playerId);
+    const event = createOutgoingTransfer(database, NPC_ID);
+    const gift = {
+      ...event,
+      villageId: event.targetVillageId,
+      originTileId: event.targetTileId,
+      targetVillageId: event.villageId,
+      targetTileId: event.originTileId,
+    };
+
+    setTestBuildingLevel(database, gift.villageId, 'MARKETPLACE', 1, 32);
 
     expect(
       getCreationRules(database, event).validate(Date.now()),
-    ).toStrictEqual([
-      'Target village does not exist or does not belong to player',
-    ]);
+    ).toStrictEqual([]);
+    expect(getCreationRules(database, gift).validate(Date.now())).toStrictEqual(
+      [],
+    );
+  });
+
+  test('rejects a transfer between NPC players', async () => {
+    using database = await prepareTestDatabase();
+
+    const event = createOutgoingTransfer(database, NPC_ID);
+    const otherVillage = createTestVillage(database, 'Another NPC village', {
+      playerId: NPC_ID + 1,
+    });
+
+    setTestBuildingLevel(database, otherVillage.id, 'MARKETPLACE', 1, 32);
+
+    expect(
+      getCreationRules(database, {
+        ...event,
+        villageId: otherVillage.id,
+        originTileId: otherVillage.tileId,
+      }).validate(Date.now()),
+    ).toStrictEqual(['Target village does not trade with this village']);
   });
 
   test('rejects a target tile outside the target village', async () => {

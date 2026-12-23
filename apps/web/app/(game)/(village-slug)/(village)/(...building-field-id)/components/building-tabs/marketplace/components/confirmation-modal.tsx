@@ -22,6 +22,7 @@ type ResourceTransferConfirmationContentProps = {
   repeatCount: number;
   duration: number;
   merchantAmount: number;
+  reputationGain: number;
   isPending: boolean;
 };
 
@@ -33,6 +34,7 @@ export const ResourceTransferConfirmationContent = ({
   repeatCount,
   duration,
   merchantAmount,
+  reputationGain,
   isPending,
 }: ResourceTransferConfirmationContentProps) => {
   const { t } = useTranslation();
@@ -78,6 +80,14 @@ export const ResourceTransferConfirmationContent = ({
             </Text>
             <Text className="font-medium">{formatNumber(merchantAmount)}</Text>
           </div>
+          {reputationGain > 0 && (
+            <div className="flex justify-between gap-4">
+              <Text className="text-muted-foreground">{t('Reputation')}:</Text>
+              <Text className="font-medium">
+                +{formatNumber(reputationGain)}
+              </Text>
+            </div>
+          )}
         </div>
       </div>
 

@@ -893,7 +893,7 @@ describe('marketplace-controllers', () => {
     });
   });
 
-  test('transferResources should reject target villages not owned by the player', async () => {
+  test('transferResources should send gifts to other players', async () => {
     using database = await prepareTestDatabase();
 
     vi.useFakeTimers();
@@ -913,18 +913,23 @@ describe('marketplace-controllers', () => {
 
     setTestBuildingLevel(database, sourceVillage.id, 'MARKETPLACE', 1, 32);
 
-    expect(() =>
-      transferResources(
-        database,
-        createControllerArgs<'/tiles/:tileId/transfer-resources', 'post'>({
-          path: { tileId: sourceVillage.tileId },
-          body: {
-            targetTileId: foreignVillageTileId,
-            resources: { wood: 1, clay: 0, iron: 0, wheat: 0 },
-          },
-        }),
-      ),
-    ).toThrow('Target village does not exist or does not belong to player');
+    transferResources(
+      database,
+      createControllerArgs<'/tiles/:tileId/transfer-resources', 'post'>({
+        path: { tileId: sourceVillage.tileId },
+        body: {
+          targetTileId: foreignVillageTileId,
+          resources: { wood: 1, clay: 0, iron: 0, wheat: 0 },
+        },
+      }),
+    );
+
+    expect(
+      database.selectValue({
+        sql: "SELECT meta ->> '$.targetTileId' FROM events WHERE type = 'resourceTransfer';",
+        schema: villageSchema.shape.tileId,
+      }),
+    ).toBe(foreignVillageTileId);
   });
 
   test('createTradeRoute schedules an hourly route with omitted minutes without subtracting resources', async () => {

@@ -25,7 +25,7 @@ import { removeBuildingPlaceholder } from '../../utils/buildings';
 import { createEvents } from '../../utils/create-event';
 import { addResourceSiteResourcesAt } from '../../utils/resource-site';
 import { promoteNextScheduledBuildingUpgrade } from '../../utils/scheduled-building-upgrades';
-import { getVillageTileId } from '../../utils/village';
+import { getVillagePlayerId, getVillageTileId } from '../../utils/village';
 import {
   baseEventRowSchema,
   deletedUnitImprovementEventRowSchema,
@@ -121,8 +121,14 @@ export const getVillageEventsByType = createController(
 export const createNewEvents = createController('/events', 'post', {
   summary: 'Create new events',
   requestBody: createEventDtoSchema,
-})(({ database, body }) => {
+})(({ database, context: { playerId }, body }) => {
+  const { villageId } = body;
+
   database.transaction((db) => {
+    if (villageId === null || getVillagePlayerId(db, villageId) !== playerId) {
+      throw new Error('Village does not belong to player');
+    }
+
     createEvents(db, body);
   });
 });

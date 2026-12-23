@@ -108,6 +108,9 @@
     "./models/game-event": {
       "default": "./src/models/game-event.ts"
     },
+    "./models/gameplay-settings": {
+      "default": "./src/models/gameplay-settings.ts"
+    },
     "./models/gatherers-hut-expeditions": {
       "default": "./src/models/gatherers-hut-expeditions.ts"
     },

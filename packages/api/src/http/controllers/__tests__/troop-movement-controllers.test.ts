@@ -21,6 +21,7 @@ import {
 import { tileIdSchema } from '@pillage-first/types/models/tile';
 import { tribeSchema } from '@pillage-first/types/models/tribe';
 import { villageSchema } from '@pillage-first/types/models/village';
+import { NPC_ID } from '../../../utils/__tests__/battle-helpers';
 import { insertEventFixture } from '../../../utils/__tests__/event-resolver-helpers';
 import { insertEvents } from '../../../utils/insert-events';
 import {
@@ -924,6 +925,37 @@ describe('troop-movement-controllers', () => {
     expect(returnEvent.origin_tile_id).toBe(targetVillage.tileId);
     expect(returnEvent.target_tile_id).toBe(currentVillage.tileId);
     expect(returnEvent.original_movement_type).toBe('troopMovementAttack');
+  });
+
+  test('cancelTroopMovement should reject movements of other players', async () => {
+    using database = await prepareTestDatabase();
+
+    vi.setSystemTime(new Date(1_000_000));
+
+    const home = getTestVillage(database);
+    const npcVillage = createTestVillage(database, 'Npc village', {
+      playerId: NPC_ID,
+    });
+    const eventId = insertEventFixture(
+      database,
+      createTroopMovementAttackEventMock({
+        villageId: npcVillage.id,
+        originTileId: npcVillage.tileId,
+        targetTileId: home.tileId,
+        startsAt: 970_000,
+        duration: 120_000,
+        troops: { LEGIONNAIRE: 3 },
+      }),
+    );
+
+    expect(() => {
+      cancelTroopMovement(
+        database,
+        createControllerArgs<'/troop-movements/:eventId', 'delete'>({
+          path: { eventId },
+        }),
+      );
+    }).toThrow('Village does not belong to player');
   });
 
   test('cancelTroopMovement should reject missing movement events', async () => {

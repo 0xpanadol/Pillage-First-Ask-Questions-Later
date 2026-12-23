@@ -1,6 +1,7 @@
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import { villageSchema } from '@pillage-first/types/models/village';
+import { calculateGiftReputationGain } from '@pillage-first/utils/reputation';
 import {
   getMarketplaceVillage,
   getMarketplaceVillageByTileId,
@@ -10,6 +11,7 @@ import {
   getVillageMerchantStats,
 } from '../../../utils/marketplace';
 import { insertTradeReport } from '../../../utils/report';
+import { changeVillageFactionReputation } from '../../../utils/reputation';
 import { addResourceSiteResourcesAt } from '../../../utils/resource-site';
 import { defineEventResolver, type Resolver } from '../resolver';
 
@@ -110,6 +112,11 @@ const resolveResourceTransfer: Resolver<GameEvent<'resourceTransfer'>> = (
       targetTileId,
       resources,
     });
+    changeVillageFactionReputation(
+      database,
+      targetVillageId,
+      calculateGiftReputationGain(getTotalResourceAmount(resources)),
+    );
   }
 
   if (ownsTargetVillage) {
@@ -179,8 +186,16 @@ export const resourceTransferResolver = defineEventResolver<'resourceTransfer'>(
         event.targetVillageId,
       );
 
-      if (!targetVillage || targetVillage.playerId !== village.playerId) {
-        return ['Target village does not exist or does not belong to player'];
+      if (!targetVillage) {
+        return ['Target village does not exist'];
+      }
+
+      // NPC players only exchange gifts with the player.
+      if (
+        targetVillage.playerId !== village.playerId &&
+        ![village.playerId, targetVillage.playerId].includes(PLAYER_ID)
+      ) {
+        return ['Target village does not trade with this village'];
       }
 
       if (targetVillage.tileId !== event.targetTileId) {

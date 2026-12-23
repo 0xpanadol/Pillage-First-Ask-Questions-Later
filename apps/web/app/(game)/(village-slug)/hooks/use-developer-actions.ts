@@ -15,6 +15,7 @@ import {
   heroInventoryCacheKey,
   heroLoadoutCacheKey,
   loyaltyCacheKey,
+  troopMovementsCacheKey,
   villageCelebrationCacheKey,
   villageTroopsCacheKey,
 } from 'app/(game)/constants/query-keys';
@@ -196,7 +197,19 @@ export const useDeveloperActions = () => {
     },
   );
 
+  const { mutate: launchNpcAttack } = useMutation<void>({
+    mutationFn: async () => {
+      await apiClient.post('/developer/villages/:villageId/npc-attack', {
+        path: { villageId: currentVillage.id },
+      });
+    },
+    onSuccess: async (_, _args, _onMutateResult, context) => {
+      await invalidateQueries(context, [[troopMovementsCacheKey]]);
+    },
+  });
+
   return {
+    launchNpcAttack,
     adjustCulturePoints,
     updateDeveloperSetting,
     updateVillageResources,

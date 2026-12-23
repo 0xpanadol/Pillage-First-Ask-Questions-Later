@@ -593,7 +593,7 @@ describe('conquering a village', () => {
     ).toBe(0);
     expect(
       database.selectValues({
-        sql: 'SELECT type FROM events WHERE village_id IN ($home, $outpost);',
+        sql: "SELECT type FROM events WHERE village_id IN ($home, $outpost) AND type <> 'npcRecovery';",
         bind: { $home: home.id, $outpost: outpost.id },
         schema: z.string(),
       }),

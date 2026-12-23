@@ -14,14 +14,17 @@ import { formatNumber } from '@pillage-first/utils/format';
 import {
   isAdventureTroopMovementEvent,
   isAnimalCageProductionEvent,
+  isAttackTroopMovementEvent,
   isBuildingLevelChangeEvent,
   isFindNewVillageTroopMovementEvent,
   isGatherersHutGatheringTripEvent,
   isHeroRevivalEvent,
   isHuntersLodgeHuntEvent,
   isOasisOccupationTroopMovementEvent,
+  isRaidTroopMovementEvent,
   isReinforcementsTroopMovementEvent,
   isRelocationTroopMovementEvent,
+  isResourceTransferEvent,
   isTroopTrainingEvent,
   isUnitImprovementEvent,
   isUnitResearchEvent,
@@ -46,6 +49,13 @@ type NotificationFactoryArgs = {
   t: TFunction;
   mapSize: Server['configuration']['mapSize'];
   playerVillagesMap: Map<Village['id'], Village['name']>;
+};
+
+type IncomingNotificationFactoryArgs = Omit<
+  NotificationFactoryArgs,
+  'playerVillagesMap'
+> & {
+  playerVillagesByTileIdMap: Map<Village['tileId'], Village['name']>;
 };
 
 type NotificationInfo = {
@@ -457,6 +467,89 @@ const getEventCreatedInfo = (
   return;
 };
 
+type IncomingNotification = {
+  id: string;
+  info: NotificationInfo;
+  variant?: 'warning';
+};
+
+// Whatever other players do only matters once it concerns a village of the player.
+const getIncomingNotification = (
+  event: EventApiNotificationEvent,
+  { t, mapSize, playerVillagesByTileIdMap }: IncomingNotificationFactoryArgs,
+): IncomingNotification | undefined => {
+  const isAttack =
+    isAttackTroopMovementEvent(event) || isRaidTroopMovementEvent(event);
+
+  if (
+    !isAttack &&
+    !isReinforcementsTroopMovementEvent(event) &&
+    !isResourceTransferEvent(event)
+  ) {
+    return;
+  }
+
+  const villageName = playerVillagesByTileIdMap.get(event.targetTileId);
+
+  // It's too late for a warning if it already happened while the player was away.
+  if (villageName === undefined || event.resolvesAt <= Date.now()) {
+    return;
+  }
+
+  const { x, y } = getTileCoordinates(event.originTileId, mapSize);
+
+  if (isAttack) {
+    // Scouts want to go unnoticed.
+    if (event.scoutingTarget !== undefined) {
+      return;
+    }
+
+    return {
+      id: 'village-attacked',
+      variant: 'warning',
+      info: {
+        toastTitle: t('{{villageName}} is about to be attacked', {
+          villageName,
+        }),
+        browserEnabledByDefault: true,
+        body: t(
+          'Enemy troops are on their way from coordinates ({{x}}|{{y}})',
+          {
+            x,
+            y,
+          },
+        ),
+      },
+    };
+  }
+
+  if (isReinforcementsTroopMovementEvent(event)) {
+    return {
+      id: 'allied-reinforcements-sent',
+      info: {
+        toastTitle: t('Allies are coming to defend {{villageName}}', {
+          villageName,
+        }),
+        body: t(
+          'Reinforcements are on their way from coordinates ({{x}}|{{y}})',
+          { x, y },
+        ),
+      },
+    };
+  }
+
+  return {
+    id: 'gift-sent',
+    info: {
+      toastTitle: t('A gift is on its way to {{villageName}}', { villageName }),
+      body: t('Merchants are on their way from coordinates ({{x}}|{{y}})', {
+        x,
+        y,
+      }),
+    },
+  };
+};
+
 const getScheduledBuildingConstructionCancelledInfo = (
   event: ScheduledBuildingConstructionCancelledNotificationEvent,
   { t, playerVillagesMap }: NotificationFactoryArgs,
@@ -519,6 +612,12 @@ export const Notifier = ({ serverSlug }: NotifierProps) => {
     );
   }, [playerVillages]);
 
+  const playerVillagesByTileIdMap = useMemo(() => {
+    return new Map<Village['tileId'], Village['name']>(
+      playerVillages.map(({ tileId, name }) => [tileId, name]),
+    );
+  }, [playerVillages]);
+
   useEffect(() => {
     const notify = async (
       id: string,
@@ -551,6 +650,21 @@ export const Notifier = ({ serverSlug }: NotifierProps) => {
     const handleMessage = async (event: MessageEvent<ApiNotificationEvent>) => {
       if (isEventCreatedNotificationMessageEvent(event)) {
         const { data } = event;
+
+        if (data.villageId === null || !playerVillagesMap.has(data.villageId)) {
+          const notification = getIncomingNotification(data, {
+            t,
+            mapSize,
+            playerVillagesByTileIdMap,
+          });
+
+          if (notification) {
+            const { id, info, variant } = notification;
+            await notify(id, info, variant);
+          }
+          return;
+        }
+
         const info = getEventCreatedInfo(data, {
           t,
           mapSize,
@@ -624,6 +738,7 @@ export const Notifier = ({ serverSlug }: NotifierProps) => {
     server,
     mapSize,
     playerVillagesMap,
+    playerVillagesByTileIdMap,
     subscribeToApiWorkerNotifications,
   ]);
 

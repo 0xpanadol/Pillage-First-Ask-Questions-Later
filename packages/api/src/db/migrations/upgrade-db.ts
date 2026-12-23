@@ -1,8 +1,13 @@
 import { z } from 'zod';
 import { itemsMap } from '@pillage-first/game-assets/items';
+import {
+  DEFAULT_NPC_AGGRESSION,
+  NPC_RECOVERY_INTERVAL,
+} from '@pillage-first/game-assets/npc';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import { calculateCulturePointsRequirementForVillageCount } from '@pillage-first/game-assets/utils/culture-points';
 import { calculateHealthRegenerationInterval } from '@pillage-first/game-assets/utils/hero';
+import { speedSchema } from '@pillage-first/types/models/server';
 import { env } from '@pillage-first/utils/env';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { encodeAppVersionToDatabaseUserVersion } from '@pillage-first/utils/version';
@@ -25,6 +30,7 @@ import createCulturePointsTable from '../schemas/culture-points-schema.sql?raw';
 import createEventsTable from '../schemas/events-schema.sql?raw';
 import createFactionReputationTable from '../schemas/faction-reputation-schema.sql?raw';
 import createFiltersTable from '../schemas/filters-schema.sql?raw';
+import createGameplaySettingsTable from '../schemas/gameplay-settings-schema.sql?raw';
 import createHeroAuctionBuyListingsTable from '../schemas/hero-auction-buy-listings-schema.sql?raw';
 import createHeroEquippedItemsTable from '../schemas/hero-equipped-items-schema.sql?raw';
 import createEnemyCasualtyTotalsTable from '../schemas/history-tables/enemy-casualty-totals-schema.sql?raw';
@@ -50,6 +56,8 @@ import createTradeRoutesTable from '../schemas/trade-routes-schema.sql?raw';
 import createTrappedTroopsTable from '../schemas/trapped-troops-schema.sql?raw';
 import createTrapperCagesTable from '../schemas/trapper-cages-schema.sql?raw';
 import createWoundedTroopsTable from '../schemas/wounded-troops-schema.sql?raw';
+import { eventsSeeder } from '../seeders/events-seeder';
+import { gameplaySettingsSeeder } from '../seeders/gameplay-settings-seeder';
 import { oasisCaptureFailureReasonIdsSeeder } from '../seeders/oasis-capture-failure-reason-ids-seeder';
 import { oasisTroopSeeder } from '../seeders/troop-seeder';
 import { villageConquestFailureReasonIdsSeeder } from '../seeders/village-conquest-failure-reason-ids-seeder';
@@ -1085,6 +1093,40 @@ export const upgradeDb = (
           ${createTrappedTroopsTable}
           ${createTrappedTroopsIndexes}
         `,
+      });
+
+      setupGlobalWriteTriggers(tx);
+    });
+  });
+
+  migrate('0.4.99', (db) => {
+    db.transaction((tx) => {
+      const speed = tx.selectValue({
+        sql: 'SELECT speed FROM servers',
+        schema: speedSchema,
+      })!;
+      // Players of existing worlds get some time to prepare as well.
+      const start = { createdAt: Date.now(), configuration: { speed } };
+
+      tx.execMulti({ sql: createGameplaySettingsTable });
+      gameplaySettingsSeeder(tx, start, {
+        npcAggression: DEFAULT_NPC_AGGRESSION,
+      });
+      eventsSeeder(tx, start);
+
+      tx.exec({
+        sql: `
+          INSERT INTO events (type, starts_at, duration, village_id)
+          SELECT DISTINCT 'npcRecovery', $starts_at, $duration, v.id
+          FROM battle_reports br
+            JOIN villages v ON v.tile_id = br.target_tile_id
+          WHERE v.player_id <> $player_id;
+        `,
+        bind: {
+          $starts_at: start.createdAt,
+          $duration: NPC_RECOVERY_INTERVAL / speed,
+          $player_id: PLAYER_ID,
+        },
       });
 
       setupGlobalWriteTriggers(tx);

@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { use, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { calculateGiftReputationGain } from '@pillage-first/utils/reputation';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
 import { usePlayerVillageListing } from 'app/(game)/(village-slug)/hooks/use-player-village-listing';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
@@ -124,6 +125,13 @@ export const useSendResourcesForm = ({
     targetVillage,
   ]);
 
+  const isGift =
+    targetVillage !== undefined &&
+    !playerVillages.some(({ id }) => id === targetVillage.id);
+  const reputationGain = isGift
+    ? calculateGiftReputationGain(totalSelectedResources) * repeatCount
+    : 0;
+
   const hasEnoughResources = resourceTypes.every(
     (resource) => selectedResources[resource] <= availableResources[resource],
   );
@@ -195,6 +203,7 @@ export const useSendResourcesForm = ({
     duration,
     form,
     isConfirmationOpen,
+    isGift,
     isPending,
     marketplaceLevel,
     merchant,
@@ -202,6 +211,7 @@ export const useSendResourcesForm = ({
     onConfirm: transferResources,
     onFormSubmit,
     repeatCount,
+    reputationGain,
     selectedResources,
     targetVillage,
     targetVillages,

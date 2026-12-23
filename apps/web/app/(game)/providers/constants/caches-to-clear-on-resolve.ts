@@ -19,6 +19,7 @@ import {
   occupiableOasisInRangeCacheKey,
   questsCacheKey,
   reportListingsCacheKey,
+  reputationsCacheKey,
   scheduledBuildingUpgradesCacheKey,
   sentReinforcementsCacheKey,
   tilesCacheKey,
@@ -70,6 +71,7 @@ const getBattleQueryKeys = ({
     [effectsCacheKey],
     [troopMovementsCacheKey],
     [oasisAnimalFinderCacheKey],
+    [reputationsCacheKey],
     ...getVillageUnitCountQueryKeys(affectedVillageIds),
     ...affectedVillageIds.flatMap((villageId) => [
       [woundedTroopsCacheKey, villageId],
@@ -307,6 +309,7 @@ export const cachesToClearOnResolve: Handlers = {
     return [
       [currentVillageCacheKey],
       [reportListingsCacheKey],
+      [reputationsCacheKey],
       ...affectedVillageIds.flatMap((villageId) => [
         [eventsCacheKey, 'resourceTransfer', villageId],
       ]),
@@ -323,4 +326,24 @@ export const cachesToClearOnResolve: Handlers = {
       ]),
     ];
   },
+  npcActivity: ({ affectedVillageIds, affectedTileIds }) => {
+    // Most of the time NPC players don't do anything that concerns the player.
+    if (affectedVillageIds.length === 0) {
+      return [];
+    }
+
+    return [
+      [currentVillageCacheKey],
+      [effectsCacheKey],
+      [troopMovementsCacheKey],
+      ...getVillageUnitCountQueryKeys(affectedVillageIds),
+      ...affectedTileIds.map((tileId) => [villageTroopsCacheKey, tileId]),
+      ...affectedVillageIds.map((villageId) => [
+        eventsCacheKey,
+        'resourceTransfer',
+        villageId,
+      ]),
+    ];
+  },
+  npcRecovery: () => [],
 };

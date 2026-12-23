@@ -15,7 +15,10 @@ export const troopTargetRowSchema = z.strictObject({
   current_village_tile_id: villageSchema.shape.tileId,
   owning_village_id: nullableVillageIdSchema,
   is_player_target: coercedBooleanSchema.nullable(),
+  is_ally_target: coercedBooleanSchema.nullable(),
 });
+
+export type TroopTarget = z.infer<typeof troopTargetRowSchema>;
 
 export const heroAdventureContextRowSchema = z.strictObject({
   heroId: heroSchema.shape.id,

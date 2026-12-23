@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Route } from '@react-router/types/app/(game)/(village-slug)/(preferences)/+types/page';
+import { GameplayPreferences } from 'app/(game)/(village-slug)/(preferences)/components/gameplay-preferences';
 import { GeneralPreferences } from 'app/(game)/(village-slug)/(preferences)/components/general-preferences';
 import { NotificationPreferences } from 'app/(game)/(village-slug)/(preferences)/components/notification-preferences';
 import { useTabParam } from 'app/(game)/(village-slug)/hooks/routes/use-tab-param';
@@ -8,7 +9,7 @@ import { PageContents } from 'app/components/page-contents';
 import { Text } from 'app/components/text';
 import { Tab, TabList, TabPanel, Tabs } from 'app/components/ui/tabs';
 
-const tabs = ['default', 'notifications'];
+const tabs = ['default', 'gameplay', 'notifications'];
 
 const PreferencesPage = ({ params }: Route.ComponentProps) => {
   const { serverSlug, villageSlug } = params;
@@ -41,10 +42,14 @@ const PreferencesPage = ({ params }: Route.ComponentProps) => {
       >
         <TabList>
           <Tab value="default">{t('General')}</Tab>
+          <Tab value="gameplay">{t('Gameplay')}</Tab>
           <Tab value="notifications">{t('Notifications')}</Tab>
         </TabList>
         <TabPanel value="default">
           <GeneralPreferences />
+        </TabPanel>
+        <TabPanel value="gameplay">
+          <GameplayPreferences />
         </TabPanel>
         <TabPanel value="notifications">
           <NotificationPreferences />

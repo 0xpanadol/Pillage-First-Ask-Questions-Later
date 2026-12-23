@@ -31,6 +31,7 @@ import {
 } from 'react-icons/tb';
 import {
   Link,
+  Navigate,
   NavLink,
   type NavLinkProps,
   Outlet,
@@ -1011,9 +1012,33 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
   return currentParams.villageSlug !== nextParams.villageSlug;
 };
 
+type OwnVillageGuardProps = PropsWithChildren<
+  Pick<Route.ComponentProps['params'], 'serverSlug' | 'villageSlug'>
+>;
+
+// Villages can be destroyed or conquered while the player is looking at them.
+const OwnVillageGuard = ({
+  serverSlug,
+  villageSlug,
+  children,
+}: OwnVillageGuardProps) => {
+  const { playerVillages } = usePlayerVillageListing();
+
+  if (!playerVillages.some(({ slug }) => slug === villageSlug)) {
+    return (
+      <Navigate
+        to={`/game/${serverSlug}/${playerVillages[0].slug}/resources`}
+        replace
+      />
+    );
+  }
+
+  return children;
+};
+
 const GameLayout = memo<Route.ComponentProps>(
   ({ params }) => {
-    const { villageSlug } = params;
+    const { serverSlug, villageSlug } = params;
     const isWiderThanLg = useMediaQuery('(min-width: 1024px)');
     const {
       isOpen: isDeveloperToolsOpen,
@@ -1023,44 +1048,49 @@ const GameLayout = memo<Route.ComponentProps>(
 
     return (
       <div className="[-webkit-touch-callout:none]">
-        <VillageSlugProvider villageSlug={villageSlug}>
-          <CurrentVillageComputedEffectsProvider>
-            <CurrentVillageLiveResourcesProvider>
-              <CurrentVillageBuildingQueueContextProvider>
-                <GameLayoutProvider>
-                  <Tooltip
-                    id="general-tooltip"
-                    className="text-xs!"
-                  />
-                  <TopNavigation
-                    onDeveloperToolsToggle={toggleDeveloperTools}
-                  />
-                  <TroopMovements />
-                  <Suspense fallback={<PageFallback />}>
-                    <Outlet />
-                    <GameStartupContentReady />
-                  </Suspense>
-                  <ConstructionQueue />
-                  <TroopList />
-                  {!isWiderThanLg && (
-                    <MobileBottomNavigation
+        <OwnVillageGuard
+          serverSlug={serverSlug}
+          villageSlug={villageSlug}
+        >
+          <VillageSlugProvider villageSlug={villageSlug}>
+            <CurrentVillageComputedEffectsProvider>
+              <CurrentVillageLiveResourcesProvider>
+                <CurrentVillageBuildingQueueContextProvider>
+                  <GameLayoutProvider>
+                    <Tooltip
+                      id="general-tooltip"
+                      className="text-xs!"
+                    />
+                    <TopNavigation
                       onDeveloperToolsToggle={toggleDeveloperTools}
                     />
-                  )}
-                  <PreferencesUpdater />
-                  {hasDeveloperToolsOpened && (
-                    <Suspense fallback={null}>
-                      <DeveloperToolsConsole
-                        isOpen={isDeveloperToolsOpen}
-                        onOpenChange={toggleDeveloperTools}
-                      />
+                    <TroopMovements />
+                    <Suspense fallback={<PageFallback />}>
+                      <Outlet />
+                      <GameStartupContentReady />
                     </Suspense>
-                  )}
-                </GameLayoutProvider>
-              </CurrentVillageBuildingQueueContextProvider>
-            </CurrentVillageLiveResourcesProvider>
-          </CurrentVillageComputedEffectsProvider>
-        </VillageSlugProvider>
+                    <ConstructionQueue />
+                    <TroopList />
+                    {!isWiderThanLg && (
+                      <MobileBottomNavigation
+                        onDeveloperToolsToggle={toggleDeveloperTools}
+                      />
+                    )}
+                    <PreferencesUpdater />
+                    {hasDeveloperToolsOpened && (
+                      <Suspense fallback={null}>
+                        <DeveloperToolsConsole
+                          isOpen={isDeveloperToolsOpen}
+                          onOpenChange={toggleDeveloperTools}
+                        />
+                      </Suspense>
+                    )}
+                  </GameLayoutProvider>
+                </CurrentVillageBuildingQueueContextProvider>
+              </CurrentVillageLiveResourcesProvider>
+            </CurrentVillageComputedEffectsProvider>
+          </VillageSlugProvider>
+        </OwnVillageGuard>
       </div>
     );
   },

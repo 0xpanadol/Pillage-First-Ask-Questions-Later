@@ -47,9 +47,11 @@ export const SendResourcesFormContent = ({
     availableResources,
     canSubmit,
     form,
+    isGift,
     marketplaceLevel,
     merchant,
     onFormSubmit,
+    reputationGain,
     selectedResources,
     targetVillages,
     totalCapacity,
@@ -112,6 +114,15 @@ export const SendResourcesFormContent = ({
             />
           </div>
 
+          {isGift && (
+            <Text>
+              {t(
+                'The faction of this village will remember your gift. It improves your reputation by {{amount}}.',
+                { amount: formatNumber(reputationGain) },
+              )}
+            </Text>
+          )}
+
           <DialogFooter>
             {onCancel ? (
               <Button
@@ -158,6 +169,7 @@ export const SendResourcesConfirmationStep = ({
       repeatCount={formState.repeatCount}
       duration={formState.duration}
       merchantAmount={formState.merchantAmount}
+      reputationGain={formState.reputationGain}
       isPending={formState.isPending}
     />
   );

@@ -47,6 +47,24 @@ const PerEventNotificationMatrix = ({
 
   const notificationEventGroups: readonly NotificationEventGroup[] = [
     {
+      title: t('Other players'),
+      items: [
+        {
+          id: 'village-attacked',
+          label: t('Attack on one of your villages'),
+          browserEnabledByDefault: true,
+        },
+        {
+          id: 'allied-reinforcements-sent',
+          label: t('Reinforcements from an ally'),
+        },
+        {
+          id: 'gift-sent',
+          label: t('Gift from an ally'),
+        },
+      ],
+    },
+    {
       title: t('Completed events & alerts'),
       items: [
         {

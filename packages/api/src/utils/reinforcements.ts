@@ -64,6 +64,20 @@ export const removeTroopWheatConsumption = (
   adjustTroopWheatConsumption(database, tileId, -troopsConsumption, timestamp);
 };
 
+export const addTroopWheatConsumption = (
+  database: DbFacade,
+  troops: TroopAmounts,
+  tileId: number,
+  timestamp: number,
+) => {
+  adjustTroopWheatConsumption(
+    database,
+    tileId,
+    calculateTotalUnitWheatConsumption(troops),
+    timestamp,
+  );
+};
+
 export const moveStationedTroops = (
   database: DbFacade,
   troops: TroopAmounts,

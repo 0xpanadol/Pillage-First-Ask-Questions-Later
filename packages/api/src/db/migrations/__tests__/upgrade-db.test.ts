@@ -1,8 +1,14 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { prepareTestDatabase } from '@pillage-first/api/testing';
+import {
+  BEGINNERS_PROTECTION_DURATION,
+  NPC_RECOVERY_INTERVAL,
+} from '@pillage-first/game-assets/npc';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { encodeAppVersionToDatabaseUserVersion } from '@pillage-first/utils/version';
+import { raid, setupVillages } from '../../../utils/__tests__/battle-helpers';
+import { getGameplaySettings } from '../../../utils/gameplay-settings';
 import { occupyOasisForVillage } from '../../../utils/oasis';
 import { insertScoutingReport } from '../../../utils/report';
 import { createScoutingIntelligenceFixture } from '../../testing/seed-test-reports';
@@ -14,7 +20,12 @@ const selectTableTriggersQuery =
   "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = $table ORDER BY name;";
 
 // Tests start from the newest schema, so later changes are undone first.
+const undoGameplaySettings = `
+  DROP TABLE gameplay_settings;
+  DELETE FROM events WHERE type = 'npcActivity';
+`;
 const undoTrappedTroops = `
+  ${undoGameplaySettings}
   DROP TABLE trapped_troops;
   DROP TABLE trapper_cages;
   CREATE TABLE trapper_cages
@@ -56,6 +67,10 @@ const getTableState = (database: DbFacade, table: string) => {
 };
 
 describe(upgradeDb, () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   test('0.4.93 allows boots to be equipped and keeps equipped items', async () => {
     using database = await prepareTestDatabase();
     const expectedState = getTableState(database, 'hero_equipped_items');
@@ -172,6 +187,57 @@ describe(upgradeDb, () => {
     ).toStrictEqual([
       { village_id: 1, amount: 3 },
       { village_id: 2, amount: 1 },
+    ]);
+  });
+
+  test('0.4.99 gives the player time to prepare and lets attacked NPC villages recover', async () => {
+    using database = await prepareTestDatabase();
+    const now = 1_000_000;
+    const expectedState = getTableState(database, 'gameplay_settings');
+    const { player, npc } = setupVillages(database);
+
+    vi.useFakeTimers({ now });
+    raid(database, player, npc.tileId, { PHALANX: 1 });
+    database.execMulti({
+      sql: `
+        ${undoGameplaySettings}
+        DELETE FROM events;
+        UPDATE servers SET speed = 3;
+      `,
+    });
+
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.98'));
+
+    const protectionDuration = BEGINNERS_PROTECTION_DURATION / 3;
+
+    expect(getTableState(database, 'gameplay_settings')).toEqual(expectedState);
+    expect(getGameplaySettings(database)).toStrictEqual({
+      npcAggression: 'normal',
+      protectionEndsAt: now + protectionDuration,
+    });
+    expect(
+      database.selectObjects({
+        sql: 'SELECT type, starts_at, duration, village_id FROM events ORDER BY type;',
+        schema: z.strictObject({
+          type: z.string(),
+          starts_at: z.number(),
+          duration: z.number(),
+          village_id: z.number().nullable(),
+        }),
+      }),
+    ).toStrictEqual([
+      {
+        type: 'npcActivity',
+        starts_at: now,
+        duration: protectionDuration,
+        village_id: null,
+      },
+      {
+        type: 'npcRecovery',
+        starts_at: now,
+        duration: NPC_RECOVERY_INTERVAL / 3,
+        village_id: npc.id,
+      },
     ]);
   });
 });

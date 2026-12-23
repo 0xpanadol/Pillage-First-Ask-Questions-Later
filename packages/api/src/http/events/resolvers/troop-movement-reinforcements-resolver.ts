@@ -8,7 +8,15 @@ import {
   turnBackTroops,
 } from '../../../utils/troop-movements';
 import { addTroops, dispatchTroops } from '../../../utils/troops';
+import type { TroopTarget } from '../../../utils/zod/troop-movement-schemas';
 import { defineEventResolver, type Resolver } from '../resolver';
+
+const isReinforceable = ({
+  is_player_target,
+  is_ally_target,
+}: TroopTarget): boolean => {
+  return is_player_target === true || is_ally_target === true;
+};
 
 const resolveReinforcementMovement: Resolver<
   GameEvent<'troopMovementReinforcements'>
@@ -17,12 +25,14 @@ const resolveReinforcementMovement: Resolver<
 
   const target = getFriendlyMovementTarget(database, args);
 
-  if (!target?.is_player_target) {
+  if (!target || !isReinforceable(target)) {
     return turnBackTroops(database, createEvents, args);
   }
 
   insertMovementReport(database, {
     ...args,
+    // Allies don't keep reports, so it's up to the village they came to.
+    villageId: target.is_player_target ? villageId : target.owning_village_id!,
     movementType: 'reinforcement',
   });
 
@@ -67,7 +77,7 @@ export const reinforcementMovementResolver =
             errors.push('Target tile cannot be the current village');
           }
 
-          if (!targetVillageInfo.is_player_target) {
+          if (!isReinforceable(targetVillageInfo)) {
             errors.push('Target tile must belong to you');
           }
         } else {

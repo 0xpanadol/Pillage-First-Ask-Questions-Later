@@ -7,9 +7,11 @@ import { heroSchema } from '@pillage-first/types/models/hero';
 import { resourceSchema } from '@pillage-first/types/models/resource';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
 import { materializeHeroAdventurePointsAt } from '../../utils/adventures';
+import { createEvents } from '../../utils/create-event';
 import { addPlayerCulturePoints } from '../../utils/culture-points';
 import { onHeroDeath } from '../../utils/hero';
 import { adjustLoyalty } from '../../utils/loyalty';
+import { provokeNpcOffensive } from '../../utils/npc-offensives';
 import {
   addResourceSiteResourcesAt,
   subtractResourceSiteResourcesAt,
@@ -383,6 +385,23 @@ export const killHero = createController(
   });
 
   onHeroDeath(database, now);
+});
+
+export const launchNpcAttack = createController(
+  '/developer/villages/:villageId/npc-attack',
+  'post',
+  {
+    summary: 'Let an NPC player attack a village',
+    requestParams: {
+      path: z.strictObject({
+        villageId: z.coerce.number(),
+      }),
+    },
+  },
+)(({ database, path: { villageId } }) => {
+  database.transaction((db) => {
+    provokeNpcOffensive(db, createEvents, villageId, Date.now());
+  });
 });
 
 export const adjustVillageLoyalty = createController(

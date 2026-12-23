@@ -173,6 +173,15 @@ export const createEventDtoSchema = z.discriminatedUnion('type', [
     ...optionalTimingSchema,
   }),
   z.strictObject({
+    type: z.literal('npcActivity'),
+    villageId: z.null(),
+    ...optionalTimingSchema,
+  }),
+  z.strictObject({
+    type: z.literal('npcRecovery'),
+    ...villageEventSchema,
+  }),
+  z.strictObject({
     type: z.literal('heroRevival'),
     ...villageEventSchema,
   }),

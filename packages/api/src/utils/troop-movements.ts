@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import type {
   GameEvent,
   TroopMovementEventType,
@@ -35,6 +36,7 @@ export const getFriendlyMovementTarget = (
       $target_tile_id: targetTileId,
       $village_id: villageId,
       $player_id: getVillagePlayerId(database, villageId),
+      $ally_player_id: PLAYER_ID,
     },
     schema: troopTargetRowSchema,
   });
@@ -81,6 +83,15 @@ export const getTravelDuration = (
     effects,
     heroSpeed,
   });
+};
+
+export const calculateMovementDuration = (
+  database: DbFacade,
+  event: EventCreationArgs<TroopMovementEventType>,
+) => {
+  return Math.ceil(
+    getMovementDuration(database, () => getTravelDuration(database, event)),
+  );
 };
 
 export const sendTroopsHome = (

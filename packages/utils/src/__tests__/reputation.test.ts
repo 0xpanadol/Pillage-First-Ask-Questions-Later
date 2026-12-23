@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { reputationLevels } from '@pillage-first/game-assets/reputation';
-import { getReputationLevel } from '../reputation';
+import { calculateGiftReputationGain, getReputationLevel } from '../reputation';
 
 describe(getReputationLevel, () => {
   const entries = [...reputationLevels.entries()]; // ordered: highest -> lowest
@@ -26,5 +26,18 @@ describe(getReputationLevel, () => {
 
   test('negative values are "hated"', () => {
     expect(getReputationLevel(-1)).toBe('hated');
+  });
+});
+
+describe(calculateGiftReputationGain, () => {
+  test('a point is gained for every 50 resources', () => {
+    expect(calculateGiftReputationGain(50)).toBe(1);
+    expect(calculateGiftReputationGain(5000)).toBe(100);
+  });
+
+  test('resources that are not enough for another point are ignored', () => {
+    expect(calculateGiftReputationGain(0)).toBe(0);
+    expect(calculateGiftReputationGain(49)).toBe(0);
+    expect(calculateGiftReputationGain(149)).toBe(2);
   });
 });

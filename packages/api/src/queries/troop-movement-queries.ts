@@ -144,7 +144,9 @@ export const selectFriendlyMovementTargetQuery = `
     CASE
       WHEN tt.type = 'free' THEN v.player_id
       WHEN tt.type = 'oasis' THEN ov.player_id
-    END = $player_id AS is_player_target
+    END = $player_id AS is_player_target,
+    -- NPC players can also come to the aid of the player.
+    v.player_id = $ally_player_id AS is_ally_target
   FROM
     tiles t
     JOIN tile_type_ids tt ON tt.id = t.type_id

@@ -758,7 +758,7 @@ const OccupiedOccupiableTileModal = ({
           {isOwnedByPlayer
             ? t('This is your village.')
             : t(
-                'This village belongs to another player. You may trade with it or attack it. Beware though, attacking may provoke retaliation!',
+                'This village belongs to another player. You may send them a gift to improve your reputation or attack them. Beware though, attacking may provoke retaliation!',
               )}
         </DialogDescription>
       </DialogHeader>
@@ -788,7 +788,7 @@ const OccupiedOccupiableTileModal = ({
             {t('Reinforce village')}
           </Button>
         )}
-        {isOwnedByPlayer && tile.id !== currentVillage.tileId && (
+        {tile.id !== currentVillage.tileId && (
           <SendResourcesAction
             tile={tile}
             onSendResources={onSendResources}

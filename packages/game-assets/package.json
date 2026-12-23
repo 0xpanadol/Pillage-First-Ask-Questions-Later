@@ -39,6 +39,12 @@
     "./reputation": {
       "default": "./src/reputation.ts"
     },
+    "./npc": {
+      "default": "./src/npc.ts"
+    },
+    "./npc-garrisons": {
+      "default": "./src/npc-garrisons.ts"
+    },
     "./village": {
       "default": "./src/village.ts"
     },

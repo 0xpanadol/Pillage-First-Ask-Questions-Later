@@ -17,6 +17,10 @@ import {
 } from '@pillage-first/mocks/event';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
 import { villageSchema } from '@pillage-first/types/models/village';
+import {
+  getEvents,
+  setupNeighbours,
+} from '../../../utils/__tests__/npc-helpers';
 import { calculatePlayerCulturePointsProduction } from '../../../utils/culture-points';
 import { insertEvents } from '../../../utils/insert-events';
 import { getLoyalty } from '../../../utils/loyalty';
@@ -30,6 +34,7 @@ import {
   adjustCulturePoints,
   adjustVillageLoyalty,
   incrementHeroAdventurePoints,
+  launchNpcAttack,
   levelUpHero,
   spawnHeroItem,
   updateDeveloperSettings,
@@ -132,6 +137,23 @@ describe('developer-tools-controllers', () => {
         }),
       ).toBe(0);
     });
+  });
+
+  test('launchNpcAttack sends an enemy to a village', async () => {
+    using database = await prepareTestDatabase();
+    const { home, enemy } = setupNeighbours(database);
+
+    launchNpcAttack(
+      database,
+      createControllerArgs<'/developer/villages/:villageId/npc-attack', 'post'>(
+        { path: { villageId: home.id } },
+      ),
+    );
+
+    expect([
+      ...getEvents(database, 'troopMovementRaid'),
+      ...getEvents(database, 'troopMovementAttack'),
+    ]).toMatchObject([{ villageId: enemy.id, targetTileId: home.tileId }]);
   });
 
   describe(updateDeveloperSettings, () => {

@@ -19,6 +19,8 @@ import {
   type MovementParticipant,
   type OffensiveMovement,
 } from './combat';
+import { reactToHostileAct } from './npc-reactions';
+import { scheduleNpcRecovery } from './npc-recovery';
 import { removeTroopWheatConsumption } from './reinforcements';
 import { insertScoutingReport } from './report';
 import { calculateResourceSiteResourcesAt } from './resource-site';
@@ -167,6 +169,21 @@ export const resolveScouting = (
   }
 
   sendTroopsHome(database, createEvents, event, survivors);
+
+  if (
+    attacker.ownerId === PLAYER_ID &&
+    target.villageId !== null &&
+    areScoutsNoticed
+  ) {
+    reactToHostileAct(database, createEvents, {
+      act: 'scouting',
+      originVillageId: villageId,
+      attackedVillageId: target.villageId,
+      timestamp: resolvesAt,
+    });
+  }
+
+  scheduleNpcRecovery(database, createEvents, [villageId], resolvesAt);
 
   return {
     affectedVillageIds: [...new Set([villageId, target.villageId])],

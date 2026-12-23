@@ -10,3 +10,16 @@ export const reputationLevels = new Map<ReputationLevel, number>([
   ['hostile', 36_000],
   ['hated', 0],
 ]);
+
+export const MAX_REPUTATION = 64_000;
+
+// How factions react to what the player does to one of their villages.
+export const reputationChanges = {
+  scouting: -10,
+  raid: -25,
+  attack: -50,
+  villageLoss: -1500,
+} as const;
+
+// Factions don't forget who helped them out, either.
+export const GIFTED_RESOURCES_PER_REPUTATION_POINT = 50;

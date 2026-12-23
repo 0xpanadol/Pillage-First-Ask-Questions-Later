@@ -67,6 +67,7 @@ export const DeveloperToolsConsole = ({
     killHero,
     adjustLoyalty,
     adjustCulturePoints,
+    launchNpcAttack,
   } = useDeveloperActions();
   const { hero, isHeroAlive } = useHero();
   const { available: adventurePoints } = useHeroAdventures();
@@ -509,6 +510,23 @@ export const DeveloperToolsConsole = ({
                     +10
                   </Button>
                 </div>
+              </SectionContent>
+
+              <Separator orientation="horizontal" />
+
+              <SectionContent>
+                <Text as="h3">{t('Attack by another player')}</Text>
+                <Text>
+                  {t(
+                    'A village of an unfriendly faction attacks this village, even if you are still protected.',
+                  )}
+                </Text>
+                <Button
+                  size="fit"
+                  onClick={() => launchNpcAttack()}
+                >
+                  {t('Launch attack')}
+                </Button>
               </SectionContent>
             </Section>
           </TabPanel>

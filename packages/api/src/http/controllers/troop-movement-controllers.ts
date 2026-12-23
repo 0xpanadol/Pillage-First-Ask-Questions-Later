@@ -25,6 +25,7 @@ import {
   selectVillageIdByTileIdQuery,
 } from '../../queries/village-queries';
 import { createEvents } from '../../utils/create-event';
+import { getVillagePlayerId } from '../../utils/village';
 import { apiEffectsJsonSchema } from '../../utils/zod/effect-schemas';
 import {
   baseEventRowSchema,
@@ -184,7 +185,7 @@ export const cancelTroopMovement = createController(
       }),
     },
   },
-)(({ database, path: { eventId } }) => {
+)(({ database, context: { playerId }, path: { eventId } }) => {
   database.transaction((db) => {
     const eventRow = db.selectObject({
       sql: selectEventByIdQuery,
@@ -206,6 +207,10 @@ export const cancelTroopMovement = createController(
 
     const { troops, targetTileId, originTileId, villageId, type } =
       movementEvent;
+
+    if (getVillagePlayerId(db, villageId) !== playerId) {
+      throw new Error('Village does not belong to player');
+    }
 
     const now = Date.now();
     const duration = now - movementEvent.startsAt;

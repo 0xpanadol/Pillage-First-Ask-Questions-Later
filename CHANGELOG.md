@@ -1,3 +1,23 @@
+## Version 0.4.99
+
+#### Dec 23, 2026
+
+- [Feature] Other players now fight back. Factions that dislike you scout, raid and attack your villages, and may strike
+  back when you attack them. The worse your reputation, the more dangerous they are.
+- [Feature] Factions that like you now help you out. They reinforce villages that are under attack and sometimes send you
+  resources.
+- [Feature] Your reputation now changes. Scouting, attacking and conquering villages lowers it, while resources that you
+  send to a faction improve it. You can send them from the map.
+- [Feature] You can now choose if other players are peaceful, normal or aggressive when you create a game world, and
+  change it at any time in your preferences.
+- [Feature] New game worlds now start with 3 days of beginner's protection. Nobody can attack you until it ends.
+- [Feature] NPC villages now recover over time. They train new troops, repair their buildings and replace their traps.
+- [Feature] You're now notified when one of your villages is under attack and when an ally sends you reinforcements or
+  resources.
+- [UIUXImprovement] You're now taken to one of your other villages if you lose the one you're looking at.
+- [UIUXImprovement] Developer tools can now launch an attack on your village.
+- [BugFix] Actions of a village can now only be started and cancelled by its owner.
+
 ## Version 0.4.98
 
 #### Dec 23, 2026

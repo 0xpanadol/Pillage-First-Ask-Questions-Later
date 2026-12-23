@@ -34,6 +34,8 @@ import {
   getAdministrators,
 } from './conquest';
 import { getHeroIdByPlayerId, updateHeroAfterBattle } from './hero';
+import { reactToHostileAct } from './npc-reactions';
+import { scheduleNpcRecovery } from './npc-recovery';
 import { scheduleOasisRepopulation } from './oasis';
 import { removeTroopWheatConsumption } from './reinforcements';
 import { insertBattleReport } from './report';
@@ -381,6 +383,14 @@ const getSurvivors = ({ units }: Contingent): TroopAmounts => {
   return sumUnitAmounts(units, ({ amountAfter }) => amountAfter);
 };
 
+const getHostileAct = ({ type }: OffensiveMovement, isVillageLost: boolean) => {
+  if (isVillageLost) {
+    return 'villageLoss';
+  }
+
+  return type === 'troopMovementRaid' ? 'raid' : 'attack';
+};
+
 export const resolveBattle = (
   database: DbFacade,
   event: OffensiveMovement,
@@ -543,6 +553,15 @@ export const resolveBattle = (
     sendTroopsHome(database, createEvents, event, survivors, { loot });
   }
 
+  if (attacker.ownerId === PLAYER_ID && target.villageId !== null) {
+    reactToHostileAct(database, createEvents, {
+      act: getHostileAct(event, isVillageConquered || villageDestroyed),
+      originVillageId: villageId,
+      attackedVillageId: target.villageId,
+      timestamp: resolvesAt,
+    });
+  }
+
   const villageLoss = isVillageConquered
     ? conquerVillage(
         database,
@@ -554,6 +573,13 @@ export const resolveBattle = (
     : villageDestroyed
       ? destroyVillage(database, createEvents, attackedVillageId!, resolvesAt)
       : { affectedVillageIds: [], affectedTileIds: [] };
+
+  scheduleNpcRecovery(
+    database,
+    createEvents,
+    [attacker, ...defenders].map((contingent) => contingent.villageId),
+    resolvesAt,
+  );
 
   return {
     affectedVillageIds: [

@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from 'vitest';
 import {
   randomArrayElement,
   randomArrayElements,
+  randomWeightedArrayElement,
   seededRandomArrayElement,
   seededRandomArrayElements,
   seededRandomIntFromInterval,
@@ -33,6 +34,24 @@ describe('random utils', () => {
     using _random = vi.spyOn(Math, 'random').mockReturnValue(0.999);
 
     expect(randomArrayElement(array)).toBe('c');
+  });
+
+  test('selects elements in proportion to their weight', () => {
+    const array = [
+      { name: 'a', weight: 1 },
+      { name: 'b', weight: 3 },
+    ];
+    const pick = (roll: number) => {
+      using _random = vi.spyOn(Math, 'random').mockReturnValue(roll);
+
+      return randomWeightedArrayElement(array, ({ weight }) => weight)?.name;
+    };
+
+    expect(pick(0)).toBe('a');
+    expect(pick(0.249)).toBe('a');
+    expect(pick(0.25)).toBe('b');
+    expect(pick(0.999)).toBe('b');
+    expect(randomWeightedArrayElement([], () => 1)).toBeUndefined();
   });
 
   test('shuffles a copy using the supplied random values', () => {

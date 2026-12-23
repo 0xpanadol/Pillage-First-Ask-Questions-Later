@@ -8,11 +8,12 @@ import { useTranslation } from 'react-i18next';
 import { LuRefreshCcw } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
+import { DEFAULT_NPC_AGGRESSION } from '@pillage-first/game-assets/npc';
 import {
   npcVillageNameAdjectives,
   npcVillageNameNouns,
 } from '@pillage-first/game-assets/village';
-import type { Server } from '@pillage-first/types/models/server';
+import { editableGameplaySettingsSchema } from '@pillage-first/types/models/gameplay-settings';
 import { tribeSchema } from '@pillage-first/types/models/tribe';
 import { env } from '@pillage-first/utils/env';
 import { useBrowserStorageQuota } from 'app/(public)/(game-worlds)/(create)/hooks/use-browser-storage-quota';
@@ -29,6 +30,7 @@ import { Button } from 'app/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -42,6 +44,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from 'app/components/ui/select';
+import { useNpcAggressionOptions } from 'app/hooks/use-npc-aggression-options';
 import { pushGameWorldCreated } from 'app/instrumentation/product-events';
 import { reportError } from 'app/instrumentation/report-error';
 import { invalidateQueries } from 'app/utils/react-query';
@@ -64,9 +67,7 @@ const createServerFormSchema = z.strictObject({
     name: z.string().min(1, { error: 'Player name is required' }),
     tribe: tribeSchema,
   }),
-  gameplay: z.strictObject({
-    areOfflineNpcAttacksEnabled: z.boolean(),
-  }),
+  gameplaySettings: editableGameplaySettingsSchema,
 });
 
 const generateSeed = (length = 10): string => {
@@ -75,7 +76,9 @@ const generateSeed = (length = 10): string => {
 
 type CreateServerFormValues = z.infer<typeof createServerFormSchema>;
 
-const createServerFromFormValues = (values: CreateServerFormValues) => {
+const createServerFromFormValues = (
+  values: Omit<CreateServerFormValues, 'gameplaySettings'>,
+) => {
   const id = crypto.randomUUID();
   const slug = `s-${id.slice(0, 4)}`;
 
@@ -92,13 +95,12 @@ const createServerFromFormValues = (values: CreateServerFormValues) => {
   };
 };
 
-type MutateArgs = {
-  server: Server;
-};
+type MutateArgs = Omit<CreateNewGameWorldWorkerPayload, 'port'>;
 
 export const CreateNewGameWorldForm = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const npcAggressionOptions = useNpcAggressionOptions();
   const { createGameWorld, deleteGameWorldData } = useGameWorldActions();
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(-1);
   const {
@@ -129,7 +131,7 @@ export const CreateNewGameWorldForm = () => {
     isPending,
     isSuccess,
   } = useMutation<void, Error, MutateArgs>({
-    mutationFn: async ({ server }) => {
+    mutationFn: async ({ server, gameplaySettings }) => {
       return new Promise<void>((resolve, reject) => {
         const worker = new Worker(CreateNewGameWorldWorker, { type: 'module' });
         const channel = new MessageChannel();
@@ -137,6 +139,7 @@ export const CreateNewGameWorldForm = () => {
         worker.postMessage(
           {
             server,
+            gameplaySettings,
             port: channel.port2,
           } satisfies CreateNewGameWorldWorkerPayload,
           [channel.port2],
@@ -210,13 +213,18 @@ export const CreateNewGameWorldForm = () => {
         name: 'Player',
         tribe: 'gauls',
       },
-      gameplay: {
-        areOfflineNpcAttacksEnabled: true,
+      gameplaySettings: {
+        npcAggression: DEFAULT_NPC_AGGRESSION,
       },
     },
   });
 
-  const onSubmit = async (values: CreateServerFormValues) => {
+  const npcAggression = form.watch('gameplaySettings.npcAggression');
+
+  const onSubmit = async ({
+    gameplaySettings,
+    ...values
+  }: CreateServerFormValues) => {
     const isStorageUnavailable = await checkStorageQuota();
 
     if (isStorageUnavailable) {
@@ -226,7 +234,7 @@ export const CreateNewGameWorldForm = () => {
     const server = createServerFromFormValues(values);
 
     // @ts-expect-error - Not an error, values for speed and mapSize are already cast as numbers
-    createServer({ server });
+    createServer({ server, gameplaySettings });
   };
 
   useEffect(() => {
@@ -437,55 +445,49 @@ export const CreateNewGameWorldForm = () => {
                       </FormItem>
                     )}
                   />
+
+                  <FormField
+                    control={form.control}
+                    name="gameplaySettings.npcAggression"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col gap-2">
+                        <FormLabel>Aggression of other players</FormLabel>
+                        <Select
+                          disabled={isPending || isSuccess}
+                          onValueChange={field.onChange}
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {npcAggressionOptions.map(({ value, label }) => (
+                              <SelectItem
+                                key={value}
+                                value={value}
+                              >
+                                {label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormDescription>
+                          {
+                            npcAggressionOptions.find(
+                              ({ value }) => value === npcAggression,
+                            )?.description
+                          }{' '}
+                          You can change this at any time in the preferences.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
               </div>
             </div>
-            {/*<details>*/}
-            {/*  <summary className="py-2 underline hover:cursor-pointer">*/}
-            {/*    Advanced options*/}
-            {/*  </summary>*/}
-            {/*  <div className="flex flex-col gap-4 px-2">*/}
-            {/*    <div className="flex flex-col">*/}
-            {/*      <Text*/}
-            {/*        className="text-lg"*/}
-            {/*        as="h3"*/}
-            {/*      >*/}
-            {/*        Advanced gameplay options*/}
-            {/*      </Text>*/}
-            {/*      <Text>These options can be updated in-game at any time.</Text>*/}
-            {/*    </div>*/}
-            {/*    <FormField*/}
-            {/*      control={form.control}*/}
-            {/*      name="gameplay.areOfflineNpcAttacksEnabled"*/}
-            {/*      render={({ field }) => (*/}
-            {/*        <FormItem>*/}
-            {/*          <div className="flex">*/}
-            {/*            <div className="flex flex-4 gap-1 flex-col">*/}
-            {/*              <FormLabel className="text-base">*/}
-            {/*                Offline attacks (in development)*/}
-            {/*              </FormLabel>*/}
-            {/*              <Text>*/}
-            {/*                By keeping this option enabled, enemies may send*/}
-            {/*                attacks while you're offline.*/}
-            {/*              </Text>*/}
-            {/*            </div>*/}
-            {/*            <div className="flex flex-1 justify-end items-center">*/}
-            {/*              <FormControl>*/}
-            {/*                <Switch*/}
-            {/*                  disabled*/}
-            {/*                  checked={field.value}*/}
-            {/*                  onCheckedChange={(v: boolean) =>*/}
-            {/*                    field.onChange(v)*/}
-            {/*                  }*/}
-            {/*                />*/}
-            {/*              </FormControl>*/}
-            {/*            </div>*/}
-            {/*          </div>*/}
-            {/*        </FormItem>*/}
-            {/*      )}*/}
-            {/*    />*/}
-            {/*  </div>*/}
-            {/*</details>*/}
             {isError && <Alert variant="error">{error.message}</Alert>}
             <div className="flex justify-end">
               <Button
