@@ -293,6 +293,15 @@ const getMissingRequirementsCancellationDetail = (
       continue;
     }
 
+    if (requirement.type === 'conflict') {
+      unmetRequirements.push({
+        type: 'conflict',
+        buildingId: requirement.buildingId,
+      });
+
+      continue;
+    }
+
     unmetRequirements.push({
       type: 'amount',
       amount:

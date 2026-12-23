@@ -5,6 +5,7 @@ import {
   prepareTestDatabase,
   setTestBuildingLevel,
   setTestIdleTroops,
+  setTestPlayerTribe,
   setTestVillageResources,
 } from '@pillage-first/api/testing';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
@@ -54,13 +55,6 @@ const setCulturePoints = (database: DbFacade, culturePoints: number) => {
   database.exec({
     sql: 'UPDATE culture_points SET culture_points = $culture_points, culture_points_updated_at = $now;',
     bind: { $culture_points: culturePoints, $now: RESOLVES_AT },
-  });
-};
-
-const setTribe = (database: DbFacade, playerId: number, tribe: string) => {
-  database.exec({
-    sql: 'UPDATE players SET tribe_id = (SELECT id FROM tribe_ids WHERE tribe = $tribe) WHERE id = $player_id;',
-    bind: { $tribe: tribe, $player_id: playerId },
   });
 };
 
@@ -243,6 +237,13 @@ describe('loyalty of an attacked village', () => {
       'administration-building-present',
       (database: DbFacade, { npc }: ReturnType<typeof setupConquest>) => {
         setTestBuildingLevel(database, npc.id, 'RESIDENCE', 1);
+      },
+    ],
+    [
+      'administration-building-present',
+      (database: DbFacade, { npc }: ReturnType<typeof setupConquest>) => {
+        setTestPlayerTribe(database, 'huns', NPC_ID);
+        setTestBuildingLevel(database, npc.id, 'COMMAND_CENTER', 1);
       },
     ],
     [
@@ -449,7 +450,7 @@ describe('conquering a village', () => {
     using database = await prepareTestDatabase();
     const { player, npc } = setupFall(database);
 
-    setTribe(database, NPC_ID, 'teutons');
+    setTestPlayerTribe(database, 'teutons', NPC_ID);
     setTestBuildingLevel(database, npc.id, 'WHEAT_FIELD', 6, 1);
     setTestBuildingLevel(database, npc.id, 'BREWERY', 10, 20);
     setTestBuildingLevel(database, npc.id, 'BARRACKS', 12, 21);
@@ -480,7 +481,7 @@ describe('conquering a village', () => {
       playerId: 3,
     });
 
-    setTribe(database, NPC_ID, 'gauls');
+    setTestPlayerTribe(database, 'gauls', NPC_ID);
     setTestBuildingLevel(database, npc.id, 'TRAPPER', 10, 20);
     changeTrapperCageAmount(database, npc.id, 50);
     trapTroops(database, npc.id, bystander.tileId, { PHALANX: 20 });
@@ -509,7 +510,7 @@ describe('conquering a village', () => {
     using database = await prepareTestDatabase();
     const { player, npc } = setupFall(database);
 
-    setTribe(database, NPC_ID, 'gauls');
+    setTestPlayerTribe(database, 'gauls', NPC_ID);
     setTestBuildingLevel(database, npc.id, 'TRAPPER', 5, 20);
     setTestBuildingLevel(database, npc.id, 'GAUL_WALL', 3, 40);
 
@@ -587,7 +588,7 @@ describe('conquering a village', () => {
     using database = await prepareTestDatabase();
     const { home, npc, outpost } = setupPlayerVillages(database);
 
-    setTribe(database, NPC_ID, 'romans');
+    setTestPlayerTribe(database, 'romans', NPC_ID);
     lowerLoyalty(database, outpost.tileId, 90, RESOLVES_AT);
     addTroops(database, outpost.tileId, home.tileId, { PHALANX: 1 });
     insertEventFixture(

@@ -28,11 +28,19 @@ export type AmountBuildingRequirement = {
   amount: number;
 };
 
+// Both buildings serve the same purpose, so a village can only have one of them.
+export type ConflictBuildingRequirement = {
+  id: number;
+  type: 'conflict';
+  buildingId: Building['id'];
+};
+
 export type BuildingRequirement =
   | BuildingLevelBuildingRequirement
   | AlternativeBuildingRequirement
   | TribeBuildingRequirement
-  | AmountBuildingRequirement;
+  | AmountBuildingRequirement
+  | ConflictBuildingRequirement;
 
 // Top-level requirements are combined with AND; any option in this group suffices.
 export type AlternativeBuildingRequirement = {
@@ -111,6 +119,7 @@ export type TroopTrainingBuildingId = Extract<
   | 'HOSPITAL'
   | 'ASCLEPEION'
   | 'RESIDENCE'
+  | 'COMMAND_CENTER'
 >;
 
 export type Building = {

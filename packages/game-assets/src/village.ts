@@ -503,6 +503,14 @@ const getVillageBuildingFields = (
     villageSizeToVillageBuildingFieldsMap.get(villageSize)!;
   const trapperLevel = villageSizeToTrapperLevelMap.get(villageSize);
 
+  if (tribe === 'huns') {
+    return buildingFields.map((buildingField) => {
+      return buildingField.building_id === 'RESIDENCE'
+        ? { ...buildingField, building_id: 'COMMAND_CENTER' }
+        : buildingField;
+    });
+  }
+
   if (tribe !== 'gauls' || trapperLevel === undefined) {
     return buildingFields;
   }

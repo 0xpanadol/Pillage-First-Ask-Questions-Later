@@ -62,7 +62,7 @@ export const selectVillageDefensiveStructuresQuery = `
     AND bf.level > 0
     AND (
       bf.field_id = 40
-      OR bi.building IN ('RESIDENCE', 'PALACE', 'COMMAND_CENTER', 'STONEMASON', 'TRAPPER')
+      OR bi.building IN ('RESIDENCE', 'COMMAND_CENTER', 'STONEMASON', 'TRAPPER')
     )
   GROUP BY
     bi.id

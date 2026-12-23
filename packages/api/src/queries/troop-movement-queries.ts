@@ -36,7 +36,7 @@ export const selectCombatDefensesQuery = `
   SELECT
     COALESCE(MAX(level) FILTER (WHERE field_id = 40), 0) AS wallLevel,
     COALESCE(MAX(level) FILTER (
-      WHERE building IN ('RESIDENCE', 'PALACE', 'COMMAND_CENTER')
+      WHERE building IN ('RESIDENCE', 'COMMAND_CENTER')
     ), 0) AS residenceLevel,
     COALESCE(MAX(level) FILTER (WHERE building = 'STONEMASON'), 0) AS stonemasonLevel
   FROM building_fields

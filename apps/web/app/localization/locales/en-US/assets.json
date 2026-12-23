@@ -685,8 +685,8 @@
     },
     "COMMAND_CENTER": {
       "NAME": "Command Center",
-      "NAME_other": "Command Centres",
-      "DESCRIPTION": "The Command Center protects the village against enemy conquests. You can build one Command Center per village. Units that can found a new village or conquer existing villages can be trained here. Additionally, the Command Center provides an expansion slot at levels 10, 15 and 20 each. The Command Center can only be built by the Huns."
+      "NAME_other": "Command Centers",
+      "DESCRIPTION": "The Command Center protects the village against enemy conquests. Units that can found a new village or conquer existing villages can be trained here. It takes the place of a Residence, but produces far more culture points. The Command Center can only be built by Huns."
     },
     "CRANNY": {
       "NAME": "Cranny",
@@ -1316,7 +1316,7 @@
     "defence": "Defence",
     "defenceBonus": "Defence bonus",
     "buildingDurability": "Building durability",
-    "residenceTrainingDuration": "Residence training duration",
+    "residenceTrainingDuration": "Settler and administrator training duration",
     "barracksTrainingDuration": "Barracks training duration",
     "greatBarracksTrainingDuration": "Great barracks training duration",
     "stableTrainingDuration": "Stable training duration",

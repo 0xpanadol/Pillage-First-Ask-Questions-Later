@@ -5,6 +5,7 @@ import { WikiHeading } from 'app/(public)/(wiki)/components/wiki-heading';
 import { WikiMdxProvider } from 'app/(public)/(wiki)/components/wiki-mdx-provider';
 import AcademyMdx from '../mdx/academy.mdx';
 import BreweryMdx from '../mdx/brewery.mdx';
+import CommandCenterMdx from '../mdx/command-center.mdx';
 import CrannyMdx from '../mdx/cranny.mdx';
 import EmbassyMdx from '../mdx/embassy.mdx';
 import GatherersHutMdx from '../mdx/gatherers-hut.mdx';
@@ -38,6 +39,7 @@ const notesByBuildingId = new Map<Building['id'], ComponentType>([
   ['BREWERY', BreweryMdx],
   ['BRICKYARD', ResourceBoostersMdx],
   ['CLAY_PIT', ResourceFieldsMdx],
+  ['COMMAND_CENTER', CommandCenterMdx],
   ['CRANNY', CrannyMdx],
   ['EGYPTIAN_WALL', WallMdx],
   ['EMBASSY', EmbassyMdx],

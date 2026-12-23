@@ -51,7 +51,10 @@ export const CombatSimulatorDefenderControlsRow = ({
   const canSetHero = state.playerRole === 'defender' && !isOasis;
 
   const wallLevelLabel = t('Wall level');
-  const residenceLevelLabel = t('Residence level');
+  const residenceLevelLabel =
+    state.defender.tribe === 'huns'
+      ? t('Residence or Command Center level')
+      : t('Residence level');
   const stonemasonLevelLabel = t('Stonemason level');
   const trapCountLabel = t('Trap count');
 

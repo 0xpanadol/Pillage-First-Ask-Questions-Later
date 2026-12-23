@@ -178,6 +178,17 @@ const createHorseDrinkingTroughEffects = (): BuildingEffect[] => {
   ];
 };
 
+const createAdministrationTrainingDurationEffect = (): BuildingEffect => {
+  return {
+    effectId: 'residenceTrainingDuration',
+    valuesPerLevel: [
+      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.9, 0.82, 0.74, 0.67, 0.61, 0.55,
+      0.5, 0.45, 0.41,
+    ],
+    type: 'bonus',
+  };
+};
+
 export const buildings: Building[] = [
   {
     id: 'BAKERY',
@@ -1101,37 +1112,44 @@ export const buildings: Building[] = [
     buildingDurationModifier: 11_750,
     buildingDurationReduction: 3750,
   },
-  // {
-  //   id: 'COMMAND_CENTER',
-  //   category: 'infrastructure',
-  //   populationCoefficient: 1,
-  //   culturePointsCoefficient: 2,
-  //   effects: () => [],
-  //   buildingRequirements: [
-  //     {
-  //       id: 1,
-  //       type: 'amount',
-  //       amount: 1,
-  //     },
-  //     {
-  //       id: 2,
-  //       type: 'building',
-  //       buildingId: 'MAIN_BUILDING',
-  //       level: 5,
-  //     },
-  //     {
-  //       id: 3,
-  //       type: 'tribe',
-  //       tribe: 'huns',
-  //     },
-  //   ],
-  //   baseBuildingCost: [1600, 1250, 1050, 200],
-  //   buildingCostCoefficient: 1.22,
-  //   maxLevel: 20,
-  //   buildingDurationBase: 1.16,
-  //   buildingDurationModifier: 3875,
-  //   buildingDurationReduction: 1875,
-  // },
+  {
+    id: 'COMMAND_CENTER',
+    category: 'infrastructure',
+    populationCoefficient: 1,
+    // Villages are only limited by culture points, so it produces more of them
+    // than the Residence instead of having room for another expansion.
+    culturePointsCoefficient: 5,
+    effects: () => [createAdministrationTrainingDurationEffect()],
+    buildingRequirements: [
+      {
+        id: 1,
+        type: 'amount',
+        amount: 1,
+      },
+      {
+        id: 2,
+        type: 'conflict',
+        buildingId: 'RESIDENCE',
+      },
+      {
+        id: 3,
+        type: 'building',
+        buildingId: 'MAIN_BUILDING',
+        level: 5,
+      },
+      {
+        id: 4,
+        type: 'tribe',
+        tribe: 'huns',
+      },
+    ],
+    baseBuildingCost: [1600, 1250, 1050, 200],
+    buildingCostCoefficient: 1.22,
+    maxLevel: 20,
+    buildingDurationBase: 1.16,
+    buildingDurationModifier: 3875,
+    buildingDurationReduction: 1875,
+  },
   {
     id: 'CRANNY',
     category: 'infrastructure',
@@ -1265,16 +1283,7 @@ export const buildings: Building[] = [
     category: 'infrastructure',
     populationCoefficient: 1,
     culturePointsCoefficient: 2,
-    effects: () => [
-      {
-        effectId: 'residenceTrainingDuration',
-        valuesPerLevel: [
-          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.9, 0.82, 0.74, 0.67, 0.61, 0.55,
-          0.5, 0.45, 0.41,
-        ],
-        type: 'bonus',
-      },
-    ],
+    effects: () => [createAdministrationTrainingDurationEffect()],
     buildingRequirements: [
       {
         id: 1,
@@ -1283,6 +1292,11 @@ export const buildings: Building[] = [
       },
       {
         id: 2,
+        type: 'conflict',
+        buildingId: 'COMMAND_CENTER',
+      },
+      {
+        id: 3,
         type: 'building',
         buildingId: 'MAIN_BUILDING',
         level: 5,

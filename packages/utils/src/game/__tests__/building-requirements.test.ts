@@ -350,6 +350,46 @@ describe('building-requirements', () => {
     });
   });
 
+  describe('conflict requirement', () => {
+    const commandCenter = createBuilding('COMMAND_CENTER', [
+      { id: 1, type: 'conflict', buildingId: 'RESIDENCE' },
+    ]);
+    const canBuildNextTo = (
+      args: Partial<
+        Pick<
+          AssessBuildingRequirementsArgs,
+          'maxLevelByBuildingId' | 'buildingIdsInQueue'
+        >
+      > = {},
+    ) => {
+      return assessBuildingRequirements({
+        ...defaultArgs,
+        ...args,
+        building: commandCenter,
+      }).canBuild;
+    };
+
+    test('can construct as long as the other building does not exist', () => {
+      expect(canBuildNextTo()).toBe(true);
+    });
+
+    test("can't construct next to the other building, no matter its level", () => {
+      for (const level of [0, 1, 20]) {
+        expect(
+          canBuildNextTo({
+            maxLevelByBuildingId: new Map([['RESIDENCE', level]]),
+          }),
+        ).toBe(false);
+      }
+    });
+
+    test("can't construct if the other building is already queued", () => {
+      expect(
+        canBuildNextTo({ buildingIdsInQueue: new Set(['RESIDENCE']) }),
+      ).toBe(false);
+    });
+  });
+
   describe('building level requirement', () => {
     const barracks = createBuilding('BARRACKS', [
       { id: 1, type: 'building', buildingId: 'MAIN_BUILDING', level: 3 },

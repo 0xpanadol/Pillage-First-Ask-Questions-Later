@@ -1512,6 +1512,23 @@ export const ScheduledConstructionCancellationReportTable = () => {
                       );
                     }
 
+                    if (requirement.type === 'conflict') {
+                      return (
+                        <li
+                          key={`${requirement.type}:${requirement.buildingId}`}
+                        >
+                          {t(
+                            "Can't stand in the same village as a {{buildingName}}.",
+                            {
+                              buildingName: t(
+                                `BUILDINGS.${requirement.buildingId}.NAME`,
+                              ),
+                            },
+                          )}
+                        </li>
+                      );
+                    }
+
                     return (
                       <li key={`${requirement.type}:${requirement.amount}`}>
                         {t(

@@ -291,7 +291,7 @@ Loyalty only drops if all of these are true, checked in this order:
 
 1. At least one administrator survived.
 2. No defender is left.
-3. The village has no Residence. Catapults of the same attack can still tear it down first.
+3. The village has neither a Residence nor a Command Center. Catapults of the same attack can still tear it down first.
 4. The village isn't the last one of its owner.
 5. The attacker has enough culture points for another village.
 
@@ -311,7 +311,7 @@ When a village is conquered:
 - The rest of the army stays in the village as reinforcements. There's no loot, but the attacker gets the world items of the village.
 - Buildings and resource fields keep their levels. Buildings that the tribe of the new owner can't build are removed, and so is the wall if the tribes differ.
 - Oases stay with the village.
-- Loyalty starts at 0% and grows back over time. A Residence speeds it up.
+- Loyalty starts at 0% and grows back over time. A Residence or a Command Center speeds it up.
 - Everything else goes the way of a destroyed village: troops, constructions, merchants and the hero of the previous owner.
 
 ## Occupying oases

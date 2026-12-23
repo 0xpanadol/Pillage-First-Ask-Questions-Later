@@ -128,6 +128,14 @@ export const troopTrainingBuildingConfigMap = new Map<
       category: 'administration',
     },
   ],
+  [
+    'COMMAND_CENTER',
+    {
+      buildingId: 'COMMAND_CENTER',
+      durationEffect: 'residenceTrainingDuration',
+      category: 'administration',
+    },
+  ],
 ]);
 
 type UnitCardContextState = {
@@ -785,7 +793,7 @@ export const UnitRecruitment = () => {
   const { total } = useComputedEffect(durationEffect);
   const { createEvent: createTroopTrainingEvent } =
     useCreateEvent('troopTraining');
-  const { errorBag } = useUnitRecruitmentErrorBag(unitId);
+  const { errorBag } = useUnitRecruitmentErrorBag(unitId, buildingId);
 
   const { isFreeUnitTrainingEnabled, isInstantUnitTrainingEnabled } =
     developerSettings;

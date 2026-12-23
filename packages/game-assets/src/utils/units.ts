@@ -28,14 +28,33 @@ const trainingBuildingIdsByUnitCategory = {
   infantry: ['BARRACKS', 'GREAT_BARRACKS'],
   cavalry: ['STABLE', 'GREAT_STABLE'],
   siege: ['WORKSHOP'],
-  administration: ['RESIDENCE'],
   hero: [],
-} as const satisfies Record<Unit['category'], readonly Building['id'][]>;
+} as const satisfies Record<
+  Exclude<Unit['category'], 'administration'>,
+  readonly Building['id'][]
+>;
 
 export const getTrainingBuildingIds = ({
   category,
+  recruitmentRequirements,
 }: Unit): readonly Building['id'][] => {
+  // Not every tribe trains its settlers and administrators in the same building.
+  if (category === 'administration') {
+    return recruitmentRequirements.map(({ buildingId }) => buildingId);
+  }
+
   return trainingBuildingIdsByUnitCategory[category];
+};
+
+export const getRequiredTrainingBuildingLevel = (
+  { recruitmentRequirements }: Unit,
+  trainingBuildingId: Building['id'],
+): number => {
+  const requirement = recruitmentRequirements.find(
+    ({ buildingId }) => buildingId === trainingBuildingId,
+  );
+
+  return requirement?.level ?? 1;
 };
 
 const GREAT_TROOP_TRAINING_BUILDING_COST_MODIFIER = 3;

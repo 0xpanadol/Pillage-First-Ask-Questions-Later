@@ -11,6 +11,18 @@ export const isHealingTroopTrainingBuilding = (
   return healingTroopTrainingBuildings.has(buildingId as Building['id']);
 };
 
+const administrationBuildings = new Set<Building['id']>([
+  'RESIDENCE',
+  'COMMAND_CENTER',
+]);
+
+// Protects its village against conquest and trains those who conquer others.
+export const isAdministrationBuilding = (
+  buildingId: string,
+): buildingId is Building['id'] & ('RESIDENCE' | 'COMMAND_CENTER') => {
+  return administrationBuildings.has(buildingId as Building['id']);
+};
+
 export const isAsclepeion = (
   buildingId: string,
 ): buildingId is 'ASCLEPEION' => {

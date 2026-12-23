@@ -309,6 +309,10 @@ const scheduledConstructionCancellationReasonDetailSchema =
             // null represents an unlimited allowance (Infinity is not JSON-safe).
             amount: z.int().positive().nullable(),
           }),
+          z.strictObject({
+            type: z.literal('conflict'),
+            buildingId: buildingIdSchema,
+          }),
         ]),
       ),
     }),

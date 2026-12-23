@@ -1,5 +1,7 @@
+import { use } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bookmark } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/bookmark';
+import { BuildingFieldContext } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/providers/building-field-context';
 import {
   Section,
   SectionContent,
@@ -13,6 +15,9 @@ import { Alert } from 'app/components/ui/alert';
 export const ResidenceLoyalty = () => {
   const { t } = useTranslation();
   const { loyalty, nextLoyaltyIncreaseAt } = useLoyalty();
+  const { buildingField } = use(BuildingFieldContext);
+
+  const buildingName = t(`BUILDINGS.${buildingField!.buildingId}.NAME`);
 
   return (
     <Section>
@@ -29,20 +34,22 @@ export const ResidenceLoyalty = () => {
         <Text as="h3">{t('How Loyalty Works')}</Text>
         <Text>
           {t(
-            "A village's loyalty cannot decrease as long as the Residence exists in the village. If Residence does not exist, loyalty can be reduced by attacks with administrators. Once loyalty reaches 0%, the village is conquered.",
+            "A village's loyalty can't decrease as long as its {{buildingName}} stands. Without it, attacks with administrators reduce loyalty. Once loyalty reaches 0%, the village is conquered.",
+            { buildingName },
           )}
         </Text>
         <Text as="h3">{t('Increasing Loyalty')}</Text>
         <Text>
           {t(
-            'Loyalty automatically increases over time when a Residence exists in the village.',
+            'Loyalty automatically increases over time, up to a maximum of 100%.',
           )}
         </Text>
         <ul className="list-disc pl-4">
           <li>
             <Text>
               {t(
-                'Each level of the Residence increases loyalty by 1% + 1% base every hour, up to a maximum of 100%.',
+                'It increases by 1% every hour, and by another 1% for every level of the {{buildingName}}. Faster game worlds speed this up.',
+                { buildingName },
               )}
             </Text>
           </li>

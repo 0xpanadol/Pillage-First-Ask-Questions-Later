@@ -1,5 +1,6 @@
 import {
   calculateUnitTrainingCost,
+  getRequiredTrainingBuildingLevel,
   getUnitDefinition,
 } from '@pillage-first/game-assets/utils/units';
 import { baseEventDtoSchema } from '@pillage-first/types/dtos/event';
@@ -28,7 +29,6 @@ import {
   removeWoundedTroops,
 } from '../../../utils/troops';
 import {
-  areVillageBuildingRequirementsMet,
   doesTroopTrainingBuildingMatchUnit,
   doesTroopTrainingDurationEffectMatchBuilding,
 } from '../../../utils/unit-event-validation';
@@ -126,7 +126,13 @@ export const troopTrainingEventResolver = defineEventResolver<'troopTraining'>(
           }
         }
 
-        if (getVillageBuildingLevel(database, villageId, buildingId) < 1) {
+        const trainingBuildingLevel = getVillageBuildingLevel(
+          database,
+          villageId,
+          buildingId,
+        );
+
+        if (trainingBuildingLevel < 1) {
           return ['Unit training building does not exist'];
         }
 
@@ -166,11 +172,8 @@ export const troopTrainingEventResolver = defineEventResolver<'troopTraining'>(
         }
 
         if (
-          !areVillageBuildingRequirementsMet(
-            database,
-            villageId,
-            unit.recruitmentRequirements,
-          )
+          trainingBuildingLevel <
+          getRequiredTrainingBuildingLevel(unit, buildingId)
         ) {
           return ['Unit recruitment requirements are not met'];
         }

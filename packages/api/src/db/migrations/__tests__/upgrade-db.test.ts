@@ -4,6 +4,7 @@ import {
   prepareTestDatabase,
   setTestBuildingLevel,
   setTestIdleTroops,
+  setTestPlayerTribe,
 } from '@pillage-first/api/testing';
 import {
   BEGINNERS_PROTECTION_DURATION,
@@ -14,6 +15,7 @@ import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { encodeAppVersionToDatabaseUserVersion } from '@pillage-first/utils/version';
 import {
   getTroopUpkeep,
+  NPC_ID,
   raid,
   setTroopUpkeep,
   setupVillages,
@@ -368,5 +370,42 @@ describe(upgradeDb, () => {
         schema: z.number(),
       }),
     ).toStrictEqual([0.9, 0.9]);
+  });
+
+  test('0.4.110 gives other Huns a Command Center instead of their Residence', async () => {
+    using database = await prepareTestDatabase();
+    const { player, npc } = setupVillages(database);
+    const getAdministrationBuildings = (villageId: number) => {
+      return database.selectValues({
+        sql: `
+          SELECT bi.building || ':' || bf.level
+          FROM building_fields bf JOIN building_ids bi ON bi.id = bf.building_id
+          WHERE
+            bf.village_id = $village_id
+            AND bi.building IN ('RESIDENCE', 'COMMAND_CENTER');
+        `,
+        bind: { $village_id: villageId },
+        schema: z.string(),
+      });
+    };
+
+    setTestPlayerTribe(database, 'huns');
+    setTestBuildingLevel(database, player.id, 'RESIDENCE', 7, 23);
+    setTestBuildingLevel(database, npc.id, 'RESIDENCE', 7, 23);
+
+    setTestPlayerTribe(database, 'gauls', NPC_ID);
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.109'));
+
+    expect(getAdministrationBuildings(npc.id)).toStrictEqual(['RESIDENCE:7']);
+
+    setTestPlayerTribe(database, 'huns', NPC_ID);
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.109'));
+
+    expect(getAdministrationBuildings(npc.id)).toStrictEqual([
+      'COMMAND_CENTER:7',
+    ]);
+    expect(getAdministrationBuildings(player.id)).toStrictEqual([
+      'RESIDENCE:7',
+    ]);
   });
 });

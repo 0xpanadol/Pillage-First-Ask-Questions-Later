@@ -25,9 +25,12 @@ type BuildingFactsProps = {
 export const BuildingFacts = ({ building }: BuildingFactsProps) => {
   const { t } = useTranslation('public');
   const { t: tAssets } = useTranslation();
-  const { id, maxLevel } = building;
+  const { id, buildingRequirements, maxLevel } = building;
 
   const tribe = getBuildingTribe(building);
+  const conflictingBuildings = buildingRequirements.filter((requirement) => {
+    return requirement.type === 'conflict';
+  });
   const dependentBuildings = getDependentBuildings(id);
 
   const amountPerVillage = (() => {
@@ -63,6 +66,17 @@ export const BuildingFacts = ({ building }: BuildingFactsProps) => {
       </WikiFact>
       <WikiFact label={t('Highest level')}>{maxLevel}</WikiFact>
       <WikiFact label={t('Amount per village')}>{amountPerVillage}</WikiFact>
+      {conflictingBuildings.length > 0 && (
+        <WikiFact label={t("Can't be combined with")}>
+          <ul className="flex flex-col gap-1">
+            {conflictingBuildings.map(({ buildingId }) => (
+              <li key={buildingId}>
+                <WikiBuildingLink buildingId={buildingId} />
+              </li>
+            ))}
+          </ul>
+        </WikiFact>
+      )}
       <WikiFact label={t('Requirements')}>
         <BuildingRequirementList building={building} />
       </WikiFact>

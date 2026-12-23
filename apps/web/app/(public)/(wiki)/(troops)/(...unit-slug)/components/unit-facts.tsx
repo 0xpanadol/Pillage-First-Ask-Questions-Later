@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HORSE_DRINKING_TROUGH_BENEFICIARIES } from '@pillage-first/game-assets/utils/horse-drinking-trough';
 import {
@@ -17,11 +18,13 @@ import { WikiResources } from 'app/(public)/(wiki)/components/wiki-resources';
 import { isTrainableUnit } from 'app/(public)/(wiki)/utils/unit-training';
 import { formatTime } from 'app/utils/time';
 
-type RequirementListProps = {
-  requirements: Unit['researchRequirements'] | Unit['recruitmentRequirements'];
+type ResearchRequirementListProps = {
+  requirements: Unit['researchRequirements'];
 };
 
-const RequirementList = ({ requirements }: RequirementListProps) => {
+const ResearchRequirementList = ({
+  requirements,
+}: ResearchRequirementListProps) => {
   const { t } = useTranslation('public');
 
   return (
@@ -93,13 +96,19 @@ export const UnitFacts = ({ unit, serverSpeed }: UnitFactsProps) => {
           </WikiFact>
           {recruitmentRequirements.length > 0 && (
             <WikiFact label={t('Training requirements')}>
-              <RequirementList requirements={recruitmentRequirements} />
+              {recruitmentRequirements.map(({ buildingId, level }, index) => (
+                <Fragment key={buildingId}>
+                  {index > 0 && ` ${t('or')} `}
+                  <WikiBuildingLink buildingId={buildingId} />{' '}
+                  {t('level {{level}}', { level })}
+                </Fragment>
+              ))}
             </WikiFact>
           )}
           {researchRequirements.length > 0 && (
             <>
               <WikiFact label={t('Research requirements')}>
-                <RequirementList requirements={researchRequirements} />
+                <ResearchRequirementList requirements={researchRequirements} />
               </WikiFact>
               <WikiFact label={t('Research cost and duration')}>
                 <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">

@@ -58,6 +58,7 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
     doesGatherersHutExist,
     doesTownHallExist,
     doesTreasuryExist,
+    doesResidenceExist,
     mainBuilding,
   ] = useMemo(() => {
     const fields = currentVillage.buildingFields;
@@ -70,6 +71,7 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
     let hasGatherersHutBuilding = false;
     let hasTownHallBuilding = false;
     let hasTreasuryBuilding = false;
+    let hasResidenceBuilding = false;
     let mainBuilding: (typeof fields)[number] | undefined;
 
     for (const field of fields) {
@@ -82,6 +84,10 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
         }
         case 'TREASURY': {
           hasTreasuryBuilding = true;
+          break;
+        }
+        case 'RESIDENCE': {
+          hasResidenceBuilding = true;
           break;
         }
         case 'ACADEMY': {
@@ -124,10 +130,13 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
       hasGatherersHutBuilding,
       hasTownHallBuilding,
       hasTreasuryBuilding,
+      hasResidenceBuilding,
       mainBuilding,
     ] as const;
   }, [currentVillage.buildingFields]);
 
+  const administrationBuildingId =
+    tribe === 'huns' && !doesResidenceExist ? 'COMMAND_CENTER' : 'RESIDENCE';
   const isMainBuildingAboveLevel10 = (mainBuilding?.level ?? 0) >= 10;
   const mainBuildingName = t('BUILDINGS.MAIN_BUILDING.NAME');
   const academyName = t('BUILDINGS.ACADEMY.NAME');
@@ -209,7 +218,7 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
           <Separator orientation="horizontal" />
           <TroopTrainingQueue buildingId="GREAT_STABLE" />
           <Separator orientation="horizontal" />
-          <TroopTrainingQueue buildingId="RESIDENCE" />
+          <TroopTrainingQueue buildingId={administrationBuildingId} />
         </SectionContent>
         {activeHealingBuildings.length > 0 && (
           <>

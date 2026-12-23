@@ -1237,6 +1237,29 @@ export const upgradeDb = (
     });
   });
 
+  migrate('0.4.110', (db) => {
+    db.transaction((tx) => {
+      // Villages of Huns are rebuilt with a Command Center from now on.
+      tx.exec({
+        sql: `
+          UPDATE building_fields
+          SET building_id = (SELECT id FROM building_ids WHERE building = 'COMMAND_CENTER')
+          WHERE
+            building_id = (SELECT id FROM building_ids WHERE building = 'RESIDENCE')
+            AND village_id IN (
+              SELECT v.id
+              FROM
+                villages v
+                  JOIN players p ON p.id = v.player_id
+                  JOIN tribe_ids ti ON ti.id = p.tribe_id
+              WHERE ti.tribe = 'huns' AND p.id <> $player_id
+            );
+        `,
+        bind: { $player_id: PLAYER_ID },
+      });
+    });
+  });
+
   // If all migrations passed, bump it to current version
   if (databaseVersion !== targetDatabaseVersion) {
     database.exec({

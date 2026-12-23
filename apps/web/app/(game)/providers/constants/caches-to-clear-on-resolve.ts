@@ -1,6 +1,7 @@
 import type { QueryKey } from '@tanstack/react-query';
 import type { EventApiNotificationEvent } from '@pillage-first/types/api-events';
 import type { GameEventType } from '@pillage-first/types/models/game-event';
+import { isAdministrationBuilding } from '@pillage-first/utils/guards/building';
 import {
   adventurePointsCacheKey,
   artifactsInVicinityCacheKey,
@@ -117,7 +118,7 @@ export const cachesToClearOnResolve: Handlers = {
       [currentVillageCacheKey],
       [villagesOverviewCacheKey],
       [effectsCacheKey],
-      ...(buildingId === 'RESIDENCE'
+      ...(isAdministrationBuilding(buildingId)
         ? affectedTileIds.map((tileId) => [loyaltyCacheKey, tileId])
         : []),
       ...(buildingId === 'BREWERY' ? [[breweryCacheKey]] : []),
@@ -151,7 +152,7 @@ export const cachesToClearOnResolve: Handlers = {
       [currentVillageCacheKey],
       [villagesOverviewCacheKey],
       [effectsCacheKey],
-      ...(buildingId === 'RESIDENCE'
+      ...(isAdministrationBuilding(buildingId)
         ? affectedTileIds.map((tileId) => [loyaltyCacheKey, tileId])
         : []),
       ...(buildingId === 'BREWERY' ? [[breweryCacheKey]] : []),

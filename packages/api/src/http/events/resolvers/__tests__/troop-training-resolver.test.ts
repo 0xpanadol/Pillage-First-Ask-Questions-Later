@@ -6,10 +6,10 @@ import {
   prepareTestDatabase,
   setTestBuildingLevel,
   setTestDeveloperSetting,
+  setTestPlayerTribe,
   setTestVillageResources,
   setTestWoundedTroopAmount,
 } from '@pillage-first/api/testing';
-import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import { getUnitDefinition } from '@pillage-first/game-assets/utils/units';
 import { createTroopTrainingEventMock } from '@pillage-first/mocks/event';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
@@ -124,10 +124,7 @@ describe('creation validation', () => {
     const { id: villageId } = getTestVillage(database);
     const now = Date.now();
 
-    database.exec({
-      sql: 'UPDATE players SET tribe_id = (SELECT id FROM tribe_ids WHERE tribe = $tribe) WHERE id = $player_id',
-      bind: { $tribe: tribe, $player_id: PLAYER_ID },
-    });
+    setTestPlayerTribe(database, tribe);
     setTestBuildingLevel(database, villageId, buildingId, 10);
     setTestWoundedTroopAmount(database, villageId, unitId, 1, now);
 
@@ -267,6 +264,39 @@ describe('creation validation', () => {
     expect(
       getCreationRules(database, event).validate(Date.now()),
     ).toStrictEqual(['Unit recruitment requirements are not met']);
+  });
+
+  describe('settlers', () => {
+    const wrongBuilding = 'Unit training building does not match unit category';
+    const levelTooLow = 'Unit recruitment requirements are not met';
+
+    test.each([
+      ['huns', 'HUN_SETTLER', 'COMMAND_CENTER', 10, []],
+      ['huns', 'HUN_SETTLER', 'COMMAND_CENTER', 9, [levelTooLow]],
+      ['huns', 'HUN_SETTLER', 'RESIDENCE', 10, []],
+      ['gauls', 'GAUL_SETTLER', 'RESIDENCE', 10, []],
+      ['gauls', 'GAUL_SETTLER', 'COMMAND_CENTER', 10, [wrongBuilding]],
+    ] as const)(
+      'of %s: %s in the %s at level %i',
+      async (tribe, unitId, buildingId, level, errors) => {
+        using database = await prepareTestDatabase();
+        const { id: villageId } = getTestVillage(database);
+
+        setTestPlayerTribe(database, tribe);
+        setTestBuildingLevel(database, villageId, buildingId, level);
+
+        const event = createTroopTrainingEventMock({
+          villageId,
+          unitId,
+          buildingId,
+          durationEffectId: 'residenceTrainingDuration',
+        });
+
+        expect(
+          getCreationRules(database, event).validate(Date.now()),
+        ).toStrictEqual(errors);
+      },
+    );
   });
 
   test('troopTraining - returns an error if healing unit is not researched', async () => {

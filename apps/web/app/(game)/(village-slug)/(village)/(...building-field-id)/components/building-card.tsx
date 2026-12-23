@@ -7,7 +7,7 @@ import {
   use,
   useMemo,
 } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import {
   type CalculatedCumulativeEffect,
@@ -341,13 +341,19 @@ export const BuildingRequirements = () => {
   const instanceAlreadyExists = sameBuildingInstances.length > 0;
 
   // We don't show tribal requirements
-  const requirementsToDisplay = assessedRequirements.filter(({ type }) => {
-    if (type === 'amount') {
-      return instanceAlreadyExists;
-    }
+  const requirementsToDisplay = assessedRequirements.filter(
+    ({ type, fulfilled }) => {
+      if (type === 'amount') {
+        return instanceAlreadyExists;
+      }
 
-    return ['building', 'amount', 'or'].includes(type);
-  });
+      if (type === 'conflict') {
+        return !fulfilled;
+      }
+
+      return ['building', 'or'].includes(type);
+    },
+  );
 
   return (
     <section className="flex flex-col gap-2">
@@ -399,6 +405,19 @@ export const BuildingRequirements = () => {
                         </span>
                       </>
                     )}
+                  {assessedRequirement.type === 'conflict' && (
+                    <Trans
+                      i18nKey="<conflict>can't be combined with</conflict> <building/>"
+                      components={{
+                        conflict: <span className="text-destructive" />,
+                        building: (
+                          <VillageBuildingLink
+                            buildingId={assessedRequirement.buildingId}
+                          />
+                        ),
+                      }}
+                    />
+                  )}
                   {assessedRequirement.type === 'building' && (
                     <>
                       <VillageBuildingLink

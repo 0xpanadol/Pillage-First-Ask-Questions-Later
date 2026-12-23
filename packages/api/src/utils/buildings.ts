@@ -27,6 +27,7 @@ import {
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { assessBuildingRequirements } from '@pillage-first/utils/game/building-requirements';
 import { calculateComputedEffect } from '@pillage-first/utils/game/calculate-computed-effect';
+import { isAdministrationBuilding } from '@pillage-first/utils/guards/building';
 import type { EventCreationArgs } from '../http/events/resolver';
 import {
   deleteBuildingEffectsQuery,
@@ -514,7 +515,7 @@ export const applyBuildingLevelChange = (
 ) => {
   const tileId = getVillageTileId(database, villageId);
 
-  if (buildingId === 'RESIDENCE') {
+  if (isAdministrationBuilding(buildingId)) {
     materializeLoyaltyAt(database, tileId, resolvesAt);
   }
 
@@ -659,7 +660,7 @@ export const destroyBuilding = (
 
   const tileId = getVillageTileId(database, villageId);
 
-  if (buildingId === 'RESIDENCE') {
+  if (isAdministrationBuilding(buildingId)) {
     materializeLoyaltyAt(database, tileId, resolvesAt);
   }
 

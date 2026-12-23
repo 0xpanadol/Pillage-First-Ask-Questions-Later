@@ -1,3 +1,12 @@
+## Version 0.4.110
+
+#### Dec 23, 2026
+
+- [Feature] The Command Center is here! It takes the place of the Residence for Huns: it trains settlers and administrators
+  and protects the village, but produces far more culture points. If you already have a Residence, demolish it first.
+- [Feature] Large villages of other Huns now have a Command Center instead of a Residence.
+- [UIUXImprovement] The loyalty tab now mentions that loyalty grows faster on faster game worlds.
+
 ## Version 0.4.109
 
 #### Dec 23, 2026

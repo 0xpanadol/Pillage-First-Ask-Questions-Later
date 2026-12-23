@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import type { Resources } from '@pillage-first/types/models/resource';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
-import { tribeSchema } from '@pillage-first/types/models/tribe';
+import { type Tribe, tribeSchema } from '@pillage-first/types/models/tribe';
 import { integerVillageIdSchema } from '@pillage-first/types/models/village';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 
@@ -29,6 +29,21 @@ export const getTestVillage = (database: DbFacade) => {
       tribe: tribeSchema,
     }),
   })!;
+};
+
+export const setTestPlayerTribe = (
+  database: DbFacade,
+  tribe: Tribe,
+  playerId = PLAYER_ID,
+): void => {
+  database.exec({
+    sql: `
+      UPDATE players
+      SET tribe_id = (SELECT id FROM tribe_ids WHERE tribe = $tribe)
+      WHERE id = $player_id;
+    `,
+    bind: { $tribe: tribe, $player_id: playerId },
+  });
 };
 
 export const setTestVillageResources = (

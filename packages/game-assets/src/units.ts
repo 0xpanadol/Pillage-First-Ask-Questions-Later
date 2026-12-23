@@ -895,7 +895,10 @@ export const hunUnits: Unit[] = [
     tribe: 'huns',
     tier: 'administration',
     loyaltyReduction: [15, 30],
-    recruitmentRequirements: [{ buildingId: 'RESIDENCE', level: 10 }],
+    recruitmentRequirements: [
+      { buildingId: 'RESIDENCE', level: 10 },
+      { buildingId: 'COMMAND_CENTER', level: 10 },
+    ],
     researchRequirements: [
       { buildingId: 'ACADEMY', level: 20 },
       { buildingId: 'RALLY_POINT', level: 10 },
@@ -914,7 +917,10 @@ export const hunUnits: Unit[] = [
     category: 'administration',
     tribe: 'huns',
     tier: 'settler',
-    recruitmentRequirements: [{ buildingId: 'RESIDENCE', level: 10 }],
+    recruitmentRequirements: [
+      { buildingId: 'RESIDENCE', level: 10 },
+      { buildingId: 'COMMAND_CENTER', level: 10 },
+    ],
     researchRequirements: [],
   },
 ];

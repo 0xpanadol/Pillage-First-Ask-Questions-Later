@@ -9,7 +9,7 @@ export const selectTileLoyaltyQuery = `
       FROM villages v
         JOIN building_fields bf ON bf.village_id = v.id
         JOIN building_ids bi ON bi.id = bf.building_id
-      WHERE v.tile_id = $tile_id AND bi.building = 'RESIDENCE'
+      WHERE v.tile_id = $tile_id AND bi.building IN ('RESIDENCE', 'COMMAND_CENTER')
       LIMIT 1
     ), 0) AS loyaltyIncreaseAmount
   FROM servers s

@@ -17,6 +17,7 @@ import {
   calculateUnitTrainingCost,
   calculateUnitUpgradeCostForLevel,
   calculateUnitUpgradeDurationForLevel,
+  getRequiredTrainingBuildingLevel,
   getSmithyUpgradeableUnitsByTribe,
   getTrainingBuildingIds,
   getUnitByTribeAndTier,
@@ -144,6 +145,41 @@ describe(getTrainingBuildingIds, () => {
 
   test('returns nothing for a hero, who can not be trained', () => {
     expect(getTrainingBuildingIds(getUnitDefinition('HERO'))).toStrictEqual([]);
+  });
+
+  test('lets nobody but Huns train settlers and administrators in a Command Center', () => {
+    for (const unitId of ['GAUL_SETTLER', 'ROMAN_CHIEF'] as const) {
+      expect(getTrainingBuildingIds(getUnitDefinition(unitId))).toStrictEqual([
+        'RESIDENCE',
+      ]);
+    }
+
+    for (const unitId of ['HUN_SETTLER', 'HUN_CHIEF'] as const) {
+      expect(getTrainingBuildingIds(getUnitDefinition(unitId))).toStrictEqual([
+        'RESIDENCE',
+        'COMMAND_CENTER',
+      ]);
+    }
+  });
+});
+
+describe(getRequiredTrainingBuildingLevel, () => {
+  test('is the first level for most units', () => {
+    expect(
+      getRequiredTrainingBuildingLevel(
+        getUnitDefinition('PHALANX'),
+        'GREAT_BARRACKS',
+      ),
+    ).toBe(1);
+  });
+
+  test('is higher for units with recruitment requirements', () => {
+    expect(
+      getRequiredTrainingBuildingLevel(
+        getUnitDefinition('HUN_CHIEF'),
+        'COMMAND_CENTER',
+      ),
+    ).toBe(10);
   });
 });
 

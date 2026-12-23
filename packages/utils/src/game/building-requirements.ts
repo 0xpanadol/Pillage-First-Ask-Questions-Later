@@ -3,6 +3,7 @@ import type {
   Building,
   BuildingLevelBuildingRequirement,
   BuildingRequirement,
+  ConflictBuildingRequirement,
   TribeBuildingRequirement,
 } from '@pillage-first/types/models/building';
 import type { Tribe } from '@pillage-first/types/models/tribe';
@@ -76,6 +77,16 @@ export const isBuildingAvailableToTribe = (
   );
 };
 
+const assessConflictRequirement = (
+  { buildingId }: ConflictBuildingRequirement,
+  maxLevelByBuildingId: BuildingRequirementAssessmentContext['maxLevelByBuildingId'],
+  buildingIdsInQueue: BuildingRequirementAssessmentContext['buildingIdsInQueue'],
+): boolean => {
+  return (
+    !maxLevelByBuildingId.has(buildingId) && !buildingIdsInQueue.has(buildingId)
+  );
+};
+
 const assessTribeRequirement = (
   requirement: TribeBuildingRequirement,
   tribe: Tribe,
@@ -108,6 +119,13 @@ const assessRequirement = (
     case 'amount': {
       return assessBuildingAmountRequirement(
         building,
+        requirement,
+        maxLevelByBuildingId,
+        buildingIdsInQueue,
+      );
+    }
+    case 'conflict': {
+      return assessConflictRequirement(
         requirement,
         maxLevelByBuildingId,
         buildingIdsInQueue,

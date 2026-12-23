@@ -49,7 +49,7 @@ const VillageConquestInformation = ({
       )}
       <Text className="text-muted-foreground">
         {t(
-          'Loyalty only drops if every defender is defeated and the village has no Residence. The village is yours once its loyalty reaches 0%.',
+          'Loyalty only drops if every defender is defeated and the village has neither a Residence nor a Command Center. The village is yours once its loyalty reaches 0%.',
         )}
       </Text>
       {culturePoints.villageCount >= availableVillageCount && (

@@ -10,5 +10,6 @@ export {
 export {
   createTestVillage,
   getTestVillage,
+  setTestPlayerTribe,
   setTestVillageResources,
 } from './seed-test-village';

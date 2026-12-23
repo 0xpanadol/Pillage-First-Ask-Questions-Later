@@ -3,6 +3,8 @@ import { z } from 'zod';
 import {
   getTestVillage,
   prepareTestDatabase,
+  setTestBuildingLevel,
+  setTestPlayerTribe,
 } from '@pillage-first/api/testing';
 import {
   createBuildingConstructionEventMock,
@@ -125,6 +127,51 @@ describe('creation validation', () => {
       ).validate(Date.now()),
     ).toStrictEqual(['Building requirements are not met']);
   });
+
+  test.each([
+    ['COMMAND_CENTER', 'RESIDENCE'],
+    ['RESIDENCE', 'COMMAND_CENTER'],
+  ] as const)(
+    'buildingConstruction - a %s can not be built next to a %s',
+    async (buildingId, existingBuildingId) => {
+      using database = await prepareTestDatabase();
+      const { id: villageId, tileId } = getTestVillage(database);
+      const existingFieldId = 20;
+      const validate = () => {
+        return getCreationRules(
+          database,
+          createBuildingConstructionEventMock({
+            villageId,
+            buildingFieldId: 25,
+            buildingId,
+          }),
+        ).validate(Date.now());
+      };
+
+      setTestPlayerTribe(database, 'huns');
+      database.exec({
+        sql: 'DELETE FROM building_fields WHERE village_id = $village_id AND field_id > 18;',
+        bind: { $village_id: villageId },
+      });
+      database.exec({
+        sql: 'DELETE FROM effects WHERE tile_id = $tile_id AND source_specifier > 18;',
+        bind: { $tile_id: tileId },
+      });
+      setTestBuildingLevel(database, villageId, 'MAIN_BUILDING', 5, 38);
+
+      expect(validate()).toStrictEqual([]);
+
+      setTestBuildingLevel(
+        database,
+        villageId,
+        existingBuildingId,
+        1,
+        existingFieldId,
+      );
+
+      expect(validate()).toStrictEqual(['Building requirements are not met']);
+    },
+  );
 
   test('isBuildingEvent - non-Romans return an error if building queue is full', async () => {
     using database = await prepareTestDatabase();

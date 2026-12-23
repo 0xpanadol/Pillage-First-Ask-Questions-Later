@@ -4,6 +4,7 @@ import {
   prepareTestDatabase,
   setTestBuildingLevel,
   setTestDeveloperSetting,
+  setTestPlayerTribe,
   setTestVillageResources,
 } from '@pillage-first/api/testing';
 import { calculateBuildingCostForLevel } from '@pillage-first/game-assets/utils/buildings';
@@ -150,6 +151,47 @@ describe('scheduled building upgrades', () => {
       );
     },
   );
+
+  test('explains that buildings can not be combined', async () => {
+    using database = await prepareTestDatabase();
+    const villageId = 1;
+    const buildingFieldId = 37;
+
+    setTestPlayerTribe(database, 'huns');
+    setTestBuildingLevel(database, villageId, 'MAIN_BUILDING', 5);
+    setTestBuildingLevel(database, villageId, 'RESIDENCE', 1, 36);
+    createBuildingPlaceholder(
+      database,
+      villageId,
+      buildingFieldId,
+      'COMMAND_CENTER',
+    );
+    insertScheduledBuildingUpgrade(database, {
+      villageId,
+      buildingId: 'COMMAND_CENTER',
+      buildingFieldId,
+      level: 1,
+    });
+
+    promoteNextScheduledBuildingUpgrade(createEvents, database, villageId);
+
+    expect(
+      JSON.parse(
+        database.selectValue({
+          sql: `
+            SELECT reason_detail_json
+            FROM scheduled_construction_cancellation_reports
+            WHERE village_id = $village_id AND field_id = $field_id;
+          `,
+          bind: { $village_id: villageId, $field_id: buildingFieldId },
+          schema: z.string(),
+        })!,
+      ),
+    ).toStrictEqual({
+      type: 'missing-requirements',
+      unmetRequirements: [{ type: 'conflict', buildingId: 'RESIDENCE' }],
+    });
+  });
 
   test('uses a JSON-safe unlimited amount in cancellation reports and notifications', async () => {
     using database = await prepareTestDatabase();

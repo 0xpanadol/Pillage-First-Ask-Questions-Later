@@ -20,6 +20,7 @@ const troopTrainingDurationEffectIdByBuildingId = new Map<
   ['GREAT_STABLE', 'greatStableTrainingDuration'],
   ['WORKSHOP', 'workshopTrainingDuration'],
   ['RESIDENCE', 'residenceTrainingDuration'],
+  ['COMMAND_CENTER', 'residenceTrainingDuration'],
   ['HOSPITAL', 'hospitalTrainingDuration'],
   ['ASCLEPEION', 'hospitalTrainingDuration'],
 ]);
@@ -52,7 +53,7 @@ export const isUnitInVillageTribe = (
 export const areVillageBuildingRequirementsMet = (
   database: DbFacade,
   villageId: Village['id'],
-  requirements: Unit['researchRequirements'] | Unit['recruitmentRequirements'],
+  requirements: Unit['researchRequirements'],
 ): boolean => {
   if (requirements.length === 0) {
     return true;

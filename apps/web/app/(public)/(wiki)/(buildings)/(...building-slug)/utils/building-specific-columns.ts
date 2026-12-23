@@ -12,6 +12,13 @@ import { formatTime } from 'app/utils/time';
 
 type ServerSpeed = Server['configuration']['speed'];
 
+const administrationBuildingDefenceColumn: WikiTableColumn<number> = {
+  id: 'defence',
+  header: 'Defence',
+  renderCell: (level) =>
+    formatNumber(getBuildingDefence('gauls', 0, level).flatDefence),
+};
+
 const columnsByBuildingId = new Map<
   Building['id'],
   (serverSpeed: ServerSpeed) => WikiTableColumn<number>[]
@@ -27,17 +34,8 @@ const columnsByBuildingId = new Map<
       },
     ],
   ],
-  [
-    'RESIDENCE',
-    () => [
-      {
-        id: 'defence',
-        header: 'Defence',
-        renderCell: (level) =>
-          formatNumber(getBuildingDefence('gauls', 0, level).flatDefence),
-      },
-    ],
-  ],
+  ['RESIDENCE', () => [administrationBuildingDefenceColumn]],
+  ['COMMAND_CENTER', () => [administrationBuildingDefenceColumn]],
   [
     'TOWN_HALL',
     (serverSpeed) => [

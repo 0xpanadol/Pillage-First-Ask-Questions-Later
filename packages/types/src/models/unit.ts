@@ -193,6 +193,8 @@ export type UnitResearchRequirement = {
   level: number;
 };
 
+// Level at which a training building is able to train the unit. Every village
+// only has one of the buildings.
 export type UnitRecruitmentRequirement = {
   buildingId: Building['id'];
   level: number;
@@ -261,7 +263,10 @@ type SettlerUnit = BaseUnit & {
   category: 'administration';
   tier: 'settler';
   researchRequirements: [];
-  recruitmentRequirements: [{ buildingId: 'RESIDENCE'; level: number }];
+  recruitmentRequirements: [
+    { buildingId: 'RESIDENCE'; level: number },
+    ...UnitRecruitmentRequirement[],
+  ];
 };
 
 export type AdministratorUnit = BaseUnit & {
