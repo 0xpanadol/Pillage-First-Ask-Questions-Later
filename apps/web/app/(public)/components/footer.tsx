@@ -87,6 +87,11 @@ export const Footer = () => {
           </Text>
           <ul className="flex flex-col gap-2">
             <li>
+              <Link to="/wiki">
+                <Text className="font-medium">{t('Wiki')}</Text>
+              </Link>
+            </li>
+            <li>
               <Link to="/frequently-asked-questions">
                 <Text className="font-medium">
                   {t('Frequently asked questions')}
@@ -102,9 +107,6 @@ export const Footer = () => {
               <Link to="/self-hosting">
                 <Text className="font-medium">{t('Host on Netlify')}</Text>
               </Link>
-            </li>
-            <li className="opacity-50">
-              <Text className="font-medium">{t('Wiki (coming soon)')}</Text>
             </li>
             <li>
               <Link to="/latest-updates">

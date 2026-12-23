@@ -3,6 +3,7 @@ import {
   CULTURE_POINTS_CELEBRATION_COSTS,
   calculateCulturePointsCelebrationDuration,
   calculateCulturePointsCelebrationReward,
+  LARGE_CELEBRATION_TOWN_HALL_LEVEL,
 } from '@pillage-first/game-assets/utils/culture-points';
 import {
   celebrationSchema,
@@ -66,8 +67,13 @@ export const startVillageCelebration = createController(
         'Town Hall is required',
       );
 
-      if (celebrationType === 'large' && townHallLevel < 10) {
-        throw new Error('Large celebrations require Town Hall level 10');
+      if (
+        celebrationType === 'large' &&
+        townHallLevel < LARGE_CELEBRATION_TOWN_HALL_LEVEL
+      ) {
+        throw new Error(
+          `Large celebrations require Town Hall level ${LARGE_CELEBRATION_TOWN_HALL_LEVEL}`,
+        );
       }
 
       if (getActiveCelebration(tx, villageId, now)) {

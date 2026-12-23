@@ -2,7 +2,7 @@ import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import { villageSchema } from '@pillage-first/types/models/village';
 import { selectPlayerVillageIdByTileIdQuery } from '../../../queries/village-queries';
-import { calculateAdventureDuration } from '../../../utils/adventures';
+import { getPlayerHeroAdventureDuration } from '../../../utils/adventures';
 import { addResourceSiteResourcesAt } from '../../../utils/resource-site';
 import {
   getMovementDuration,
@@ -52,7 +52,7 @@ export const returnMovementResolver =
       duration: () => {
         return getMovementDuration(database, () => {
           if (event.originalMovementType === 'troopMovementAdventure') {
-            return calculateAdventureDuration(database, true);
+            return getPlayerHeroAdventureDuration(database, true);
           }
 
           return getTravelDuration(database, event);

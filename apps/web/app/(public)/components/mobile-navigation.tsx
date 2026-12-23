@@ -129,6 +129,15 @@ export const MobileNavigation = () => {
                     <li>
                       <Link
                         className="inline-flex gap-2 items-center"
+                        to="/wiki"
+                      >
+                        <GrHelpBook className="text-muted-foreground text-lg" />
+                        <Text className="font-medium">{t('Wiki')}</Text>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="inline-flex gap-2 items-center"
                         to="/frequently-asked-questions"
                       >
                         <IoIosChatbubbles className="text-muted-foreground text-lg" />
@@ -156,14 +165,6 @@ export const MobileNavigation = () => {
                           {t('Host on Netlify')}
                         </Text>
                       </Link>
-                    </li>
-                    <li>
-                      <span className="inline-flex gap-2 items-center opacity-50">
-                        <GrHelpBook className="text-muted-foreground text-lg" />
-                        <Text className="font-medium">
-                          {t('Wiki (coming soon)')}
-                        </Text>
-                      </span>
                     </li>
                   </ul>
                 </div>

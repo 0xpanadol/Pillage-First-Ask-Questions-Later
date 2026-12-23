@@ -1,4 +1,5 @@
 import {
+  calculateUnitTrainingCost,
   getUnitDefinition,
   getUnitWheatUpkeep,
 } from '@pillage-first/game-assets/utils/units';
@@ -200,16 +201,9 @@ export const troopTrainingEventResolver = defineEventResolver<'troopTraining'>(
           return [0, 0, 0, 0];
         }
 
-        const { baseRecruitmentCost } = getUnitDefinition(unitId);
-
-        const costModifier =
-          buildingId === 'GREAT_BARRACKS' || buildingId === 'GREAT_STABLE'
-            ? 3
-            : 1;
-
         return mapResourceBundle(
-          baseRecruitmentCost,
-          (cost) => cost * costModifier * amount,
+          calculateUnitTrainingCost(getUnitDefinition(unitId), buildingId),
+          (cost) => cost * amount,
         );
       },
       startTime: () => {

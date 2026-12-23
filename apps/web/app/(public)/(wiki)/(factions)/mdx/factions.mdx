@@ -1,0 +1,61 @@
+import { ReputationChangesTable } from '../../../../(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/embassy/components/reputation-changes-table';
+import { ReputationLevelsTable } from '../../../../(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/embassy/components/reputation-levels-table';
+
+All other players belong to one of 8 factions. Each has its own opinion of you, and it's the same for all of its members: if
+you rob one of them, everyone else hears about it. Every faction starts at a different level, so you'll have both friends
+and enemies from the very beginning.
+
+The [Embassy](/wiki/buildings/embassy) shows how each of them feels about you.
+
+## Reputation
+
+<ReputationLevelsTable />
+
+- **Trade ratio** is how much a faction asks for every resource it sells to you.
+- **Gifts** and **reinforcements** show how likely it is for a friend to help you out.
+
+This is how you change it:
+
+<ReputationChangesTable />
+
+Scouts that nobody noticed don't do any harm, and neither does anything that happens at an oasis.
+
+## Attacks
+
+Other players get active every 1 to 3 hours. Every one of your villages may then be attacked by someone nearby who doesn't
+like you. Those who live closer and hate you more are the most likely to show up.
+
+- Unfriendly factions only raid you. Hostile ones may also attack and bring rams, and those who hate you bring catapults as
+  well.
+- Some send scouts first. You won't see them coming.
+- They leave their defenders at home, but send at least half of all others.
+- They never bring administrators, so they can't conquer your villages. All but your last one can be destroyed, though.
+- If you scout, raid or attack someone who doesn't like you, their faction may strike back at the village you did it from.
+
+## Aggression
+
+How dangerous other players are is up to you. You choose it when you create a game world, and you can change it in the
+preferences at any time.
+
+- **Peaceful.** Nobody ever attacks you.
+- **Normal.** 15% of the time, a village of yours is attacked by someone with up to 1.5 times its population.
+- **Aggressive.** 35% of the time, a village of yours is attacked by someone with up to 3 times its population.
+
+No matter which one you choose, nobody attacks you for the first 72 hours, divided by the speed of the game world.
+
+## Help from friends
+
+Friendly factions can be relied on, at least some of the time:
+
+- Up to 3 villages nearby are asked for reinforcements as soon as you're attacked. They only come if they can make it in time,
+  and they leave again after the last attack is over. Your village has to feed them in the meantime.
+- From time to time, a friend sends you 10 to 25% of their own resources.
+- The better your reputation, the better their [offers](/wiki/trade#offers-of-other-players).
+
+Sending resources to any of their villages makes them like you more. It doesn't matter which one, so pick the closest.
+
+## Recovery
+
+Villages of other players recover from whatever you do to them. Every 3 hours, divided by the speed of the game world, they
+replace 5% of their troops and repair the buildings that were damaged the most. Give them a break every now and then, and
+they'll be worth another visit.

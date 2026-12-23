@@ -42,5 +42,6 @@ export const formatNumber = (number: number): string => {
     return 'NaN';
   }
 
-  return number.toLocaleString();
+  // The game is only available in English, no matter the language of the browser.
+  return number.toLocaleString('en-US');
 };

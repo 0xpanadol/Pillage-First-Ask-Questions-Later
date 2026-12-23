@@ -15,6 +15,7 @@ import { FaHome } from 'react-icons/fa';
 import { FaDiscord, FaGithub, FaSkull } from 'react-icons/fa6';
 import { GiWheat } from 'react-icons/gi';
 import { GoGraph } from 'react-icons/go';
+import { GrHelpBook } from 'react-icons/gr';
 import { HiStar } from 'react-icons/hi2';
 import { LuBookMarked, LuScrollText } from 'react-icons/lu';
 import { MdFace, MdOutlineHolidayVillage, MdSettings } from 'react-icons/md';
@@ -716,6 +717,21 @@ const TopNavigation = ({ onDeveloperToolsToggle }: TopNavigationProps) => {
                     </DesktopTopRowItem>
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    target="_blank"
+                    to="/wiki"
+                  >
+                    <DesktopTopRowItem>
+                      <span className="inline-flex gap-2 items-center">
+                        <GrHelpBook className="text-xl" />
+                        <span className="text-sm font-semibold hidden xl:inline-flex">
+                          {t('Wiki')}
+                        </span>
+                      </span>
+                    </DesktopTopRowItem>
+                  </Link>
+                </li>
               </ul>
               <ul className="flex gap-1">
                 {preferences.isDeveloperToolsConsoleEnabled && (
@@ -917,6 +933,19 @@ const MobileMoreNavigation = () => {
           <Separator
             orientation="horizontal"
             className=""
+          />
+          <PopoverClose
+            nativeButton={false}
+            render={
+              <Link
+                target="_blank"
+                to="/wiki"
+                className={itemClassName}
+              >
+                <GrHelpBook className="text-xl" />
+                <span>{t('Wiki')}</span>
+              </Link>
+            }
           />
           <PopoverClose
             nativeButton={false}

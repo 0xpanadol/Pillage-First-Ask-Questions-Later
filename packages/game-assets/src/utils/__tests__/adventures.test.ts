@@ -2,10 +2,35 @@ import { describe, expect, test, vi } from 'vitest';
 import { serverMock } from '@pillage-first/mocks/server';
 import type { Server } from '@pillage-first/types/models/server';
 import {
+  calculateAdventureDuration,
   calculateAdventurePointIncreaseEventDuration,
   calculateAdventurePointsEarnedBetween,
   calculateNextAdventurePointIncreaseAt,
 } from '../adventures';
+
+describe(calculateAdventureDuration, () => {
+  test('should take between 8 and 12 minutes', () => {
+    const durations = Array.from({ length: 200 }, (_, completed) =>
+      calculateAdventureDuration('seed', completed, 1),
+    );
+
+    expect(Math.min(...durations)).toBeGreaterThanOrEqual(8 * 60_000);
+    expect(Math.max(...durations)).toBeLessThanOrEqual(12 * 60_000);
+    expect(new Set(durations).size).toBeGreaterThan(1);
+  });
+
+  test('should always be the same for the same adventure', () => {
+    expect(calculateAdventureDuration('seed', 3, 1)).toBe(
+      calculateAdventureDuration('seed', 3, 1),
+    );
+  });
+
+  test('should be divided by the speed of the game world', () => {
+    expect(calculateAdventureDuration('seed', 3, 5)).toBe(
+      calculateAdventureDuration('seed', 3, 1) / 5,
+    );
+  });
+});
 
 describe(calculateAdventurePointIncreaseEventDuration, () => {
   test('should return event duration of 8 hours for server younger than 1 week (1x speed)', () => {

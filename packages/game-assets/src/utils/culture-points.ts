@@ -16,6 +16,8 @@ export const CULTURE_POINTS_CELEBRATION_COSTS = {
   large: [29_700, 33_250, 32_000, 6700],
 } satisfies Record<CulturePointsCelebrationType, ResourceBundle>;
 
+export const LARGE_CELEBRATION_TOWN_HALL_LEVEL = 10;
+
 const CULTURE_POINTS_CELEBRATION_LIMITS = {
   small: 500,
   large: 2000,

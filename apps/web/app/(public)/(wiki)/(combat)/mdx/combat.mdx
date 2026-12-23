@@ -1,0 +1,97 @@
+import { BrewsTable } from '../components/brews-table';
+import { WallsTable } from '../components/walls-table';
+
+There's no luck involved in a battle. If you know what's waiting for you, you can tell how it ends before you send anyone. The
+simulator in the [Rally Point](/wiki/buildings/rally-point) does the math for you.
+
+## Ways to send troops
+
+- **Raid.** Both sides take losses, but nobody fights to the end. Raids are made for looting: buildings aren't damaged and
+  loyalty stays the same.
+- **Attack.** The battle goes on until one side is gone. Only attacks damage buildings, free prisoners and lower the
+  [loyalty](/wiki/conquest) of a village.
+- **Scouting.** Any raid or attack that consists of nothing but scouts. See [below](#scouting).
+- **Reinforcement.** Your troops defend another village or oasis until you call them back. They still belong to their own
+  village, but eat wheat where they are.
+- **Relocation.** Your troops move to another one of your villages for good.
+
+The troops of an attack or a raid return home with whatever they looted. You can only change your mind during the first minute.
+After that, nobody can be called back anymore.
+
+## How battles are decided
+
+1. The attack of all attackers is added up, separately for infantry and cavalry.
+2. The defence of everyone in the village is added up as well. If 70% of the attack comes from infantry, then 70% of the
+   defence against infantry and 30% of the defence against cavalry count.
+3. The wall multiplies the defence. The village itself and its [Residence](/wiki/buildings/residence) add a little bit too.
+4. The stronger side wins. The bigger the difference, the fewer troops the winner loses.
+
+This is what it means for you:
+
+- An army that's twice as strong as the enemy loses around 35% in an attack and 26% in a raid. One that's five times as strong
+  loses less than 10%.
+- Attacks that are too weak achieve nothing. Combine several villages, or pick someone else.
+- Mix your defenders. If they're only good against infantry, the next attacker will bring horses.
+- A single unit with less than 83 attack never survives, not even in an empty village.
+- Upgrades of the [Smithy](/wiki/buildings/smithy) count on both sides, and so do bonuses of a [hero](/wiki/hero#abilities) who
+  takes part.
+
+## Walls and rams
+
+<WallsTable />
+
+Every level of a wall makes everyone behind it stronger. Rams weaken it while the battle is still going on, and what they
+destroy has to be built again. The more durable a wall is, the more rams you need.
+
+## Catapults
+
+Catapults only fire during attacks. The attack has to get through first: weak ones barely scratch anything. What you can aim at
+depends on the level of your Rally Point:
+
+- Below level 5, they hit something at random.
+- From level 5, you can aim at resource fields and buildings that increase their production.
+- From level 10, you can aim at any building.
+- At level 20, 20 catapults or more can aim at two buildings at once. Each gets half of the damage.
+
+Walls, Crannies and Trappers can't be hit. The [Stonemason](/wiki/buildings/stonemason) makes all other buildings sturdier. If
+nothing is left standing, the [village is destroyed](/wiki/conquest#destroying-villages).
+
+## Traps
+
+Gauls catch attackers in the cages of their [Trapper](/wiki/buildings/trapper) before the battle begins. Every cage holds one
+unit, and those who are caught don't fight.
+
+- A victorious attack frees your troops, but every fourth of them dies on the way out. Raids can't free anyone.
+- The owner of the cages can let your troops go, and you can give up on them.
+- If you play as Gauls, you'll find your prisoners in the Rally Point.
+
+## Scouting
+
+Scouts tell you which troops are in a village, along with either its resources and items or its wall, Residence and other
+defences. Only other scouts can stop them. If any of yours are caught, the other side knows who sent them, and their
+[faction](/wiki/factions) isn't pleased. If all of them are caught, you don't learn anything.
+
+Your own scouts protect you without doing anything. They're never lost while they're defending.
+
+## Loot
+
+Survivors take the same amount of each resource, for as long as there's enough of it, up to what they can carry.
+[Crannies](/wiki/buildings/cranny) hide some of it, except at oases. If your hero wins a battle and nobody is left to defend
+the village, they also take the [items](/wiki/items) that are kept there.
+
+If you visit the same places all the time, put them on a **farm list** in the Rally Point. It holds up to 100 targets.
+
+## Brewery celebrations
+
+Teutons can hold a celebration in their [Brewery](/wiki/buildings/brewery) that strengthens attacks and raids of all of their
+villages for 72 hours, divided by the speed of the game world. There are three brews to choose from, and the stronger ones don't
+go without a hangover:
+
+<BrewsTable />
+
+What counts is whether the celebration is still going on when your troops arrive.
+
+## Wounded troops
+
+A [Hospital](/wiki/buildings/hospital) takes in 40% of the infantry and cavalry that its village loses, no matter where they
+fought. Healing costs as much as training, but takes half the time. Don't wait too long: 10% of the wounded die every day.

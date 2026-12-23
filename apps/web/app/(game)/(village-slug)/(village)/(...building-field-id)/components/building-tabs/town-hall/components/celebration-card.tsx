@@ -5,6 +5,7 @@ import {
   CULTURE_POINTS_CELEBRATION_COSTS,
   calculateCulturePointsCelebrationDuration,
   calculateCulturePointsCelebrationReward,
+  LARGE_CELEBRATION_TOWN_HALL_LEVEL,
 } from '@pillage-first/game-assets/utils/culture-points';
 import type { CulturePointsCelebrationType } from '@pillage-first/types/models/celebration';
 import { formatNumber } from '@pillage-first/utils/format';
@@ -101,7 +102,8 @@ export const CelebrationCard = ({
   const { hasEnoughResources, errorBag } = useResourceAvailability(cost);
   const activeCelebration = useActiveCelebration();
   const isLargeCelebrationLocked =
-    celebrationType === 'large' && townHallLevel < 10;
+    celebrationType === 'large' &&
+    townHallLevel < LARGE_CELEBRATION_TOWN_HALL_LEVEL;
 
   const celebrationName =
     celebrationType === 'small'
@@ -114,7 +116,7 @@ export const CelebrationCard = ({
         <Text>
           {celebrationType === 'small'
             ? t(
-                'A small celebration instantly grants culture points equal to this village?s daily production, up to the celebration limit.',
+                "A small celebration instantly grants culture points equal to this village's daily production, up to the celebration limit.",
               )
             : t(
                 'A large celebration instantly grants culture points equal to the daily production of all your villages, up to the celebration limit.',
@@ -180,7 +182,9 @@ export const CelebrationCard = ({
         <ErrorBag
           errorBag={[
             isLargeCelebrationLocked &&
-              t('Large celebrations require Town Hall level 10.'),
+              t('Large celebrations require Town Hall level {{level}}.', {
+                level: LARGE_CELEBRATION_TOWN_HALL_LEVEL,
+              }),
             ...errorBag,
             activeCelebration && (
               <span key="celebration-cooldown">

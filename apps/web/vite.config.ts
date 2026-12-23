@@ -106,7 +106,7 @@ const viteConfig = defineViteConfig({
               urlPattern: ({ request, sameOrigin, url }) =>
                 sameOrigin &&
                 request.mode === 'navigate' &&
-                /^\/(?:game|game-worlds)(?:\/|$)/u.test(url.pathname),
+                /^\/(?:game|game-worlds|wiki)(?:\/|$)/u.test(url.pathname),
               handler: 'NetworkOnly',
               options: {
                 precacheFallback: { fallbackURL: '/__spa-fallback.html' },

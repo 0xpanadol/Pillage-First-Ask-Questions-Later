@@ -44,12 +44,17 @@ export const calculateHeroAttributePoints = (level: number): number => {
   return (Math.min(level, MAX_HERO_ATTRIBUTE_LEVEL) + 1) * 4;
 };
 
+// Total experience of a hero who has just reached the level
+export const calculateHeroLevelExperience = (level: number): number => {
+  return level * (level + 1) * 25;
+};
+
 export const calculateHeroLevel = (currentExp: number) => {
   const k = currentExp / 25;
   const level = Math.floor((-1 + Math.sqrt(1 + 4 * k)) / 2);
 
-  const currentLevelExp = level * (level + 1) * 25;
-  const nextLevelExp = (level + 1) * (level + 2) * 25;
+  const currentLevelExp = calculateHeroLevelExperience(level);
+  const nextLevelExp = calculateHeroLevelExperience(level + 1);
 
   const expToNextLevel = nextLevelExp - currentExp;
   const percentToNextLevel = Math.floor(

@@ -14,9 +14,11 @@ import {
   calculateSmithyImprovedUnitValue,
   calculateUnitResearchCost,
   calculateUnitResearchDuration,
+  calculateUnitTrainingCost,
   calculateUnitUpgradeCostForLevel,
   calculateUnitUpgradeDurationForLevel,
   getSmithyUpgradeableUnitsByTribe,
+  getTrainingBuildingIds,
   getUnitByTribeAndTier,
   getUnitDefinition,
   getUnitsByTribe,
@@ -126,5 +128,43 @@ describe('units', () => {
     const result = calculateUnitResearchDuration(mockUnitId);
 
     expect(result).toBe(14_080_000);
+  });
+});
+
+describe(getTrainingBuildingIds, () => {
+  test('returns both sizes of the building that trains a unit', () => {
+    expect(getTrainingBuildingIds(getUnitDefinition('PHALANX'))).toStrictEqual([
+      'BARRACKS',
+      'GREAT_BARRACKS',
+    ]);
+    expect(
+      getTrainingBuildingIds(getUnitDefinition('THEUTATES_THUNDER')),
+    ).toStrictEqual(['STABLE', 'GREAT_STABLE']);
+  });
+
+  test('returns nothing for a hero, who can not be trained', () => {
+    expect(getTrainingBuildingIds(getUnitDefinition('HERO'))).toStrictEqual([]);
+  });
+});
+
+describe(calculateUnitTrainingCost, () => {
+  test('is the base cost of a unit in most buildings', () => {
+    const unit = getUnitDefinition('PHALANX');
+
+    expect(calculateUnitTrainingCost(unit, 'BARRACKS')).toStrictEqual(
+      unit.baseRecruitmentCost,
+    );
+  });
+
+  test('is three times as high in great buildings', () => {
+    const unit = getUnitDefinition('PHALANX');
+    const [wood, clay, iron, wheat] = unit.baseRecruitmentCost;
+
+    expect(calculateUnitTrainingCost(unit, 'GREAT_BARRACKS')).toStrictEqual([
+      wood * 3,
+      clay * 3,
+      iron * 3,
+      wheat * 3,
+    ]);
   });
 });

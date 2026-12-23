@@ -1,0 +1,52 @@
+import { CelebrationsTable } from '../components/celebrations-table';
+import { CulturePointsTable } from '../components/culture-points-table';
+
+Every village has 18 resource fields around it and 22 places for buildings inside. One of those is reserved for a wall and one
+for the Rally Point. There are more [buildings](/wiki/buildings) than places, so you can't have everything in a single village.
+
+## Construction
+
+- Every village works on one construction at a time. Romans can work on a field and on a building at once.
+- The queue has room for 5 constructions, including the current one. You pay for each once it starts, and you can change
+  their order.
+- The [Main Building](/wiki/buildings/main-building) makes constructions faster.
+- If you cancel a construction, you get up to 95% of its cost back. The longer it went on, the less you get, down to 40%.
+- From the Main Building, you can also rename the village, swap buildings around and demolish the ones you don't need.
+
+## Culture points
+
+You can't have more villages than your culture allows. All buildings produce culture points every day, and the higher their
+level, the more of them you get. They add up over all of your villages and are never used up.
+
+<CulturePointsTable />
+
+The [Academy](/wiki/buildings/academy), [Embassy](/wiki/buildings/embassy), [Town Hall](/wiki/buildings/town-hall) and
+[Treasury](/wiki/buildings/treasury) are the best sources. Early on, the first levels of cheap buildings give you the most for
+what you pay.
+
+## Celebrations
+
+Celebrations in the [Town Hall](/wiki/buildings/town-hall) give you culture points right away.
+
+<CelebrationsTable />
+
+- A small celebration gives you as many culture points as the village produces in a day, a large one as many as all of your
+  villages do.
+- Higher levels of the Town Hall make them shorter. On faster game worlds they're shorter still.
+- During a large celebration, your administrators lower the loyalty of enemy villages by up to 5% more, and your own villages
+  lose up to 5% less.
+
+## Founding a village
+
+1. Train 3 settlers in a village with a [Residence](/wiki/buildings/residence) at level 10.
+2. Make sure that you have enough culture points for another village.
+3. Pick a [free tile](/wiki/map#free-tiles) on the map and send the settlers. They stay there, and the village is yours as soon as
+   they arrive.
+
+You can also take over villages that already exist. See [conquest](/wiki/conquest).
+
+## Keeping track of many villages
+
+The **Villages** page compares all of your villages: what they're up to, their resources and storages, culture points and
+troops. Give new villages some help in the beginning. Merchants can bring them resources
+[on a schedule](/wiki/trade#sending-resources).

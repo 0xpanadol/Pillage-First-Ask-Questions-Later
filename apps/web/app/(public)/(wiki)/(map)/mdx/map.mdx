@@ -1,0 +1,48 @@
+import { FreeTilesTable } from '../components/free-tiles-table';
+import { OasisAnimalsTable } from '../components/oasis-animals-table';
+
+The map is a round island. You start in the middle of it, at (0|0), and everyone else lives around you. The further away from
+the center a village is, the larger it gets. Your closest neighbours are small and weak, those at the shore are anything but.
+
+Troops and merchants travel in a straight line. The slowest of them sets the pace, and what counts is the distance between
+the centers of both tiles.
+
+## Free tiles
+
+New villages can be founded on any free tile. Which resource fields the village gets is decided by the tile, and it can't be
+changed anymore. Most have a bit of everything. The rare ones with 9, 15 or even 18 wheat fields can feed the largest
+armies.
+
+<FreeTilesTable />
+
+The best ones are those next to several oases with a wheat bonus. There are always a few of them on the map. The **Oasis bonus
+finder**, which you can open from the map, helps you to find them.
+
+## Oases
+
+An oasis is not a place to live, but it's worth a visit:
+
+- Oases slowly fill up with up to 2,000 of each resource. There's nowhere to hide any of it, so your troops can take as much as
+  they can carry.
+- Villages within 3 squares can [occupy](/wiki/conquest#occupying-oases) an oasis to increase their own production. Half of
+  the oases increase the production of their resource by 50%. Others do so by 25%, and half of those that aren't wheat oases
+  add 25% of wheat on top.
+- The [Waterworks](/wiki/buildings/waterworks) of the Egyptians make these bonuses up to twice as large.
+
+## Animals
+
+Oases are inhabited by animals, which defend them against everyone. Some are easy targets for a young hero, others are
+stronger than whole armies.
+
+<OasisAnimalsTable />
+
+- An oasis that was cleared is empty for a while. Animals return after 12 hours, divided by the speed of the game world, and a
+  few more of them come back each time.
+- Heroes with animal cages can [capture](/wiki/hero#capturing-animals) them. Your villages can use some extra protectors.
+- The **Oasis animal finder**, which you can open from the map, shows where the animals you're looking for live.
+
+## Finding your way around
+
+- Select a tile to see who lives there, which troops are on their way to it and which reports you have about it.
+- Leave a marker with a color, an icon and a note on any tile you'd like to remember.
+- Filters show the reputation of factions, resources of oases, wheat fields of free tiles and troop movements.

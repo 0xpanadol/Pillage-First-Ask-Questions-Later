@@ -1,5 +1,10 @@
+import { sum } from 'moderndash';
 import { type PRNGFunction, prngMulberry32 } from 'ts-seedrandom';
 import { z } from 'zod';
+import {
+  guaranteedCroppers,
+  resourceFieldCompositionOdds,
+} from '@pillage-first/game-assets/map';
 import type { Resource } from '@pillage-first/types/models/resource';
 import {
   type ResourceFieldComposition,
@@ -243,33 +248,28 @@ const generateShapedOasisFields = (
   return tiles;
 };
 
-const weightedResourceFieldComposition: [number, ResourceFieldComposition][] = [
-  [1, '00018'],
-  [2, '11115'],
-  [4, '3339'],
-  [7, '4437'],
-  [10, '4347'],
-  [13, '3447'],
-  [21, '3456'],
-  [29, '4356'],
-  [37, '3546'],
-  [45, '4536'],
-  [53, '5346'],
-  [61, '5436'],
-];
+const totalResourceFieldCompositionOdds = sum(
+  resourceFieldCompositionOdds.map(([, odds]) => odds),
+);
 
 const generateOccupiableTileType = (
   prng: PRNGFunction,
 ): ResourceFieldComposition => {
-  const randomInt = seededRandomIntFromInterval(prng, 1, 90);
+  let roll = seededRandomIntFromInterval(
+    prng,
+    1,
+    totalResourceFieldCompositionOdds,
+  );
 
-  for (const [weight, composition] of weightedResourceFieldComposition) {
-    if (randomInt <= weight) {
+  for (const [composition, odds] of resourceFieldCompositionOdds) {
+    roll -= odds;
+
+    if (roll <= 0) {
       return composition;
     }
   }
 
-  // Fallback for randomInt > all defined weights
+  // The roll never exceeds the total, so this only satisfies the return type
   return '4446';
 };
 
@@ -306,12 +306,6 @@ const assignOasisAndFreeTileComposition = (
   });
 };
 
-const guaranteedCropperTargets: [ResourceFieldComposition, number][] = [
-  ['00018', 4],
-  ['11115', 12],
-  ['3339', 20],
-];
-
 // There should be at least some "good" croppers. This means 18c/15c/9c with 150% bonus.
 const applyGuaranteedCropperCompositions = (
   server: Server,
@@ -326,7 +320,7 @@ const applyGuaranteedCropperCompositions = (
   const eligibleTileIds: number[] = [];
   const cropperTileIds = new Map<ResourceFieldComposition, Set<number>>();
 
-  for (const [rfc] of guaranteedCropperTargets) {
+  for (const [rfc] of guaranteedCroppers) {
     cropperTileIds.set(rfc, new Set<number>());
   }
 
@@ -391,7 +385,7 @@ const applyGuaranteedCropperCompositions = (
 
   const prng = prngMulberry32(server.seed);
 
-  for (const [rfc, targetCount] of guaranteedCropperTargets) {
+  for (const [rfc, targetCount] of guaranteedCroppers) {
     const tileIds = cropperTileIds.get(rfc)!;
 
     while (tileIds.size < targetCount && eligibleTileIds.length > 0) {

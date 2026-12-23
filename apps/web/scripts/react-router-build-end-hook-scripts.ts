@@ -12,7 +12,9 @@ import {
   toRssXml,
 } from '@pillage-first/utils/changelog';
 import type { Config } from '@react-router/dev/config';
+import { wikiPaths } from '../app/(public)/(wiki)/utils/wiki-paths';
 import { getGameRoutePaths } from '../app/utils/react-router';
+import { addPathsToRedirects, addPathsToSitemap } from './utils/public-paths';
 
 type BrowserManifestRoute = {
   id: string;
@@ -242,5 +244,22 @@ export const generateStaticFeeds: NonNullable<
   await Promise.all([
     writeFile(join(clientDir, 'rss.xml'), rss, 'utf8'),
     writeFile(join(clientDir, 'atom.xml'), atom, 'utf8'),
+  ]);
+};
+
+// Most wiki pages come from game assets, so there's no point in listing them by hand.
+export const publishWikiPaths: NonNullable<Config['buildEnd']> = async () => {
+  const clientDir = resolve('build/client');
+  const redirectsPath = join(clientDir, '_redirects');
+  const sitemapPath = join(clientDir, 'sitemap.xml');
+
+  const [redirects, sitemap] = await Promise.all([
+    readFile(redirectsPath, 'utf8'),
+    readFile(sitemapPath, 'utf8'),
+  ]);
+
+  await Promise.all([
+    writeFile(redirectsPath, addPathsToRedirects(redirects, wikiPaths), 'utf8'),
+    writeFile(sitemapPath, addPathsToSitemap(sitemap, wikiPaths), 'utf8'),
   ]);
 };

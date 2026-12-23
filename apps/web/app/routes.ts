@@ -22,6 +22,40 @@ export default [
       route('create', '(public)/(game-worlds)/(create)/page.tsx'),
       route('import', '(public)/(game-worlds)/(import)/page.tsx'),
     ]),
+    ...prefix('wiki', [
+      layout('(public)/(wiki)/layout.tsx', [
+        index('(public)/(wiki)/(index)/page.tsx'),
+        route('introduction', '(public)/(wiki)/(introduction)/page.tsx'),
+        route('first-steps', '(public)/(wiki)/(first-steps)/page.tsx'),
+        route('game-worlds', '(public)/(wiki)/(game-worlds)/page.tsx'),
+        route('map', '(public)/(wiki)/(map)/page.tsx'),
+        route('tribes', '(public)/(wiki)/(tribes)/page.tsx'),
+        route('factions', '(public)/(wiki)/(factions)/page.tsx'),
+        route('resources', '(public)/(wiki)/(resources)/page.tsx'),
+        route('villages', '(public)/(wiki)/(villages)/page.tsx'),
+        route('trade', '(public)/(wiki)/(trade)/page.tsx'),
+        route('quests', '(public)/(wiki)/(quests)/page.tsx'),
+        ...prefix('buildings', [
+          index('(public)/(wiki)/(buildings)/page.tsx'),
+          route(
+            ':buildingSlug',
+            '(public)/(wiki)/(buildings)/(...building-slug)/page.tsx',
+          ),
+        ]),
+        ...prefix('troops', [
+          index('(public)/(wiki)/(troops)/page.tsx'),
+          route(
+            ':unitSlug',
+            '(public)/(wiki)/(troops)/(...unit-slug)/page.tsx',
+          ),
+        ]),
+        route('combat', '(public)/(wiki)/(combat)/page.tsx'),
+        route('conquest', '(public)/(wiki)/(conquest)/page.tsx'),
+        route('reports', '(public)/(wiki)/(reports)/page.tsx'),
+        route('hero', '(public)/(wiki)/(hero)/page.tsx'),
+        route('items', '(public)/(wiki)/(items)/page.tsx'),
+      ]),
+    ]),
     // Design system
     ...prefix('design-system', [
       ...prefix('icons', [index('(design-system)/(icons)/page.tsx')]),

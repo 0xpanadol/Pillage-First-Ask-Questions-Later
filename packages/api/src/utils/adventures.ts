@@ -1,7 +1,7 @@
-import { prngMulberry32 } from 'ts-seedrandom';
 import { z } from 'zod';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import {
+  calculateAdventureDuration,
   calculateAdventurePointsEarnedBetween,
   calculateNextAdventurePointIncreaseAt,
 } from '@pillage-first/game-assets/utils/adventures';
@@ -9,19 +9,18 @@ import { heroSchema } from '@pillage-first/types/models/hero';
 import { heroAdventuresSchema } from '@pillage-first/types/models/hero-adventures';
 import { serverSchema, speedSchema } from '@pillage-first/types/models/server';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
-import { seededRandomIntFromInterval } from '@pillage-first/utils/random';
 import { numberSchema } from './zod/primitive-schemas';
 
 const adventureDurationRowSchema = z.strictObject({
   seed: serverSchema.shape.seed,
-  speed: numberSchema,
+  speed: speedSchema,
   completed: heroAdventuresSchema.shape.completed,
 });
 
-export const calculateAdventureDuration = (
+export const getPlayerHeroAdventureDuration = (
   database: DbFacade,
   isReturningFromAdventure: boolean,
-) => {
+): number => {
   // To calculate return duration, check completed - 1, since this returns the duration players would have before
   // completing current adventure
   const completedAdventureCountModifier = isReturningFromAdventure ? 1 : 0;
@@ -48,12 +47,7 @@ export const calculateAdventureDuration = (
     schema: adventureDurationRowSchema,
   })!;
 
-  const adventurePrng = prngMulberry32(`${seed}${completed}`);
-
-  const adventureDuration =
-    (seededRandomIntFromInterval(adventurePrng, 8, 12) * 60_000) / speed;
-
-  return adventureDuration;
+  return calculateAdventureDuration(seed, completed, speed);
 };
 
 const heroAdventureStateSchema = z.strictObject({

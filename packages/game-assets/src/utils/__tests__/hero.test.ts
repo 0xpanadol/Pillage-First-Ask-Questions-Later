@@ -3,6 +3,7 @@ import {
   calculateHealthRegenerationInterval,
   calculateHeroAttributePoints,
   calculateHeroLevel,
+  calculateHeroLevelExperience,
   calculateHeroRevivalCost,
   calculateHeroRevivalTime,
 } from '../hero';
@@ -16,6 +17,21 @@ describe(calculateHeroAttributePoints, () => {
     [150, 400],
   ])('level %i has %i attribute points available', (level, points) => {
     expect(calculateHeroAttributePoints(level)).toBe(points);
+  });
+});
+
+describe(calculateHeroLevelExperience, () => {
+  test('is the least experience with which a hero has the level', () => {
+    for (const level of [1, 2, 10, 50, 99]) {
+      const experience = calculateHeroLevelExperience(level);
+
+      expect(calculateHeroLevel(experience).level).toBe(level);
+      expect(calculateHeroLevel(experience - 1).level).toBe(level - 1);
+    }
+  });
+
+  test('starts at zero', () => {
+    expect(calculateHeroLevelExperience(0)).toBe(0);
   });
 });
 

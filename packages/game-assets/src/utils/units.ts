@@ -1,3 +1,4 @@
+import type { Building } from '@pillage-first/types/models/building';
 import {
   mapResourceBundle,
   type Resource,
@@ -20,6 +21,34 @@ import {
 
 export const getUnitDefinition = (unitId: Unit['id']): Unit => {
   return unitsMap.get(unitId)!;
+};
+
+const trainingBuildingIdsByUnitCategory = {
+  infantry: ['BARRACKS', 'GREAT_BARRACKS'],
+  cavalry: ['STABLE', 'GREAT_STABLE'],
+  siege: ['WORKSHOP'],
+  administration: ['RESIDENCE'],
+  hero: [],
+} as const satisfies Record<Unit['category'], readonly Building['id'][]>;
+
+export const getTrainingBuildingIds = ({
+  category,
+}: Unit): readonly Building['id'][] => {
+  return trainingBuildingIdsByUnitCategory[category];
+};
+
+const GREAT_TROOP_TRAINING_BUILDING_COST_MODIFIER = 3;
+
+export const calculateUnitTrainingCost = (
+  { baseRecruitmentCost }: Unit,
+  buildingId: Building['id'],
+): ResourceBundle => {
+  const costModifier =
+    buildingId === 'GREAT_BARRACKS' || buildingId === 'GREAT_STABLE'
+      ? GREAT_TROOP_TRAINING_BUILDING_COST_MODIFIER
+      : 1;
+
+  return mapResourceBundle(baseRecruitmentCost, (cost) => cost * costModifier);
 };
 
 // Nature units have a combat supply value and zero village upkeep.

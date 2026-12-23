@@ -1,3 +1,17 @@
+## Version 0.4.107
+
+#### Dec 23, 2026
+
+- [Feature] The wiki is here! It explains every part of the game in the order in which you'll need it, from your first
+  steps to conquering your neighbours.
+- [Feature] Every building and every unit has a wiki page with its costs, durations, requirements and benefits at every
+  level. Pick the speed of your game world to see your own numbers.
+- [UIUXImprovement] Descriptions of buildings and units in the game now link to their wiki page.
+- [BugFix] Adventures now take exactly as long as the game says they do.
+- [BugFix] Descriptions of the Stonemason, Cranny, Academy, Rally Point and Earth Wall now match what they really do.
+- [BugFix] Numbers now look the same on every device, no matter which language it uses.
+- [TechnicalImprovement] Added documentation for adventures and auctions.
+
 ## Version 0.4.106
 
 #### Dec 23, 2026

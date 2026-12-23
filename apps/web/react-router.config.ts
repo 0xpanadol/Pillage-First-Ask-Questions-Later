@@ -1,8 +1,10 @@
 import { ReactRouterPWAPreset } from '@vite-pwa/react-router/preset';
 import type { Config } from '@react-router/dev/config';
+import { wikiPaths } from './app/(public)/(wiki)/utils/wiki-paths';
 import {
   createSPAPagesWithPreloads,
   generateStaticFeeds,
+  publishWikiPaths,
   replaceReactIconsSpritePlaceholdersOnPreRenderedPages,
 } from './scripts/react-router-build-end-hook-scripts';
 
@@ -17,6 +19,7 @@ const publicPagesToPrerender = [
   '/self-hosting',
   '/latest-updates',
   '/not-found',
+  ...wikiPaths,
 ];
 
 const pwaPreset = ReactRouterPWAPreset();
@@ -44,6 +47,7 @@ const reactRouterConfig: Config = {
             await createSPAPagesWithPreloads(args);
             await replaceReactIconsSpritePlaceholdersOnPreRenderedPages(args);
             await generateStaticFeeds(args);
+            await publishWikiPaths(args);
             await config?.buildEnd?.(args);
           },
         };

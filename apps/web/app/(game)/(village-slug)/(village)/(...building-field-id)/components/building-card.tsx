@@ -35,6 +35,7 @@ import { useTribe } from 'app/(game)/(village-slug)/hooks/use-tribe';
 import { CurrentVillageBuildingQueueContext } from 'app/(game)/(village-slug)/providers/current-village-building-queue-context';
 import { CurrentVillageLiveResourcesSnapshotContext } from 'app/(game)/(village-slug)/providers/current-village-live-resources-context';
 import { InformationPopover } from 'app/(game)/components/information-popover';
+import { WikiArticleLink } from 'app/(game)/components/wiki-article-link';
 import { Icon } from 'app/components/icon';
 import { Text } from 'app/components/text';
 import { Alert } from 'app/components/ui/alert';
@@ -42,6 +43,7 @@ import { Button } from 'app/components/ui/button';
 import { ConfirmationDialog } from 'app/components/ui/confirmation-dialog';
 import { useDialog } from 'app/hooks/use-dialog';
 import { formatTime } from 'app/utils/time';
+import { getWikiBuildingPath } from 'app/utils/wiki';
 
 type BuildingCardContextState = {
   buildingId: Building['id'];
@@ -106,6 +108,7 @@ export const BuildingCard = ({
       <article className="flex flex-col gap-2 relative">
         <InformationPopover ariaLabel={t(`BUILDINGS.${building.id}.NAME`)}>
           <Text>{t(`BUILDINGS.${building.id}.DESCRIPTION`)}</Text>
+          <WikiArticleLink to={getWikiBuildingPath(building.id)} />
         </InformationPopover>
         {children}
       </article>

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getTrainingBuildingIds } from '@pillage-first/game-assets/utils/units';
 import type { Building } from '@pillage-first/types/models/building';
 import { buildingFieldSchema } from '@pillage-first/types/models/building-field';
 import type { TroopTrainingDurationEffectId } from '@pillage-first/types/models/effect';
@@ -8,35 +9,6 @@ import type { Unit } from '@pillage-first/types/models/unit';
 import type { Village } from '@pillage-first/types/models/village';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { selectTribeByVillageId } from '../queries/village-queries';
-
-const infantryTrainingBuildingIds = new Set<Building['id']>([
-  'BARRACKS',
-  'GREAT_BARRACKS',
-]);
-
-const cavalryTrainingBuildingIds = new Set<Building['id']>([
-  'STABLE',
-  'GREAT_STABLE',
-]);
-
-const siegeTrainingBuildingIds = new Set<Building['id']>(['WORKSHOP']);
-
-const administrationTrainingBuildingIds = new Set<Building['id']>([
-  'RESIDENCE',
-]);
-
-const heroTrainingBuildingIds = new Set<Building['id']>();
-
-const trainingBuildingIdsByUnitCategory = new Map<
-  Unit['category'],
-  ReadonlySet<Building['id']>
->([
-  ['infantry', infantryTrainingBuildingIds],
-  ['cavalry', cavalryTrainingBuildingIds],
-  ['siege', siegeTrainingBuildingIds],
-  ['administration', administrationTrainingBuildingIds],
-  ['hero', heroTrainingBuildingIds],
-]);
 
 const troopTrainingDurationEffectIdByBuildingId = new Map<
   Building['id'],
@@ -136,11 +108,7 @@ export const doesTroopTrainingBuildingMatchUnit = (
   unit: Unit,
   buildingId: Building['id'],
 ): boolean => {
-  const validBuildingIds = trainingBuildingIdsByUnitCategory.get(
-    unit.category,
-  )!;
-
-  return validBuildingIds.has(buildingId);
+  return getTrainingBuildingIds(unit).includes(buildingId);
 };
 
 export const doesTroopTrainingDurationEffectMatchBuilding = (

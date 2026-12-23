@@ -16,7 +16,7 @@ import {
   updateHeroAfterAdventureByHeroIdQuery,
 } from '../../../queries/troop-movement-queries';
 import {
-  calculateAdventureDuration,
+  getPlayerHeroAdventureDuration,
   getPlayerHeroAdventureStateAt,
   materializeHeroAdventurePointsAt,
 } from '../../../utils/adventures';
@@ -167,7 +167,7 @@ export const adventureMovementResolver =
       },
       duration: () => {
         return getMovementDuration(database, () => {
-          return calculateAdventureDuration(database, false);
+          return getPlayerHeroAdventureDuration(database, false);
         });
       },
       afterInsert: (_startsAt, now) => {

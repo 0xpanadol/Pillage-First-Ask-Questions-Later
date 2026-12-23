@@ -62,8 +62,8 @@ describe('format utils', () => {
       expect(formatNumber(1.5)).toBe('NaN');
     });
 
-    test('should format integer numbers using toLocaleString', () => {
-      expect(formatNumber(1000)).toBe((1000).toLocaleString());
+    test('should separate thousands with a comma, no matter the language of the device', () => {
+      expect(formatNumber(1000)).toBe('1,000');
       expect(formatNumber(0)).toBe('0');
     });
   });

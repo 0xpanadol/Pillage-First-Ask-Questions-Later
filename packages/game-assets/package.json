@@ -18,6 +18,9 @@
     "./oasis": {
       "default": "./src/oasis.ts"
     },
+    "./map": {
+      "default": "./src/map.ts"
+    },
     "./units": {
       "default": "./src/units.ts"
     },
@@ -26,6 +29,9 @@
     },
     "./auctions": {
       "default": "./src/auctions.ts"
+    },
+    "./quest-rewards": {
+      "default": "./src/quest-rewards.ts"
     },
     "./quests": {
       "default": "./src/quests.ts"

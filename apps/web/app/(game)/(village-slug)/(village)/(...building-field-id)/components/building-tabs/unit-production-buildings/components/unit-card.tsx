@@ -15,6 +15,7 @@ import {
   calculateSmithyImprovedUnitValue,
   calculateUnitResearchCost,
   calculateUnitResearchDuration,
+  calculateUnitTrainingCost,
   calculateUnitUpgradeCostForLevel,
   calculateUnitUpgradeDurationForLevel,
   getUnitDefinition,
@@ -46,6 +47,7 @@ import { usePreferences } from 'app/(game)/(village-slug)/hooks/use-preferences'
 import { useVillageUnitCount } from 'app/(game)/(village-slug)/hooks/use-village-unit-count';
 import { CurrentVillageLiveResourcesSnapshotContext } from 'app/(game)/(village-slug)/providers/current-village-live-resources-context';
 import { InformationPopover } from 'app/(game)/components/information-popover';
+import { WikiArticleLink } from 'app/(game)/components/wiki-article-link';
 import {
   currentVillageCacheKey,
   woundedTroopsCacheKey,
@@ -62,13 +64,9 @@ import {
 } from 'app/components/ui/popover';
 import { Slider } from 'app/components/ui/slider';
 import { formatTime } from 'app/utils/time';
+import { getWikiUnitPath } from 'app/utils/wiki';
 
 const defaultTroopTrainingDurationEffect = 'barracksTrainingDuration';
-
-const greatTroopTrainingBuildingIds = new Set<TroopTrainingBuildingId>([
-  'GREAT_BARRACKS',
-  'GREAT_STABLE',
-]);
 
 type TroopTrainingBuildingConfig = {
   buildingId: TroopTrainingBuildingId;
@@ -164,6 +162,7 @@ export const UnitCard = (props: PropsWithChildren<UnitCardProps>) => {
       <article className="flex flex-col gap-2 relative [&>section:nth-of-type(2)]:!pt-0 [&>section:nth-of-type(2)]:!border-t-0">
         <InformationPopover ariaLabel={t(`UNITS.${unitId}.NAME`)}>
           <Text>{t(`UNITS.${unitId}.DESCRIPTION`)}</Text>
+          <WikiArticleLink to={getWikiUnitPath(unitId)} />
         </InformationPopover>
         {children}
       </article>
@@ -697,21 +696,14 @@ export const UnitCost = () => {
   const { unitId, troopTrainingConfig } = use(UnitCardContext);
   const { t } = useTranslation();
   const currentResources = use(CurrentVillageLiveResourcesSnapshotContext);
-  const { baseRecruitmentDuration, baseRecruitmentCost } =
-    getUnitDefinition(unitId);
+  const unit = getUnitDefinition(unitId);
   const durationEffect =
     troopTrainingConfig?.durationEffect ?? defaultTroopTrainingDurationEffect;
   const { total: trainingDurationModifier } = useComputedEffect(durationEffect);
 
-  const costModifier =
-    troopTrainingConfig !== null &&
-    greatTroopTrainingBuildingIds.has(troopTrainingConfig.buildingId)
-      ? 3
-      : 1;
-
-  const recruitmentCost = baseRecruitmentCost.map(
-    (cost) => cost * costModifier,
-  );
+  const recruitmentCost = troopTrainingConfig
+    ? calculateUnitTrainingCost(unit, troopTrainingConfig.buildingId)
+    : unit.baseRecruitmentCost;
 
   return (
     <section className="flex flex-col gap-2">
@@ -728,7 +720,7 @@ export const UnitCost = () => {
           />
           <span>
             {formatTime(
-              baseRecruitmentDuration *
+              unit.baseRecruitmentDuration *
                 (troopTrainingConfig ? trainingDurationModifier : 1),
             )}
           </span>
@@ -783,10 +775,9 @@ export const UnitRecruitment = () => {
   const { unitId, troopTrainingConfig } = use(UnitCardContext);
   const { developerSettings } = useDeveloperSettings();
   const currentResources = use(CurrentVillageLiveResourcesSnapshotContext);
-  const { baseRecruitmentCost, baseRecruitmentDuration, unitWheatConsumption } =
-    getUnitDefinition(unitId);
-  const durationEffect =
-    troopTrainingConfig?.durationEffect ?? defaultTroopTrainingDurationEffect;
+  const { buildingId, durationEffect } = troopTrainingConfig!;
+  const unit = getUnitDefinition(unitId);
+  const { baseRecruitmentDuration, unitWheatConsumption } = unit;
   const { total } = useComputedEffect(durationEffect);
   const { createEvent: createTroopTrainingEvent } =
     useCreateEvent('troopTraining');
@@ -795,22 +786,9 @@ export const UnitRecruitment = () => {
   const { isFreeUnitTrainingEnabled, isInstantUnitTrainingEnabled } =
     developerSettings;
 
-  const individualUnitRecruitmentCost = (() => {
-    if (isFreeUnitTrainingEnabled) {
-      return [0, 0, 0, 0];
-    }
-
-    // Great barracks/stable have 3x the cost
-    if (
-      ['greatBarracksTrainingDuration', 'greatStableTrainingDuration'].includes(
-        durationEffect,
-      )
-    ) {
-      return baseRecruitmentCost.map((cost) => cost * 3);
-    }
-
-    return baseRecruitmentCost;
-  })();
+  const individualUnitRecruitmentCost = isFreeUnitTrainingEnabled
+    ? [0, 0, 0, 0]
+    : calculateUnitTrainingCost(unit, buildingId);
 
   const individualUnitRecruitmentDuration = (() => {
     if (isInstantUnitTrainingEnabled) {
@@ -826,7 +804,6 @@ export const UnitRecruitment = () => {
 
   const form = useForm({ defaultValues: { amount: 0 } });
 
-  const { buildingId } = troopTrainingConfig!;
   const { register, handleSubmit, setValue, watch } = form;
   const amount = watch('amount');
   const duration = Math.trunc(total * individualUnitRecruitmentDuration);

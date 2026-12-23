@@ -86,3 +86,19 @@ The worker sends asynchronous notifications through a separate
 [notification port](../packages/api/src/worker/notification-port.ts) established during worker initialization.
 When a game event resolves successfully, `ApiProvider` uses the notification to invalidate the affected React Query
 cache entries. Everything is invalidated at once after the scheduler catches up with events the player missed.
+
+### Wiki
+
+The [wiki](<../apps/web/app/(public)/(wiki)>) is a part of the public pages, and works without a game world.
+
+- Topics are articles written in MDX. They're listed in
+  [`wiki-topics.ts`](<../apps/web/app/(public)/(wiki)/constants/wiki-topics.ts>), in the order in which they'd be explained
+  to a new player.
+- Every building and every unit has a page that's generated from [game assets](../packages/game-assets/src). Numbers in
+  tables always come from the same functions that the game uses, so there's nothing to update when they change.
+- All pages are pre-rendered during build, which also adds them to the sitemap and to Netlify redirects.
+  [`wiki-paths.ts`](<../apps/web/app/(public)/(wiki)/utils/wiki-paths.ts>) lists all of them.
+
+To add a topic, add it to `wiki-topics.ts`, write its article and register its route in
+[`routes.ts`](../apps/web/app/routes.ts). Tests make sure that nothing is missing, and that links between articles aren't
+broken.
