@@ -144,3 +144,23 @@ export const selectTileOasisBonusesQuery = `
   WHERE
     o.tile_id = $tile_id;
 `;
+
+export const selectAttackTargetQuery = `
+  SELECT
+    tt.type = 'oasis' AS isOasis,
+    v.name AS villageName,
+    p.name AS playerName,
+    COALESCE(ti.tribe, 'nature') AS tribe
+  FROM
+    tiles t
+    JOIN tile_type_ids tt ON tt.id = t.type_id
+    LEFT JOIN oasis o ON o.id = (
+      SELECT MIN(id) FROM oasis WHERE tile_id = t.id
+    )
+    LEFT JOIN villages v ON v.tile_id = t.id OR v.id = o.village_id
+    LEFT JOIN players p ON p.id = v.player_id
+    LEFT JOIN tribe_ids ti ON ti.id = p.tribe_id
+  WHERE
+    t.id = $tile_id
+    AND (v.id IS NOT NULL OR o.id IS NOT NULL);
+`;

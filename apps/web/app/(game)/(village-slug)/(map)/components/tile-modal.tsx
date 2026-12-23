@@ -364,16 +364,10 @@ type OasisTileModalAnimalsProps = {
 };
 
 const OasisTileModalAnimals = ({ tile }: OasisTileModalAnimalsProps) => {
-  const { t } = useTranslation();
-  const { currentVillage } = useCurrentVillage();
   const { tileTroops } = useTileTroops(tile.id);
 
-  const rallyPoint = currentVillage.buildingFields.find(
-    ({ buildingId, level }) => buildingId === 'RALLY_POINT' && level > 0,
-  );
-
   return (
-    <div className="flex flex-col flex-wrap gap-2">
+    <div className="flex flex-wrap gap-x-4 gap-y-2">
       {tileTroops.map(({ unitId, amount }) => (
         <span
           key={unitId}
@@ -386,20 +380,34 @@ const OasisTileModalAnimals = ({ tile }: OasisTileModalAnimalsProps) => {
           {amount}
         </span>
       ))}
-      <Text as="h3">{t('Actions')}</Text>
-      {rallyPoint ? (
-        <Link
-          className={buttonVariants({ variant: 'textLink' })}
-          to={buildOasisSimulatorUrl(rallyPoint.id, tileTroops)}
-        >
-          {t('Open in simulator')}
-        </Link>
-      ) : (
-        <Text className="text-muted-foreground">
-          {t('Build a level 1 Rally Point to use the combat simulator.')}
-        </Text>
-      )}
     </div>
+  );
+};
+
+const OpenOasisInSimulatorAction = ({ tile }: OasisTileModalAnimalsProps) => {
+  const { t } = useTranslation();
+  const { currentVillage } = useCurrentVillage();
+  const { tileTroops } = useTileTroops(tile.id);
+
+  const rallyPoint = currentVillage.buildingFields.find(
+    ({ buildingId, level }) => buildingId === 'RALLY_POINT' && level > 0,
+  );
+
+  if (!rallyPoint) {
+    return (
+      <Text className="text-muted-foreground">
+        {t('Build a level 1 Rally Point to use the combat simulator.')}
+      </Text>
+    );
+  }
+
+  return (
+    <Link
+      className={buttonVariants({ variant: 'textLink' })}
+      to={buildOasisSimulatorUrl(rallyPoint.id, tileTroops)}
+    >
+      {t('Open in simulator')}
+    </Link>
   );
 };
 
@@ -419,17 +427,15 @@ const OasisTileModalAnimalsSkeleton = () => {
 
 const OasisTileModal = ({
   tile,
-  onAttackOrRaid: _onAttackOrRaid,
+  onAttackOrRaid,
   onReinforceVillage,
 }: OasisTileModalProps) => {
   const { t } = useTranslation();
-  const { currentVillage } = useCurrentVillage();
   const { oasisBonuses } = useOasisBonuses(tile.id);
 
   const isOccupiable = isOccupiableOasisTile(tile);
   const isOccupied = isOccupiedOasisTile(tile);
-  const _canAttackOrRaid =
-    isOccupiable && (!isOccupied || tile.owner.id !== PLAYER_ID);
+  const isOwnedByPlayer = isOccupied && tile.owner.id === PLAYER_ID;
 
   return (
     <DialogHeader>
@@ -437,7 +443,7 @@ const OasisTileModal = ({
         {!isOccupiable && <span>{t('This is an un-occupiable oasis.')}</span>}
         {isOccupiable && isOccupied && (
           <span>
-            {tile.owner.id === PLAYER_ID
+            {isOwnedByPlayer
               ? t(
                   'This oasis is occupied by you and is producing resources for village {{villageName}}.',
                   {
@@ -482,30 +488,30 @@ const OasisTileModal = ({
         </Suspense>
       )}
       {isOccupied && <TileModalPlayerInfo tile={tile} />}
-      {isOccupied && tile.owner.id === PLAYER_ID && (
-        <div className="flex flex-col gap-2">
-          <Text as="h3">{t('Actions')}</Text>
-          {tile.id !== currentVillage.tileId && (
-            <Button
-              variant="textLink"
-              onClick={() => onReinforceVillage(tile)}
-            >
-              {t('Reinforce oasis')}
-            </Button>
-          )}
-        </div>
-      )}
-      {/*{canAttackOrRaid && (*/}
-      {/*  <div className="flex flex-col gap-2">*/}
-      {/*    <Text as="h3">{t('Actions')}</Text>*/}
-      {/*    <Button*/}
-      {/*      variant="textLink"*/}
-      {/*      onClick={() => onAttackOrRaid(tile)}*/}
-      {/*    >*/}
-      {/*      {t('Raid oasis')}*/}
-      {/*    </Button>*/}
-      {/*  </div>*/}
-      {/*)}*/}
+      <div className="flex flex-col items-start gap-2">
+        <Text as="h3">{t('Actions')}</Text>
+        {isOwnedByPlayer && (
+          <Button
+            variant="textLink"
+            onClick={() => onReinforceVillage(tile)}
+          >
+            {t('Reinforce oasis')}
+          </Button>
+        )}
+        {isOccupiable && !isOwnedByPlayer && (
+          <Button
+            variant="textLink"
+            onClick={() => onAttackOrRaid(tile)}
+          >
+            {t('Attack or raid')}
+          </Button>
+        )}
+        {!isOccupied && (
+          <Suspense fallback={<Skeleton className="h-5 w-32" />}>
+            <OpenOasisInSimulatorAction tile={tile} />
+          </Suspense>
+        )}
+      </div>
     </DialogHeader>
   );
 };
@@ -666,7 +672,7 @@ const SendResourcesAction = ({
 
 const OccupiedOccupiableTileModal = ({
   tile,
-  onAttackOrRaid: _onAttackOrRaid,
+  onAttackOrRaid,
   onReinforceVillage,
   onSendResources,
 }: OccupiedOccupiableTileModalProps) => {
@@ -675,11 +681,9 @@ const OccupiedOccupiableTileModal = ({
   const { getVillageBasePath } = useGameNavigation();
 
   const { owner, ownerVillage } = tile;
-  const { id: playerId } = owner;
   const { slug: villageSlug } = ownerVillage;
 
-  const isOwnedByPlayer = playerId === PLAYER_ID;
-  const isNpcVillage = owner.faction !== 'player';
+  const isOwnedByPlayer = owner.id === PLAYER_ID;
 
   return (
     <>
@@ -696,18 +700,13 @@ const OccupiedOccupiableTileModal = ({
       <TileModalPlayerInfo tile={tile} />
       <div className="flex flex-col gap-2">
         <Text as="h3">{t('Actions')}</Text>
-        {/*{!isOwnedByPlayer && (*/}
-        {/*  <Button*/}
-        {/*    variant="textLink"*/}
-        {/*    onClick={() => onAttackOrRaid(tile)}*/}
-        {/*  >*/}
-        {/*    {t('Attack or raid')}*/}
-        {/*  </Button>*/}
-        {/*)}*/}
-        {!isOwnedByPlayer && isNpcVillage && (
-          <Text className="text-gray-500">
-            {t('Attacking and raiding is still in development')}
-          </Text>
+        {!isOwnedByPlayer && (
+          <Button
+            variant="textLink"
+            onClick={() => onAttackOrRaid(tile)}
+          >
+            {t('Attack or raid')}
+          </Button>
         )}
         {isOwnedByPlayer && (
           <Text variant="link">
@@ -786,7 +785,9 @@ const TileModalMovements = ({ tile }: TileModalProps) => {
                 shouldShowTooltip={false}
               />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <Text className="font-medium">{labels[movement.type]}</Text>
+                <Text className="font-medium">
+                  {movement.isScouting ? t('Scouting') : labels[movement.type]}
+                </Text>
                 <Text className="text-muted-foreground">
                   {movement.originName} ({movement.originCoordinates.x}|
                   {movement.originCoordinates.y}){' → '}

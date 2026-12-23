@@ -305,8 +305,11 @@ export const mapBattleReportRowToDto = (
     },
   });
 
-  const ownsParticipant = (participant: BattleType['attacker']) =>
-    participant.village.id === row.village_id;
+  // An occupied oasis isn't a village, but its owner still sees everything there.
+  const ownsParticipant = ({ player, village }: BattleType['attacker']) =>
+    village.id === null
+      ? player.id === row.report_player_id
+      : village.id === row.village_id;
 
   const canSeeDefenders =
     ownsParticipant(battle.defender) ||
@@ -484,7 +487,7 @@ export const mapScoutingReportRowToDto = (
     amount: number;
     tribe: ScoutingReportRow['attacker_tribe'];
     playerName: string;
-    playerSlug: string;
+    playerSlug: string | null;
     villageName: string;
     x: number;
     y: number;

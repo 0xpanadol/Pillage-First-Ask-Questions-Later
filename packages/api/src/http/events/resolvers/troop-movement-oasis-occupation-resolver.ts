@@ -9,7 +9,7 @@ import {
   getMovementDuration,
   getTravelDuration,
 } from '../../../utils/troop-movements';
-import { removeTroops } from '../../../utils/troops';
+import { dispatchTroops } from '../../../utils/troops';
 import { coercedBooleanSchema } from '../../../utils/zod/primitive-schemas';
 import {
   oasisOccupationSlotsRowSchema,
@@ -102,7 +102,7 @@ export const oasisOccupationMovementResolver =
       afterInsert: () => {
         const { originTileId, troops } = event;
 
-        removeTroops(database, originTileId, originTileId, troops);
+        dispatchTroops(database, originTileId, troops);
       },
     }),
     resolveOasisOccupationMovement,

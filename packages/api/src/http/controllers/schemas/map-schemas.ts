@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { attackTargetDtoSchema } from '@pillage-first/types/dtos/map';
 import { coordinatesSchema } from '@pillage-first/types/models/coordinates';
 import { factionSchema } from '@pillage-first/types/models/faction';
 import { mapMarkerIconSchema } from '@pillage-first/types/models/map-marker';
@@ -16,7 +17,14 @@ import {
   nullableVillageIdSchema,
   villageSchema,
 } from '@pillage-first/types/models/village';
-import { numberSchema } from '../../../utils/zod/primitive-schemas';
+import {
+  coercedBooleanSchema,
+  numberSchema,
+} from '../../../utils/zod/primitive-schemas';
+
+export const getAttackTargetSchema = attackTargetDtoSchema.extend({
+  isOasis: coercedBooleanSchema,
+});
 
 export const getTilesSchema = z.strictObject({
   id: tileIdSchema,

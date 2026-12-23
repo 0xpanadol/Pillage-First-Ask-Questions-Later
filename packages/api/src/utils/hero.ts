@@ -11,10 +11,12 @@ import {
   heroInventoryEntryDtoSchema,
   heroProductionUpdateDtoSchema,
 } from '@pillage-first/types/dtos/hero';
+import type { CombatResult } from '@pillage-first/types/models/combat';
 import { heroSchema } from '@pillage-first/types/models/hero';
 import { tribeSchema } from '@pillage-first/types/models/tribe';
 import { villageSchema } from '@pillage-first/types/models/village';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
+import { updateHeroAfterBattleQuery } from '../queries/battle-queries';
 import {
   deleteHeroEffectsQuery,
   insertHeroEffectsQuery,
@@ -315,6 +317,47 @@ export const onHeroDeath = (database: DbFacade, timestamp: number) => {
     sql: 'UPDATE heroes SET next_health_regeneration_at = NULL WHERE player_id = $player_id;',
     bind: { $player_id: PLAYER_ID },
   });
+};
+
+export const updateHeroAfterBattle = (
+  database: DbFacade,
+  playerId: number,
+  {
+    healthAfter,
+    experienceGained,
+  }: Pick<
+    NonNullable<CombatResult['attacker']['hero']>,
+    'healthAfter' | 'experienceGained'
+  >,
+  timestamp: number,
+) => {
+  const heroId = getHeroIdByPlayerId(database, playerId);
+
+  const { nextHealthRegenerationAt, interval } = getHeroHealthStateAt(
+    database,
+    heroId,
+    timestamp,
+  );
+
+  // Experience modifiers are already a part of the battle result.
+  database.exec({
+    sql: updateHeroAfterBattleQuery,
+    bind: {
+      $hero_id: heroId,
+      $health: healthAfter,
+      $next_health_regeneration_at: getNextHeroHealthRegenerationAt(
+        healthAfter,
+        nextHealthRegenerationAt,
+        interval,
+        timestamp,
+      ),
+      $experience: experienceGained,
+    },
+  });
+
+  if (healthAfter === 0) {
+    onHeroDeath(database, timestamp);
+  }
 };
 
 export const reviveHero = (

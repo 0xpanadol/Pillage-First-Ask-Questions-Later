@@ -3,6 +3,7 @@ import type { EventApiNotificationEvent } from '@pillage-first/types/api-events'
 import type { GameEventType } from '@pillage-first/types/models/game-event';
 import {
   adventurePointsCacheKey,
+  artifactsInVicinityCacheKey,
   collectableQuestCountCacheKey,
   culturePointsCacheKey,
   currentVillageCacheKey,
@@ -28,6 +29,7 @@ import {
   villageListingCacheKey,
   villageTroopsCacheKey,
   villageUnitCountCacheKey,
+  woundedTroopsCacheKey,
 } from 'app/(game)/constants/query-keys';
 
 type HandlerFor<K extends GameEventType> = (
@@ -44,6 +46,34 @@ const getVillageUnitCountQueryKeys = (
   return villageIds.flatMap((villageId) => {
     return villageId === null ? [] : [[villageUnitCountCacheKey, villageId]];
   });
+};
+
+const getBattleQueryKeys = ({
+  affectedVillageIds,
+  affectedTileIds,
+}: EventApiNotificationEvent<'troopMovementAttack' | 'troopMovementRaid'>) => {
+  return [
+    [heroCacheKey],
+    [heroInventoryCacheKey],
+    [artifactsInVicinityCacheKey],
+    [questsCacheKey],
+    [collectableQuestCountCacheKey],
+    [currentVillageCacheKey],
+    [reportListingsCacheKey],
+    [effectsCacheKey],
+    [troopMovementsCacheKey],
+    [oasisAnimalFinderCacheKey],
+    ...getVillageUnitCountQueryKeys(affectedVillageIds),
+    ...affectedVillageIds.map((villageId) => [
+      woundedTroopsCacheKey,
+      villageId,
+    ]),
+    ...affectedTileIds.flatMap((tileId) => [
+      [tileTroopsCacheKey, tileId],
+      [villageTroopsCacheKey, tileId],
+      [sentReinforcementsCacheKey, tileId],
+    ]),
+  ];
 };
 
 export const cachesToClearOnResolve: Handlers = {
@@ -155,29 +185,15 @@ export const cachesToClearOnResolve: Handlers = {
     [oasisAnimalFinderCacheKey],
     ...affectedTileIds.map((tileId) => [tileTroopsCacheKey, tileId]),
   ],
-  troopMovementAttack: ({ affectedVillageIds, affectedTileIds }) => {
+  troopMovementAttack: (event) => {
     return [
-      [currentVillageCacheKey],
-      [reportListingsCacheKey],
+      ...getBattleQueryKeys(event),
       [loyaltyCacheKey],
       [tilesCacheKey],
-      [effectsCacheKey],
-      [troopMovementsCacheKey],
       [occupiableOasisInRangeCacheKey],
-      ...getVillageUnitCountQueryKeys(affectedVillageIds),
-      ...affectedTileIds.map((tileId) => [villageTroopsCacheKey, tileId]),
     ];
   },
-  troopMovementRaid: ({ affectedVillageIds, affectedTileIds }) => {
-    return [
-      [currentVillageCacheKey],
-      [reportListingsCacheKey],
-      [effectsCacheKey],
-      [troopMovementsCacheKey],
-      ...getVillageUnitCountQueryKeys(affectedVillageIds),
-      ...affectedTileIds.map((tileId) => [villageTroopsCacheKey, tileId]),
-    ];
-  },
+  troopMovementRaid: getBattleQueryKeys,
   troopMovementOasisOccupation: ({ affectedVillageIds }) => {
     return [
       [heroCacheKey],

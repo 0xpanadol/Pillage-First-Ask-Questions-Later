@@ -48,6 +48,7 @@ export const gameWorldOverviewStatisticsCacheKey =
   'game-world-overview-statistics';
 export const farmListsCacheKey = 'farm-lists';
 export const tilesCacheKey = 'tiles';
+export const attackTargetCacheKey = 'attack-target';
 export const troopMovementsCacheKey = 'troop-movements';
 export const trapperCagesCacheKey = 'trapper-cages';
 export const culturePointsCacheKey = 'culture-points';

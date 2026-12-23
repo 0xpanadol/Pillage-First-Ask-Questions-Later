@@ -1,8 +1,16 @@
 import { z } from 'zod';
 import { woundedTroopDtoSchema } from '@pillage-first/types/dtos/player';
-import type { Troop, TroopAmounts } from '@pillage-first/types/models/troop';
+import {
+  type Troop,
+  type TroopAmounts,
+  troopEntries,
+} from '@pillage-first/types/models/troop';
 import type { Unit } from '@pillage-first/types/models/unit';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
+import { availableTroopAmountSchema } from '../http/controllers/schemas/player-schemas';
+import { insertWoundedTroopsQuery } from '../queries/battle-queries';
+import { selectTroopAmountQuery } from '../queries/player-queries';
+import { coercedBooleanSchema } from './zod/primitive-schemas';
 
 const woundedTroopStateRowSchema = z.strictObject({
   amount: woundedTroopDtoSchema.shape.amount,
@@ -182,6 +190,65 @@ export const removeTroops = (
   });
 };
 
+export const assertTroopsAvailable = (
+  database: DbFacade,
+  tileId: number,
+  sourceTileId: number,
+  troops: TroopAmounts,
+) => {
+  const entries = troopEntries(troops);
+
+  if (entries.length === 1) {
+    const [[unitId, amount]] = entries;
+    const availableAmount = database.selectValue({
+      sql: selectTroopAmountQuery,
+      bind: {
+        $unit_id: unitId,
+        $tile_id: tileId,
+        $source_tile_id: sourceTileId,
+      },
+      schema: availableTroopAmountSchema,
+    });
+
+    if ((availableAmount ?? 0) < amount) {
+      throw new Error('Not enough troops available');
+    }
+    return;
+  }
+
+  const bind = getTroopBindings(tileId, sourceTileId, troops);
+
+  const hasUnavailableTroops = database.selectValue({
+    sql: `
+      SELECT EXISTS (
+        SELECT 1
+        FROM json_each($amounts) AS requested
+          JOIN unit_ids u ON u.unit = requested.key
+          LEFT JOIN troops t ON t.unit_id = u.id
+            AND t.tile_id = $tile_id
+            AND t.source_tile_id = $source_tile_id
+        WHERE COALESCE(t.amount, 0) < requested.value
+      );
+    `,
+    bind,
+    schema: coercedBooleanSchema,
+  })!;
+
+  if (hasUnavailableTroops) {
+    throw new Error('Not enough troops available');
+  }
+};
+
+// Troops leaving their village stop defending it, but it keeps feeding them.
+export const dispatchTroops = (
+  database: DbFacade,
+  originTileId: number,
+  troops: TroopAmounts,
+) => {
+  assertTroopsAvailable(database, originTileId, originTileId, troops);
+  removeTroops(database, originTileId, originTileId, troops);
+};
+
 const calculateWoundedTroopAmountAt = (
   amount: number,
   updatedAt: number,
@@ -319,6 +386,29 @@ export const materializeWoundedTroopsAt = (
       });
     }
   }
+};
+
+export const addWoundedTroops = (
+  database: DbFacade,
+  villageId: number,
+  troops: TroopAmounts,
+  timestamp: number,
+) => {
+  if (Object.keys(troops).length === 0) {
+    return;
+  }
+
+  // Apply past decay first, so that it isn't applied to newly wounded troops.
+  materializeWoundedTroopsAt(database, villageId, timestamp);
+
+  database.exec({
+    sql: insertWoundedTroopsQuery,
+    bind: {
+      $village_id: villageId,
+      $amounts: JSON.stringify(troops),
+      $timestamp: timestamp,
+    },
+  });
 };
 
 export const removeWoundedTroops = (

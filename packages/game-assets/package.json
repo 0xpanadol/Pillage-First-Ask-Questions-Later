@@ -57,6 +57,9 @@
     "./utils/hero": {
       "default": "./src/utils/hero.ts"
     },
+    "./utils/hospital": {
+      "default": "./src/utils/hospital.ts"
+    },
     "./utils/buildings": {
       "default": "./src/utils/buildings.ts"
     },

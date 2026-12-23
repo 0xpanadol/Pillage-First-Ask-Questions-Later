@@ -57,6 +57,9 @@
     "./game/combat": {
       "default": "./src/game/combat.ts"
     },
+    "./game/scouting": {
+      "default": "./src/game/scouting.ts"
+    },
     "./game/calculate-computed-effect": {
       "default": "./src/game/calculate-computed-effect.ts"
     },

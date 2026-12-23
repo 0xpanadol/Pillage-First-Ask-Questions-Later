@@ -32,11 +32,15 @@ const getMovementBackground = (
 };
 
 const getMovementLabel = (
-  type: TroopMovementItemDto['type'],
+  movement: TroopMovementItemDto,
   outgoing: boolean,
   t: ReturnType<typeof useTranslation>['t'],
 ) => {
-  switch (type) {
+  if ('isScouting' in movement && movement.isScouting) {
+    return t('Scouting');
+  }
+
+  switch (movement.type) {
     case 'troopMovementReinforcements':
       return outgoing ? t('Reinforcements to') : t('Reinforcements from');
     case 'troopMovementRelocation':
@@ -115,7 +119,7 @@ export const TroopMovementTable = ({ movement }: TroopMovementTableProps) => {
       <UnitTableTitle className={getMovementBackground(category)}>
         <div className="flex items-center justify-between gap-2">
           <span>
-            {getMovementLabel(movement.type, outgoing, t)}
+            {getMovementLabel(movement, outgoing, t)}
             {otherVillage && (
               <>
                 {' '}

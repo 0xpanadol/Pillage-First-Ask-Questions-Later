@@ -1,9 +1,13 @@
 import { z } from 'zod';
+import { buildingIdSchema } from '@pillage-first/types/models/building';
 import { combatHeroStatsSchema } from '@pillage-first/types/models/combat';
-import { tileIdSchema } from '@pillage-first/types/models/tile';
+import { tileIdSchema, tileTypeSchema } from '@pillage-first/types/models/tile';
 import { tribeSchema } from '@pillage-first/types/models/tribe';
 import { unitIdSchema } from '@pillage-first/types/models/unit';
-import { villageSchema } from '@pillage-first/types/models/village';
+import {
+  nullableVillageIdSchema,
+  villageSchema,
+} from '@pillage-first/types/models/village';
 import { coercedBooleanSchema, numberSchema } from './primitive-schemas';
 
 export const combatParticipantRowSchema = z.strictObject({
@@ -16,6 +20,22 @@ export const combatParticipantRowSchema = z.strictObject({
   player_id: villageSchema.shape.playerId.nullable(),
   unit_id: unitIdSchema.nullable(),
   amount: numberSchema.nullable(),
+});
+
+export const battleTargetRowSchema = z.strictObject({
+  tileId: tileIdSchema,
+  tileType: tileTypeSchema,
+  // Oases belong to the village that occupies them.
+  villageId: nullableVillageIdSchema,
+});
+
+export type BattleTargetRow = z.infer<typeof battleTargetRowSchema>;
+
+export const hospitalBuildingIdSchema = z.enum(['HOSPITAL', 'ASCLEPEION']);
+
+export const defensiveStructureRowSchema = z.strictObject({
+  buildingId: buildingIdSchema,
+  level: numberSchema,
 });
 
 export const combatDefensesSchema = z.strictObject({

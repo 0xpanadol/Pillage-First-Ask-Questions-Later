@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import {
+  createTestVillage,
   getTestVillage,
   prepareTestDatabase,
   setTestIdleTroops,
@@ -11,7 +12,6 @@ import { createTroopMovementAttackEventMock } from '@pillage-first/mocks/event';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import { resourcesSchema } from '@pillage-first/types/models/resource';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
-import { villageSchema } from '@pillage-first/types/models/village';
 import {
   getCreationRules,
   insertEventsWithSideEffects,
@@ -51,19 +51,66 @@ describe('creation validation', () => {
   test('troopMovementAttack - accepts the movement if target is village', async () => {
     using database = await prepareTestDatabase();
 
-    const { tileId: targetTileId } = getTestVillage(database);
+    const { id: villageId, tileId: originTileId } = getTestVillage(database);
+    const { tileId: targetTileId } = createTestVillage(database, 'Target', {
+      playerId: 2,
+    });
 
     expect(
       getCreationRules(
         database,
-        createTroopMovementAttackEventMock({ targetTileId }),
+        createTroopMovementAttackEventMock({
+          villageId,
+          originTileId,
+          targetTileId,
+        }),
       ).validate(Date.now()),
     ).toStrictEqual([]);
+  });
+
+  test("troopMovementAttack - rejects attacks on the player's own village", async () => {
+    using database = await prepareTestDatabase();
+
+    const { id: villageId, tileId: originTileId } = getTestVillage(database);
+    const { tileId: targetTileId } = createTestVillage(database, 'Second');
+
+    expect(
+      getCreationRules(
+        database,
+        createTroopMovementAttackEventMock({
+          villageId,
+          originTileId,
+          targetTileId,
+        }),
+      ).validate(Date.now()),
+    ).toStrictEqual(['Own villages and oases cannot be attacked']);
+  });
+
+  test('troopMovementAttack - rejects troops sent from a different village', async () => {
+    using database = await prepareTestDatabase();
+
+    const { id: villageId } = getTestVillage(database);
+    const { tileId: originTileId } = createTestVillage(database, 'Second');
+    const { tileId: targetTileId } = createTestVillage(database, 'Target', {
+      playerId: 2,
+    });
+
+    expect(
+      getCreationRules(
+        database,
+        createTroopMovementAttackEventMock({
+          villageId,
+          originTileId,
+          targetTileId,
+        }),
+      ).validate(Date.now()),
+    ).toStrictEqual(['Troops can only be sent from their own village']);
   });
 
   test('troopMovementAttack - accepts the movement if target is oasis', async () => {
     using database = await prepareTestDatabase();
 
+    const { id: villageId, tileId: originTileId } = getTestVillage(database);
     const targetTileId = database.selectValue({
       sql: 'SELECT tile_id FROM oasis LIMIT 1',
       schema: z.number(),
@@ -72,7 +119,11 @@ describe('creation validation', () => {
     expect(
       getCreationRules(
         database,
-        createTroopMovementAttackEventMock({ targetTileId }),
+        createTroopMovementAttackEventMock({
+          villageId,
+          originTileId,
+          targetTileId,
+        }),
       ).validate(Date.now()),
     ).toStrictEqual([]);
   });
@@ -114,6 +165,24 @@ describe('insert side effects', () => {
         schema: z.number(),
       }),
     ).toBe(10);
+  });
+
+  test('creation rejects more troops than the village has', async () => {
+    using database = await prepareTestDatabase();
+
+    const { id: villageId, tileId } = getTestVillage(database);
+    const target = createTestVillage(database, 'Target', { playerId: 2 });
+    setTestIdleTroops(database, 'PHALANX', 10, tileId);
+
+    expect(() =>
+      createEvents<'troopMovementAttack'>(database, {
+        type: 'troopMovementAttack',
+        villageId,
+        originTileId: tileId,
+        targetTileId: target.tileId,
+        troops: { PHALANX: 11 },
+      }),
+    ).toThrow('Not enough troops available');
   });
 
   test('troopMovement - should remove troops for movements', async () => {
@@ -297,7 +366,10 @@ describe('attack movement', () => {
       villageId,
       originTileId: getVillageTileId(database, villageId),
       troops: { LEGIONNAIRE: 10 },
-      targetTileId: getTileIdByCoordinates(database, { x: 0, y: 1 }),
+      targetTileId: createTestVillage(database, 'Target', {
+        playerId: 2,
+        resourceSite: { updatedAt: 5500 },
+      }).tileId,
     });
 
     attackMovementResolver.resolve(database, mockEvent, createEvents);
@@ -323,32 +395,9 @@ describe('attack movement', () => {
 
     const villageId = 1;
     const originTileId = getVillageTileId(database, villageId);
-    const target = database.selectObject({
-      sql: 'SELECT id, tile_id FROM villages WHERE id != $village_id LIMIT 1;',
-      bind: { $village_id: villageId },
-      schema: z.strictObject({
-        id: villageSchema.shape.id,
-        tile_id: villageSchema.shape.tileId,
-      }),
-    })!;
-
-    const resolvesAt = 5500;
-
-    setTestVillageResources(
-      database,
-      target.tile_id,
-      { wood: 100, clay: 100, iron: 100, wheat: 100 },
-      resolvesAt,
-    );
-
-    database.exec({
-      sql: `
-        DELETE FROM effects
-        WHERE
-          tile_id = (SELECT tile_id FROM villages WHERE id = $village_id)
-          AND effect_id = (SELECT id FROM effect_ids WHERE effect = 'crannyCapacity');
-      `,
-      bind: { $village_id: target.id },
+    const target = createTestVillage(database, 'Target', {
+      playerId: 2,
+      resourceSite: { updatedAt: 5500 },
     });
 
     const mockEvent = createTroopMovementAttackEventMock({
@@ -357,7 +406,7 @@ describe('attack movement', () => {
       duration: 500,
       villageId,
       originTileId,
-      targetTileId: target.tile_id,
+      targetTileId: target.tileId,
       troops: { LEGIONNAIRE: 10 },
     });
 
@@ -365,7 +414,7 @@ describe('attack movement', () => {
 
     const targetResources = database.selectObject({
       sql: 'SELECT wood, clay, iron, wheat FROM resource_sites WHERE tile_id = $tile_id;',
-      bind: { $tile_id: target.tile_id },
+      bind: { $tile_id: target.tileId },
       schema: resourcesSchema,
     })!;
 
@@ -419,32 +468,9 @@ describe('attack movement', () => {
 
     const villageId = 1;
     const originTileId = getVillageTileId(database, villageId);
-    const target = database.selectObject({
-      sql: 'SELECT id, tile_id FROM villages WHERE id != $village_id LIMIT 1;',
-      bind: { $village_id: villageId },
-      schema: z.strictObject({
-        id: villageSchema.shape.id,
-        tile_id: villageSchema.shape.tileId,
-      }),
-    })!;
-
-    const resolvesAt = 5500;
-
-    setTestVillageResources(
-      database,
-      target.tile_id,
-      { wood: 100, clay: 100, iron: 100, wheat: 100 },
-      resolvesAt,
-    );
-
-    database.exec({
-      sql: `
-        DELETE FROM effects
-        WHERE
-          tile_id = (SELECT tile_id FROM villages WHERE id = $village_id)
-          AND effect_id = (SELECT id FROM effect_ids WHERE effect = 'crannyCapacity');
-      `,
-      bind: { $village_id: target.id },
+    const target = createTestVillage(database, 'Target', {
+      playerId: 2,
+      resourceSite: { updatedAt: 5500 },
     });
 
     database.exec({
@@ -469,7 +495,7 @@ describe('attack movement', () => {
       duration: 500,
       villageId,
       originTileId,
-      targetTileId: target.tile_id,
+      targetTileId: target.tileId,
       troops: { LEGIONNAIRE: 10 },
     });
 
@@ -477,7 +503,7 @@ describe('attack movement', () => {
 
     const targetResources = database.selectObject({
       sql: 'SELECT wood, clay, iron, wheat FROM resource_sites WHERE tile_id = $tile_id;',
-      bind: { $tile_id: target.tile_id },
+      bind: { $tile_id: target.tileId },
       schema: resourcesSchema,
     })!;
 

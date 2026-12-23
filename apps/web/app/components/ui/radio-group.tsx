@@ -3,6 +3,7 @@ import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group';
 import { clsx } from 'clsx';
 import type { ComponentProps } from 'react';
 import { LuCircle } from 'react-icons/lu';
+import { Label } from 'app/components/ui/label';
 
 export const RadioGroup = ({
   className,
@@ -39,5 +40,17 @@ export const RadioGroupItem = ({
         <LuCircle className="fill-primary absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2" />
       </Radio.Indicator>
     </Radio.Root>
+  );
+};
+
+export const RadioGroupOption = ({
+  children,
+  ...props
+}: ComponentProps<typeof RadioGroupItem>) => {
+  return (
+    <Label className="cursor-pointer font-normal">
+      <RadioGroupItem {...props} />
+      {children}
+    </Label>
   );
 };

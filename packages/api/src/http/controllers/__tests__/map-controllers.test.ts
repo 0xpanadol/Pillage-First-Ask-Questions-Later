@@ -10,6 +10,7 @@ import {
 } from '../../../queries/effect-queries';
 import {
   addMapMarker,
+  getAttackTarget,
   getMapMarkers,
   getTileOasisBonuses,
   getTiles,
@@ -262,6 +263,53 @@ describe('map-controllers', () => {
         }),
       ]),
     );
+  });
+
+  test('getAttackTarget describes villages, oases and empty tiles', async () => {
+    using database = await prepareTestDatabase();
+    const { name, tileId, playerId } = database.selectObject({
+      sql: 'SELECT name, tile_id AS tileId, player_id AS playerId FROM villages ORDER BY id LIMIT 1;',
+      schema: villageSchema.pick({ name: true, tileId: true, playerId: true }),
+    })!;
+    const oasisTileId = database.selectValue({
+      sql: 'SELECT tile_id FROM oasis WHERE village_id IS NULL LIMIT 1;',
+      schema: z.number(),
+    })!;
+    const emptyTileId = database.selectValue({
+      sql: `
+        SELECT id FROM tiles
+        WHERE type_id = (SELECT id FROM tile_type_ids WHERE type = 'free')
+          AND id NOT IN (SELECT tile_id FROM villages)
+        LIMIT 1;
+      `,
+      schema: z.number(),
+    })!;
+
+    const getTarget = (targetTileId: number) =>
+      getAttackTarget(
+        database,
+        createControllerArgs<'/tiles/:tileId/attack-target'>({
+          path: { tileId: targetTileId },
+        }),
+      );
+
+    expect(getTarget(tileId)).toStrictEqual({
+      isOasis: false,
+      villageName: name,
+      playerName: database.selectValue({
+        sql: 'SELECT name FROM players WHERE id = $id;',
+        bind: { $id: playerId },
+        schema: z.string(),
+      }),
+      tribe: expect.any(String),
+    });
+    expect(getTarget(oasisTileId)).toStrictEqual({
+      isOasis: true,
+      villageName: null,
+      playerName: null,
+      tribe: 'nature',
+    });
+    expect(getTarget(emptyTileId)).toBeNull();
   });
 
   test('getTileOasisBonuses should return bonuses for an oasis tile', async () => {

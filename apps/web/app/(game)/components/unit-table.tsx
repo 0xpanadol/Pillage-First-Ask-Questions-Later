@@ -86,7 +86,7 @@ export const UnitTableTitle = ({
 
 type UnitTablePlayerProps = {
   playerName: string;
-  playerSlug?: string;
+  playerSlug?: string | null;
   tileName: string;
   coordinates: Coordinates;
 };

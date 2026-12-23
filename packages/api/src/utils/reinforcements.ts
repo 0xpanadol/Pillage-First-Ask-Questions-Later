@@ -1,19 +1,29 @@
 import { calculateTotalUnitWheatConsumption } from '@pillage-first/game-assets/utils/troops';
-import {
-  type Troop,
-  type TroopAmounts,
-  troopEntries,
-} from '@pillage-first/types/models/troop';
+import type { Troop, TroopAmounts } from '@pillage-first/types/models/troop';
 import { nullableVillageIdSchema } from '@pillage-first/types/models/village';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
-import { availableTroopAmountSchema } from '../http/controllers/schemas/player-schemas';
 import type { CreateEvents } from '../http/events/resolver';
 import { updateWheatProductionByTroopsAndTileIdEffectQuery } from '../queries/effect-queries';
-import { selectTroopAmountQuery } from '../queries/player-queries';
 import { selectVillageIdByTileIdQuery } from '../queries/village-queries';
 import { updateResourceSiteResourcesAt } from './resource-site';
-import { addTroops, getTroopBindings, removeTroops } from './troops';
-import { coercedBooleanSchema } from './zod/primitive-schemas';
+import { addTroops, assertTroopsAvailable, removeTroops } from './troops';
+
+const adjustTroopWheatConsumption = (
+  database: DbFacade,
+  tileId: number,
+  amount: number,
+  timestamp: number,
+) => {
+  updateResourceSiteResourcesAt(database, tileId, timestamp);
+
+  database.exec({
+    sql: updateWheatProductionByTroopsAndTileIdEffectQuery,
+    bind: {
+      $tile_id: tileId,
+      $increase_amount: amount,
+    },
+  });
+};
 
 export const moveTroopWheatConsumption = (
   database: DbFacade,
@@ -24,74 +34,34 @@ export const moveTroopWheatConsumption = (
 ) => {
   const troopsConsumption = calculateTotalUnitWheatConsumption(troops);
 
-  updateResourceSiteResourcesAt(database, sourceTileId, timestamp);
-
-  database.exec({
-    sql: updateWheatProductionByTroopsAndTileIdEffectQuery,
-    bind: {
-      $tile_id: sourceTileId,
-      $increase_amount: -troopsConsumption,
-    },
-  });
-
-  updateResourceSiteResourcesAt(database, targetTileId, timestamp);
-
-  database.exec({
-    sql: updateWheatProductionByTroopsAndTileIdEffectQuery,
-    bind: {
-      $tile_id: targetTileId,
-      $increase_amount: troopsConsumption,
-    },
-  });
+  adjustTroopWheatConsumption(
+    database,
+    sourceTileId,
+    -troopsConsumption,
+    timestamp,
+  );
+  adjustTroopWheatConsumption(
+    database,
+    targetTileId,
+    troopsConsumption,
+    timestamp,
+  );
 };
 
-const assertTroopsAvailable = (
+export const removeTroopWheatConsumption = (
   database: DbFacade,
-  tileId: number,
-  sourceTileId: number,
   troops: TroopAmounts,
+  tileId: number,
+  timestamp: number,
 ) => {
-  const entries = troopEntries(troops);
+  const troopsConsumption = calculateTotalUnitWheatConsumption(troops);
 
-  if (entries.length === 1) {
-    const [[unitId, amount]] = entries;
-    const availableAmount = database.selectValue({
-      sql: selectTroopAmountQuery,
-      bind: {
-        $unit_id: unitId,
-        $tile_id: tileId,
-        $source_tile_id: sourceTileId,
-      },
-      schema: availableTroopAmountSchema,
-    });
-
-    if ((availableAmount ?? 0) < amount) {
-      throw new Error('Not enough troops available');
-    }
+  // Animals and heroes don't consume any wheat.
+  if (troopsConsumption === 0) {
     return;
   }
 
-  const bind = getTroopBindings(tileId, sourceTileId, troops);
-
-  const hasUnavailableTroops = database.selectValue({
-    sql: `
-      SELECT EXISTS (
-        SELECT 1
-        FROM json_each($amounts) AS requested
-          JOIN unit_ids u ON u.unit = requested.key
-          LEFT JOIN troops t ON t.unit_id = u.id
-            AND t.tile_id = $tile_id
-            AND t.source_tile_id = $source_tile_id
-        WHERE COALESCE(t.amount, 0) < requested.value
-      );
-    `,
-    bind,
-    schema: coercedBooleanSchema,
-  })!;
-
-  if (hasUnavailableTroops) {
-    throw new Error('Not enough troops available');
-  }
+  adjustTroopWheatConsumption(database, tileId, -troopsConsumption, timestamp);
 };
 
 export const moveStationedTroops = (

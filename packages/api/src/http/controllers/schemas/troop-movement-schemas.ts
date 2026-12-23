@@ -6,7 +6,10 @@ import {
   troopMovementStatsItemDtoSchema,
 } from '@pillage-first/types/dtos/troop-movement';
 import { jsonCoordinatesSchema } from '@pillage-first/types/models/coordinates';
-import { troopMovementTypeSchema } from '@pillage-first/types/models/game-event';
+import {
+  scoutingTargetSchema,
+  troopMovementTypeSchema,
+} from '@pillage-first/types/models/game-event';
 import { playerSchema } from '@pillage-first/types/models/player';
 import { resourceBundleSchema } from '@pillage-first/types/models/resource';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
@@ -16,9 +19,11 @@ import {
   positiveVillageIdSchema,
   villageSchema,
 } from '@pillage-first/types/models/village';
+import { coercedBooleanSchema } from '../../../utils/zod/primitive-schemas';
 
 export const getTileTroopMovementsRowSchema = z.strictObject({
   ...tileTroopMovementDtoSchema.shape,
+  isScouting: coercedBooleanSchema,
   originCoordinates: jsonCoordinatesSchema,
   targetCoordinates: jsonCoordinatesSchema,
 });
@@ -29,6 +34,7 @@ export const troopMovementValidationBodySchema = z
     originTileId: tileIdSchema,
     targetTileId: tileIdSchema,
     troops: troopAmountsSchema,
+    scoutingTarget: scoutingTargetSchema.optional(),
   })
   .refine(
     ({ type, troops }) =>
@@ -39,6 +45,7 @@ export const troopMovementValidationBodySchema = z
 const troopMovementMetaSchema = z.object({
   troops: troopAmountsSchema,
   loot: resourceBundleSchema.optional(),
+  scoutingTarget: scoutingTargetSchema.optional(),
 });
 
 export const getVillageTroopMovementsRowSchema = z.strictObject({

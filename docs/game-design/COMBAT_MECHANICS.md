@@ -219,3 +219,27 @@ The post leaves several things unclear, but my best guess is as follows:
 The ram casualties are determined using the usual casualty formula; just remember that the walls will use their virtual level when determining the defense bonus.
 
 The wall's level is reduced according to formula (10). I suspect the level reduction is computed in the second stage (or else why call the level loss "virtual level loss".) The level reduction is given by formula (10).
+
+## Loot
+
+Only surviving troops carry loot. Crannies hide the same amount of each resource, and whatever is left is taken evenly up to the carry capacity of the survivors. Oases have no crannies.
+
+## Hospitalized troops
+
+A Hospital takes in 40% and an Asclepeion 60% of the infantry and cavalry lost by its village, rounded down for each unit. Siege weapons, administrators, settlers, heroes and animals can't be healed. Both attackers and defenders are taken in by the village they came from.
+
+## World items
+
+A hero who survives an attack or a raid takes the items of the target village with them if none of its defenders are left. Troops without a hero leave the items where they are.
+
+## Scouting
+
+Attackers that consist of nothing but scouts scout their target instead of fighting it. They either look for resources and items or for defensive structures (wall, Residence, Palace, Command Center, Stonemason and Trapper). Troops are always reported. Oases have no defensive structures to look for.
+
+Scouts only fight other scouts, with values of their own. Each attacking scout has 35 attack and each defending scout 20 defence, and both are improved by the Smithy like any other unit value. Animals never notice scouts.
+
+Losses = 100% · min(1, (defence / attack)^1.5)
+
+Defending scouts are never lost. The defender only learns about the visit if they have at least one scout in the village, and the attacker only learns something if at least one of their scouts gets away.
+
+Example: 20 scouts visit a village with 10 scouts. Attack is 20 · 35 = 700, defence is 10 · 20 = 200. Losses are (200 / 700)^1.5 = 15.3%, so 3 scouts are caught and the other 17 return with a report.

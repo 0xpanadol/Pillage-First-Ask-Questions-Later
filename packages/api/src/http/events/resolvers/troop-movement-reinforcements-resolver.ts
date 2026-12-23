@@ -8,7 +8,7 @@ import {
   getMovementDuration,
   getTravelDuration,
 } from '../../../utils/troop-movements';
-import { addTroops, removeTroops } from '../../../utils/troops';
+import { addTroops, dispatchTroops } from '../../../utils/troops';
 import {
   reinforcementTargetRowSchema,
   troopTargetRowSchema,
@@ -100,7 +100,7 @@ export const reinforcementMovementResolver =
       afterInsert: () => {
         const { originTileId, troops } = event;
 
-        removeTroops(database, originTileId, originTileId, troops);
+        dispatchTroops(database, originTileId, troops);
       },
     }),
     resolveReinforcementMovement,

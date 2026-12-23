@@ -56,6 +56,16 @@ export const insertTradeReportQuery = createInsertReportQuery(`
         )
 `);
 
+// Battles and scouting missions target either villages or oases.
+const getTargetNameSql = (village: string, oasis: string): string => `
+  CASE
+    WHEN ${village}.id IS NOT NULL THEN ${village}.name
+    WHEN ${oasis}.village_id IS NOT NULL THEN 'Occupied oasis'
+    WHEN ${oasis}.id IS NOT NULL THEN 'Unoccupied oasis'
+    ELSE ''
+  END
+`;
+
 const reportFilterSource = `
   FROM reports r
   JOIN report_type_ids rty ON rty.id = r.type_id
@@ -78,12 +88,7 @@ const selectReportListingsBaseQuery = `
       WHEN 'battle' THEN json_object(
         'originName', origin_v.name,
         'originCoordinates', json_object('x', origin_t.x, 'y', origin_t.y),
-        'targetName', CASE
-          WHEN target_v.id IS NOT NULL THEN target_v.name
-          WHEN target_o.tile_id IS NOT NULL AND target_o.village_id IS NOT NULL THEN 'Occupied oasis'
-          WHEN target_o.tile_id IS NOT NULL THEN 'Unoccupied oasis'
-          ELSE ''
-        END,
+        'targetName', ${getTargetNameSql('target_v', 'target_o')},
         'targetCoordinates', json_object('x', target_t.x, 'y', target_t.y),
         'movementType', CASE WHEN b.is_raid = 1 THEN 'raid' ELSE 'attack' END
       )
@@ -132,9 +137,9 @@ const selectReportListingsBaseQuery = `
         'originPlayerSlug', scouting_origin_p.slug,
         'originName', scouting_origin_v.name,
         'originCoordinates', json_object('x', scouting_origin_t.x, 'y', scouting_origin_t.y),
-        'targetPlayerName', scouting_target_p.name,
+        'targetPlayerName', COALESCE(scouting_target_p.name, 'Nature'),
         'targetPlayerSlug', scouting_target_p.slug,
-        'targetName', scouting_target_v.name,
+        'targetName', ${getTargetNameSql('scouting_target_v', 'scouting_target_o')},
         'targetCoordinates', json_object('x', scouting_target_t.x, 'y', scouting_target_t.y)
       )
       WHEN 'unitResearch' THEN json_object(
@@ -207,7 +212,11 @@ const selectReportListingsBaseQuery = `
   LEFT JOIN players scouting_origin_p ON scouting_origin_p.id = scouting_origin_v.player_id
   LEFT JOIN tiles scouting_target_t ON scouting_target_t.id = sr.target_tile_id
   LEFT JOIN villages scouting_target_v ON scouting_target_v.tile_id = scouting_target_t.id
-  LEFT JOIN players scouting_target_p ON scouting_target_p.id = scouting_target_v.player_id
+  LEFT JOIN oasis scouting_target_o ON scouting_target_o.id = (
+    SELECT MIN(id) FROM oasis WHERE tile_id = scouting_target_t.id
+  )
+  LEFT JOIN villages scouting_target_owner_v ON scouting_target_owner_v.id = scouting_target_o.village_id
+  LEFT JOIN players scouting_target_p ON scouting_target_p.id = COALESCE(scouting_target_v.player_id, scouting_target_owner_v.player_id)
   LEFT JOIN unit_research_reports urr ON urr.report_id = r.id
   LEFT JOIN unit_ids unit_research_ui ON unit_research_ui.id = urr.unit_id
   LEFT JOIN villages unit_research_v ON unit_research_v.id = r.village_id
@@ -351,16 +360,12 @@ export const selectBattleReportQuery = `
   WITH report AS MATERIALIZED ${reportBody}
   SELECT
     ${reportColumns},
+    report_v.player_id AS report_player_id,
     b.is_raid AS battle_is_raid,
     origin_v.name AS battle_origin_name,
     origin_t.x AS battle_origin_x,
     origin_t.y AS battle_origin_y,
-    CASE
-      WHEN target_v.id IS NOT NULL THEN target_v.name
-      WHEN target_o.id IS NOT NULL AND target_o.village_id IS NOT NULL THEN 'Occupied oasis'
-      WHEN target_o.id IS NOT NULL THEN 'Unoccupied oasis'
-      ELSE ''
-    END AS battle_target_name,
+    ${getTargetNameSql('target_v', 'target_o')} AS battle_target_name,
     target_t.x AS battle_target_x,
     target_t.y AS battle_target_y,
     b.id AS battle_id,
@@ -408,6 +413,7 @@ export const selectBattleReportQuery = `
     bru.amount_consumed AS participant_amount_consumed,
     bru.amount_imprisoned AS participant_amount_imprisoned
   FROM report r
+  JOIN villages report_v ON report_v.id = r.village_id
   JOIN battle_reports b ON b.report_id = r.id
   LEFT JOIN battle_report_conquests conquest ON conquest.battle_id = b.id
   LEFT JOIN battle_report_rescues rescue ON rescue.battle_id = b.id
@@ -571,18 +577,50 @@ export const selectScoutingReportQuery = `
     sr.item_id, sr.item_amount,
     origin_p.name AS origin_player_name, origin_p.slug AS origin_player_slug,
     origin_v.name AS origin_name, origin_t.x AS origin_x, origin_t.y AS origin_y,
-    target_p.name AS target_player_name, target_p.slug AS target_player_slug,
-    target_v.name AS target_name, target_t.x AS target_x, target_t.y AS target_y,
-    origin_tribe.tribe AS attacker_tribe, target_tribe.tribe AS defender_tribe
+    COALESCE(target_p.name, 'Nature') AS target_player_name, target_p.slug AS target_player_slug,
+    ${getTargetNameSql('target_v', 'target_o')} AS target_name, target_t.x AS target_x, target_t.y AS target_y,
+    origin_tribe.tribe AS attacker_tribe,
+    COALESCE(target_tribe.tribe, 'nature') AS defender_tribe
   FROM report r JOIN scouting_reports sr ON sr.report_id = r.id
   JOIN tiles origin_t ON origin_t.id = sr.origin_tile_id
   JOIN villages origin_v ON origin_v.tile_id = origin_t.id
   JOIN players origin_p ON origin_p.id = origin_v.player_id
   JOIN tribe_ids origin_tribe ON origin_tribe.id = origin_p.tribe_id
   JOIN tiles target_t ON target_t.id = sr.target_tile_id
-  JOIN villages target_v ON target_v.tile_id = target_t.id
-  JOIN players target_p ON target_p.id = target_v.player_id
-  JOIN tribe_ids target_tribe ON target_tribe.id = target_p.tribe_id;
+  LEFT JOIN villages target_v ON target_v.tile_id = target_t.id
+  LEFT JOIN oasis target_o ON target_o.id = (
+    SELECT MIN(id) FROM oasis WHERE tile_id = target_t.id
+  )
+  LEFT JOIN villages target_owner_v ON target_owner_v.id = target_o.village_id
+  LEFT JOIN players target_p ON target_p.id = COALESCE(target_v.player_id, target_owner_v.player_id)
+  LEFT JOIN tribe_ids target_tribe ON target_tribe.id = target_p.tribe_id;
+`;
+
+// Reinforcements without a village are animals captured in an oasis.
+export const selectScoutingReportUnitsQuery = `
+  SELECT
+    sru.role,
+    sru.tile_id AS tileId,
+    ui.unit AS unitId,
+    sru.amount,
+    COALESCE(ti.tribe, 'nature') AS tribe,
+    COALESCE(p.name, 'Nature') AS playerName,
+    p.slug AS playerSlug,
+    ${getTargetNameSql('v', 'o')} AS villageName,
+    t.x,
+    t.y
+  FROM
+    scouting_report_units sru
+    JOIN unit_ids ui ON ui.id = sru.unit_id
+    JOIN tiles t ON t.id = sru.tile_id
+    LEFT JOIN villages v ON v.tile_id = t.id
+    LEFT JOIN oasis o ON o.id = (
+      SELECT MIN(id) FROM oasis WHERE tile_id = t.id
+    )
+    LEFT JOIN players p ON p.id = v.player_id
+    LEFT JOIN tribe_ids ti ON ti.id = p.tribe_id
+  WHERE
+    sru.scouting_report_id = $id;
 `;
 
 export const selectUnitResearchReportQuery = `

@@ -26,6 +26,13 @@ export const setTestWoundedTroopAmount = (
   });
 };
 
+export const removeTestTroops = (database: DbFacade, tileId: number): void => {
+  database.exec({
+    sql: 'DELETE FROM troops WHERE tile_id = $tile_id;',
+    bind: { $tile_id: tileId },
+  });
+};
+
 export const setTestIdleTroops = (
   database: DbFacade,
   unitId: UnitId,

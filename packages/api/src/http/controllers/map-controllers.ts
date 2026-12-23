@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  attackTargetDtoSchema,
   mapMarkerDtoSchema,
   mapTileDtoSchema,
   mapTileOasisBonusDtoSchema,
@@ -10,6 +11,7 @@ import { calculateGridLayout } from '@pillage-first/utils/map';
 import {
   deleteMapMarkerQuery,
   insertMapMarkerQuery,
+  selectAttackTargetQuery,
   selectMapTilesQuery,
   selectPlayerMapMarkersQuery,
   selectTileOasisBonusesQuery,
@@ -25,6 +27,7 @@ import {
   mapTileTroop,
 } from './mappers/map-mapper';
 import {
+  getAttackTargetSchema,
   getMapMarkersSchema,
   getTileOasisBonusesSchema,
   getTilesJsonSchema,
@@ -151,6 +154,29 @@ export const getTileTroops = createController('/tiles/:tileId/troops', {
   });
 
   return rows.map(mapTileTroop);
+});
+
+export const getAttackTarget = createController(
+  '/tiles/:tileId/attack-target',
+  {
+    summary: 'Get what can be attacked, raided or scouted on a tile',
+    requestParams: {
+      path: z.strictObject({
+        tileId: z.coerce.number().pipe(tileIdSchema),
+      }),
+    },
+    response: attackTargetDtoSchema.nullable(),
+  },
+)(({ database, path: { tileId } }) => {
+  return (
+    database.selectObject({
+      sql: selectAttackTargetQuery,
+      bind: {
+        $tile_id: tileId,
+      },
+      schema: getAttackTargetSchema,
+    }) ?? null
+  );
 });
 
 export const getTileOasisBonuses = createController('/tiles/:tileId/bonuses', {

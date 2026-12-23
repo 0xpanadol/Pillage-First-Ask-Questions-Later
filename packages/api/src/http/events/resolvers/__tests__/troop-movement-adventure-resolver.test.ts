@@ -148,7 +148,7 @@ describe('insert side effects', () => {
   test('troopMovementAdventure - should materialize accrued points before spending one', async () => {
     using database = await prepareTestDatabase();
 
-    const { id: villageId } = getTestVillage(database);
+    const { id: villageId, tileId } = getTestVillage(database);
     const heroId = database.selectValue({
       sql: 'SELECT id FROM heroes WHERE player_id = $player_id',
       bind: { $player_id: PLAYER_ID },
@@ -172,7 +172,10 @@ describe('insert side effects', () => {
     });
 
     insertEventsWithSideEffects(database, [
-      createTroopMovementAdventureEventMock({ villageId }),
+      createTroopMovementAdventureEventMock({
+        villageId,
+        originTileId: tileId,
+      }),
     ]);
 
     const adventures = database.selectObject({

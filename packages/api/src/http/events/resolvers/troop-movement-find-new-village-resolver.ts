@@ -36,7 +36,7 @@ import {
   getMovementDuration,
   getTravelDuration,
 } from '../../../utils/troop-movements';
-import { removeTroops } from '../../../utils/troops';
+import { dispatchTroops } from '../../../utils/troops';
 import { isUnitInVillageTribe } from '../../../utils/unit-event-validation';
 import { getVillagePlayerId, getVillageTileId } from '../../../utils/village';
 import { buildingIdRowSchema } from '../../../utils/zod/building-schemas';
@@ -290,7 +290,7 @@ export const findNewVillageMovementResolver =
       afterInsert: () => {
         const { originTileId, troops } = event;
 
-        removeTroops(database, originTileId, originTileId, troops);
+        dispatchTroops(database, originTileId, troops);
       },
     }),
     resolveFindNewVillageMovement,

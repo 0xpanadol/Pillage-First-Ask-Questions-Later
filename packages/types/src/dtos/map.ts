@@ -56,6 +56,16 @@ export const mapTileTroopDtoSchema = z.strictObject({
   sourceTileId: tileIdSchema,
 });
 
+export const attackTargetDtoSchema = z.strictObject({
+  isOasis: z.boolean(),
+  // Unoccupied oases have no owner.
+  villageName: z.string().nullable(),
+  playerName: z.string().nullable(),
+  tribe: tribeSchema,
+});
+
+export type AttackTargetDto = z.infer<typeof attackTargetDtoSchema>;
+
 export const mapTileOasisBonusDtoSchema = z.strictObject({
   resource: resourceSchema,
   bonus: z.number(),

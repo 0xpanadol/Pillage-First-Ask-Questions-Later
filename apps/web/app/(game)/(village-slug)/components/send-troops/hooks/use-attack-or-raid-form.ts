@@ -1,12 +1,14 @@
 import { useMemo } from 'react';
 import type { DefaultValues } from 'react-hook-form';
 import type { z } from 'zod';
+import type { AttackTargetDto } from '@pillage-first/types/dtos/map';
+import type { ScoutingTarget } from '@pillage-first/types/models/game-event';
 import type { Tile } from '@pillage-first/types/models/tile';
-import type { Tribe } from '@pillage-first/types/models/tribe';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
 import { useTribe } from 'app/(game)/(village-slug)/hooks/use-tribe';
 import { attackOrRaidFormSchema, type UnitSelection } from '../utils/schema';
 import { createTroopFormTargetFromTileId } from '../utils/troop-form';
+import { useAttackTarget } from './use-attack-target';
 import {
   type CatapultTargetsConfirmationOption,
   getDefaultCatapultTargets,
@@ -22,26 +24,28 @@ type TroopMovementAction = AttackOrRaidFormValues['action'];
 type UseAttackOrRaidFormOptions = {
   action?: TroopMovementAction;
   targetTileId?: Tile['id'];
-  targetTribe?: Tribe;
-  isTargetUnoccupiedOasis?: boolean;
   onSuccess?: () => void;
 };
 
-export const disabledAttackOrRaidUnitTiers = [
+// Siege and conquest aren't part of battles yet.
+const disabledUnitTiers: UnitSelection['tier'][] = [
   'siege-ram',
+  'siege-catapult',
   'administration',
-] as const satisfies UnitSelection['tier'][];
+];
 
 export type AttackOrRaidConfirmationOption =
   | {
       type: 'scoutingTarget';
+      scoutingTargets: ScoutingTarget[];
     }
   | CatapultTargetsConfirmationOption
   | {
       type: 'heroOasisAnimalAction';
     };
 
-const hasHardcodedEquippedAnimalCagesForTesting = true;
+// Animals can't be captured yet.
+const hasEquippedAnimalCages = false;
 
 const isOnlyScoutsSelected = (units: UnitSelection[]) => {
   const selectedUnits = units.filter((unit) => unit.selected > 0);
@@ -62,18 +66,23 @@ const isOnlyHeroSelected = (units: UnitSelection[]) => {
 };
 
 const getRequiredConfirmationOption = ({
+  attackTarget,
   data,
   getCatapultConfirmationOption,
-  isTargetUnoccupiedOasis,
 }: {
+  attackTarget: AttackTargetDto | null;
   data: AttackOrRaidFormValues;
   getCatapultConfirmationOption: (
     data: AttackOrRaidFormValues,
   ) => CatapultTargetsConfirmationOption | null;
-  isTargetUnoccupiedOasis: boolean;
 }): AttackOrRaidConfirmationOption | null => {
   if (isOnlyScoutsSelected(data.units)) {
-    return { type: 'scoutingTarget' };
+    return {
+      type: 'scoutingTarget',
+      scoutingTargets: attackTarget?.isOasis
+        ? ['resources']
+        : ['defensiveStructures', 'resources'],
+    };
   }
 
   const catapultConfirmationOption = getCatapultConfirmationOption(data);
@@ -83,8 +92,8 @@ const getRequiredConfirmationOption = ({
   }
 
   if (
-    isTargetUnoccupiedOasis &&
-    hasHardcodedEquippedAnimalCagesForTesting &&
+    attackTarget?.tribe === 'nature' &&
+    hasEquippedAnimalCages &&
     isOnlyHeroSelected(data.units)
   ) {
     return { type: 'heroOasisAnimalAction' };
@@ -126,7 +135,7 @@ const addDefaultConfirmationOptionData = (
   if (option?.type === 'scoutingTarget') {
     return {
       ...data,
-      scoutingTarget: data.scoutingTarget ?? 'defensiveStructures',
+      scoutingTarget: data.scoutingTarget ?? option.scoutingTargets[0],
     };
   }
 
@@ -150,15 +159,10 @@ const addDefaultConfirmationOptionData = (
 export const useAttackOrRaidForm = ({
   action = 'attack',
   targetTileId,
-  targetTribe,
-  isTargetUnoccupiedOasis = false,
   onSuccess,
 }: UseAttackOrRaidFormOptions = {}) => {
   const tribe = useTribe();
   const { mapSize } = useServer();
-  const { catapultTargetBuildingIds, getCatapultConfirmationOption } =
-    useCatapultTargets(targetTribe);
-
   const defaultValues = useMemo<DefaultValues<AttackOrRaidFormValues>>(() => {
     const target = createTroopFormTargetFromTileId(targetTileId, mapSize);
 
@@ -183,9 +187,9 @@ export const useAttackOrRaidForm = ({
       data.action === 'attack' ? 'troopMovementAttack' : 'troopMovementRaid',
     canConfirm: (data) => {
       const requiredConfirmationOption = getRequiredConfirmationOption({
+        attackTarget,
         data,
         getCatapultConfirmationOption,
-        isTargetUnoccupiedOasis,
       });
 
       return (
@@ -196,12 +200,19 @@ export const useAttackOrRaidForm = ({
     onSuccess,
   });
 
+  const watchedFormValues = troopMovementForm.form.watch();
+  const { attackTarget, refetchAttackTarget } = useAttackTarget(
+    watchedFormValues.target.tileId,
+  );
+  const { catapultTargetBuildingIds, getCatapultConfirmationOption } =
+    useCatapultTargets(attackTarget?.tribe);
+
   const onFormSubmit = async (data: AttackOrRaidFormValues) => {
     const strippedData = stripConfirmationOptionData(data);
     const confirmationOption = getRequiredConfirmationOption({
+      attackTarget: await refetchAttackTarget(data.target.tileId),
       data: strippedData,
       getCatapultConfirmationOption,
-      isTargetUnoccupiedOasis,
     });
     const dataWithDefaults = addDefaultConfirmationOptionData(
       strippedData,
@@ -226,22 +237,22 @@ export const useAttackOrRaidForm = ({
 
   const confirmationOption = troopMovementForm.formData
     ? getRequiredConfirmationOption({
+        attackTarget,
         data: troopMovementForm.formData,
         getCatapultConfirmationOption,
-        isTargetUnoccupiedOasis,
       })
     : null;
 
-  const watchedFormValues = troopMovementForm.form.watch();
   const isConfirmDisabled =
     !!confirmationOption &&
     !hasRequiredConfirmationOptionData(watchedFormValues, confirmationOption);
 
   return {
     ...troopMovementForm,
+    attackTarget,
     catapultTargetBuildingIds,
     confirmationOption,
-    disabledUnitTiers: [...disabledAttackOrRaidUnitTiers],
+    disabledUnitTiers,
     isConfirmDisabled,
     onFormSubmit,
     tribe,

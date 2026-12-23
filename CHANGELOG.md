@@ -1,3 +1,20 @@
+## Version 0.4.94
+
+#### Dec 23, 2026
+
+- [Feature] You can now attack, raid and scout other villages and oases, either from the map or from your Rally Point.
+- [Feature] Battles are now fought for real. Troops on both sides die, raiders carry resources home, walls and
+  reinforcements protect the village and crannies hide its resources.
+- [Feature] Your hero now fights along with your troops, loses health and gains experience from battles.
+- [Feature] Some of your fallen infantry and cavalry are now taken to your Hospital or Asclepeion, where you can heal
+  them.
+- [Feature] Send only scouts to find out how many troops, resources and items a village or an oasis holds, or how well
+  a village is defended. Enemy scouts can catch yours, so send enough of them.
+- [Feature] Your hero now takes the items and artifacts of a village with them once no defenders are left.
+- [UIUXImprovement] You can now see whose village or oasis you're about to attack before sending your troops.
+- [UIUXImprovement] You can now pick an option by clicking on its name when sending troops.
+- [BugFix] Fixed an issue where you could send troops that had already left the village.
+
 ## Version 0.4.93
 
 #### Dec 23, 2026

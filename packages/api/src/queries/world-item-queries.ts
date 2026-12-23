@@ -17,3 +17,25 @@ export const selectArtifactsAroundVillageQuery = `
   WHERE
     wi.item_id IN (${artifactIds.join(',')});
 `;
+
+export const selectWorldItemByTileIdQuery = `
+  SELECT
+    item_id AS itemId,
+    amount
+  FROM
+    world_items
+  WHERE
+    tile_id = $tile_id
+  LIMIT 1;
+`;
+
+export const deleteWorldItemsByTileIdQuery = `
+  DELETE
+  FROM
+    world_items
+  WHERE
+    tile_id = $tile_id
+  RETURNING
+    item_id AS itemId,
+    amount;
+`;

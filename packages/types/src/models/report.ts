@@ -180,7 +180,7 @@ export const scoutingReportSummarySchema = z.strictObject({
   originName: z.string(),
   originCoordinates: coordinatesSchema,
   targetPlayerName: z.string(),
-  targetPlayerSlug: z.string(),
+  targetPlayerSlug: z.string().nullable(),
   targetName: z.string(),
   targetCoordinates: coordinatesSchema,
 });
@@ -203,7 +203,7 @@ const scoutingAttackerTroopsSchema = z.strictObject({
 
 const scoutingReinforcementSchema = z.strictObject({
   ...scoutingTroopsSchema.shape,
-  player: z.strictObject({ name: z.string(), slug: z.string() }),
+  player: z.strictObject({ name: z.string(), slug: z.string().nullable() }),
   village: z.strictObject({ name: z.string(), coordinates: coordinatesSchema }),
 });
 

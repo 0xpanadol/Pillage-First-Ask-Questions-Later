@@ -5,10 +5,12 @@ import type {
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import type { ResourceBundle } from '@pillage-first/types/models/resource';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
+import { calculateComputedEffect } from '@pillage-first/utils/game/calculate-computed-effect';
 import {
   calculateLootableCarryCapacity,
   distributeLoot,
 } from '@pillage-first/utils/game/combat';
+import { selectAllRelevantEffectsByIdQuery } from '../queries/effect-queries';
 import {
   selectCombatDefensesQuery,
   selectCombatHeroQuery,
@@ -22,8 +24,9 @@ import {
   combatHeroRowSchema,
   combatParticipantRowSchema,
 } from './zod/battle-schemas';
+import { apiEffectsJsonSchema } from './zod/effect-schemas';
 
-type OffensiveMovement =
+export type OffensiveMovement =
   GameEvent<'troopMovementAttack'> | GameEvent<'troopMovementRaid'>;
 
 export type MovementParticipant = Omit<CombatParticipant, 'heroStats'> & {
@@ -141,6 +144,42 @@ export const getCombatInput = (
       })),
     },
   };
+};
+
+// Crannies hide only a part of their capacity from a Teutonic hero.
+const crannyShareAgainstTeutonicHero = 0.8;
+
+export const getCrannyCapacity = (
+  database: DbFacade,
+  villageId: number,
+  villageTileId: number,
+  attacker: Pick<CombatParticipant, 'tribe' | 'heroStats'>,
+): number => {
+  const effects = database.selectValue({
+    sql: selectAllRelevantEffectsByIdQuery,
+    bind: {
+      $effect_id: 'crannyCapacity',
+      $village_id: villageId,
+    },
+    schema: apiEffectsJsonSchema,
+  })!;
+
+  if (!effects.some(({ type }) => type === 'base')) {
+    return 0;
+  }
+
+  const { total } = calculateComputedEffect(
+    'crannyCapacity',
+    effects,
+    villageTileId,
+  );
+
+  const isTeutonicHeroAttacking =
+    attacker.tribe === 'teutons' && attacker.heroStats !== null;
+
+  return isTeutonicHeroAttacking
+    ? Math.floor(total * crannyShareAgainstTeutonicHero)
+    : total;
 };
 
 export const stealResourcesFromTarget = (

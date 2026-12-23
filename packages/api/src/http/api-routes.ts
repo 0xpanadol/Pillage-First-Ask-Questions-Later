@@ -63,6 +63,7 @@ import {
 import { getTileLoyalty } from './controllers/loyalty-controllers';
 import {
   addMapMarker,
+  getAttackTarget,
   getMapMarkers,
   getTileOasisBonuses,
   getTiles,
@@ -205,6 +206,7 @@ export const apiRoutes = [
   // Map
   createRoute(getTiles),
   createRoute(getTileTroops),
+  createRoute(getAttackTarget),
   createRoute(getTileOasisBonuses),
   createRoute(getMapMarkers),
   createRoute(addMapMarker),

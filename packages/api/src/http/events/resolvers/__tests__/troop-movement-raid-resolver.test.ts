@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import {
+  createTestVillage,
+  getTestVillage,
   prepareTestDatabase,
+  removeTestTroops,
   setTestVillageResources,
 } from '@pillage-first/api/testing';
 import { createTroopMovementRaidEventMock } from '@pillage-first/mocks/event';
@@ -43,6 +46,7 @@ describe('creation validation', () => {
   test('troopMovementRaid - accepts the movement if target is oasis', async () => {
     using database = await prepareTestDatabase();
 
+    const { id: villageId, tileId: originTileId } = getTestVillage(database);
     const targetTileId = database.selectValue({
       sql: 'SELECT tile_id FROM oasis LIMIT 1',
       schema: z.number(),
@@ -51,7 +55,11 @@ describe('creation validation', () => {
     expect(
       getCreationRules(
         database,
-        createTroopMovementRaidEventMock({ targetTileId }),
+        createTroopMovementRaidEventMock({
+          villageId,
+          originTileId,
+          targetTileId,
+        }),
       ).validate(Date.now()),
     ).toStrictEqual([]);
   });
@@ -70,7 +78,10 @@ describe('raid movement', () => {
       villageId,
       originTileId: getVillageTileId(database, villageId),
       troops: { LEGIONNAIRE: 5 },
-      targetTileId: getTileIdByCoordinates(database, { x: 0, y: 1 }),
+      targetTileId: createTestVillage(database, 'Target', {
+        playerId: 2,
+        resourceSite: { updatedAt: 10_200 },
+      }).tileId,
     });
 
     raidMovementResolver.resolve(database, mockEvent, createEvents);
@@ -128,6 +139,7 @@ describe('raid movement', () => {
       troops: { LEGIONNAIRE: 4 },
     });
 
+    removeTestTroops(database, targetOasisTileId);
     raidMovementResolver.resolve(database, mockEvent, createEvents);
 
     const targetResources = database.selectObject({
@@ -301,6 +313,7 @@ describe('raid movement', () => {
       troops: { LEGIONNAIRE: 1 },
     });
 
+    removeTestTroops(database, targetOasisTileId);
     raidMovementResolver.resolve(database, mockEvent, createEvents);
 
     const targetResources = database.selectObject({
@@ -414,6 +427,7 @@ describe('raid movement', () => {
       troops: { LEGIONNAIRE: 1 },
     });
 
+    removeTestTroops(database, targetOasisTileId);
     raidMovementResolver.resolve(database, mockEvent, createEvents);
 
     const targetResources = database.selectObject({

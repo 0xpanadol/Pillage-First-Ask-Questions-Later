@@ -13,6 +13,7 @@ const villageTargetTroopMovementTypeSchema = troopMovementTypeSchema.exclude([
 export const tileTroopMovementDtoSchema = z.strictObject({
   id: z.int().positive(),
   type: villageTargetTroopMovementTypeSchema,
+  isScouting: z.boolean(),
   originName: z.string().nullable(),
   originCoordinates: coordinatesSchema,
   targetTileId: tileIdSchema,
@@ -71,10 +72,16 @@ export const troopMovementItemDtoSchema = z.discriminatedUnion('type', [
       'troopMovementReinforcements',
       'troopMovementRelocation',
       'troopMovementFindNewVillage',
-      'troopMovementAttack',
-      'troopMovementRaid',
       'troopMovementOasisOccupation',
     ]),
+  }),
+  z.strictObject({
+    ...targetedMovementShape,
+    type: troopMovementTypeSchema.extract([
+      'troopMovementAttack',
+      'troopMovementRaid',
+    ]),
+    isScouting: z.boolean(),
   }),
   z.strictObject({
     ...targetedMovementShape,

@@ -219,6 +219,7 @@ export const selectTroopMovementsByTileIdQuery = `
 export const selectTileTroopMovementsQuery = `
   SELECT
     e.id, e.type, e.resolves_at AS resolvesAt,
+    JSON_EXTRACT(e.meta, '$.scoutingTarget') IS NOT NULL AS isScouting,
     origin_v.name AS originName,
     JSON_OBJECT('x', origin.x, 'y', origin.y) AS originCoordinates,
     target.id AS targetTileId, target_v.name AS targetName,
@@ -236,6 +237,10 @@ export const selectTileTroopMovementsQuery = `
   )
     AND (origin.id = $tile_id OR target.id = $tile_id)
     AND e.starts_at <= $now AND e.resolves_at > $now
+    AND (
+      source_v.player_id = $player_id
+      OR JSON_EXTRACT(e.meta, '$.scoutingTarget') IS NULL
+    )
     AND (
       source_v.player_id = $player_id
       OR target_v.player_id = $player_id

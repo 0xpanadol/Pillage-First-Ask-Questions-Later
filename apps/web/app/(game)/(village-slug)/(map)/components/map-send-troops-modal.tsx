@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import type { Tile } from '@pillage-first/types/models/tile';
-import type { Tribe } from '@pillage-first/types/models/tribe';
 import { AttackOrRaidModal } from 'app/(game)/(village-slug)/(map)/components/attack-or-raid-modal';
 import { TroopMovementConfirmationContent } from 'app/(game)/(village-slug)/components/send-troops/components/confirmation-modal';
 import { ReinforcementRelocationActionSelector } from 'app/(game)/(village-slug)/components/send-troops/components/reinforcement-relocation-action-selector';
@@ -9,18 +8,11 @@ import { useFoundNewVillageTroopForm } from 'app/(game)/(village-slug)/component
 import { useReinforcementRelocationTroopForm } from 'app/(game)/(village-slug)/components/send-troops/hooks/use-reinforcement-relocation-troop-form';
 import { Dialog, DialogContent } from 'app/components/ui/dialog';
 
-type MapSendTroopsTarget = {
-  tileId: Tile['id'];
-  tribe?: Tribe;
-  isUnoccupiedOasis?: boolean;
-};
-
 export type MapSendTroopsAction = {
   mode: 'attack-or-raid' | 'found-new-village' | 'reinforcement';
   offensiveAction?: 'attack' | 'raid';
-  isOffensiveActionSelectionEnabled?: boolean;
   isRelocationEnabled?: boolean;
-  target: MapSendTroopsTarget;
+  targetTileId: Tile['id'];
 };
 
 type MapSendTroopsModalProps = {
@@ -170,7 +162,7 @@ export const MapSendTroopsModal = ({
     return null;
   }
 
-  const key = `${action.mode}-${action.target.tileId}-${action.offensiveAction ?? 'attack'}-${action.isOffensiveActionSelectionEnabled ?? true}-${action.isRelocationEnabled ?? true}-${action.target.tribe ?? 'unknown'}-${action.target.isUnoccupiedOasis ?? false}`;
+  const key = `${action.mode}-${action.targetTileId}-${action.offensiveAction ?? 'attack'}-${action.isRelocationEnabled ?? true}`;
 
   if (action.mode === 'found-new-village') {
     return (
@@ -178,7 +170,7 @@ export const MapSendTroopsModal = ({
         key={key}
         isOpen={isOpen}
         onClose={onClose}
-        targetTileId={action.target.tileId}
+        targetTileId={action.targetTileId}
       />
     );
   }
@@ -188,10 +180,9 @@ export const MapSendTroopsModal = ({
       <AttackOrRaidModal
         key={key}
         action={action.offensiveAction}
-        isActionSelectionEnabled={action.isOffensiveActionSelectionEnabled}
         isOpen={isOpen}
         onClose={onClose}
-        target={action.target}
+        targetTileId={action.targetTileId}
       />
     );
   }
@@ -202,7 +193,7 @@ export const MapSendTroopsModal = ({
       isOpen={isOpen}
       isRelocationEnabled={action.isRelocationEnabled}
       onClose={onClose}
-      targetTileId={action.target.tileId}
+      targetTileId={action.targetTileId}
     />
   );
 };

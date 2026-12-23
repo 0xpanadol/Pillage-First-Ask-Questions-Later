@@ -5,7 +5,7 @@ import {
   FormItem,
   FormLabel,
 } from 'app/components/ui/form';
-import { RadioGroup, RadioGroupItem } from 'app/components/ui/radio-group';
+import { RadioGroup, RadioGroupOption } from 'app/components/ui/radio-group';
 
 type ReinforcementRelocationActionSelectorProps = {
   isRelocationEnabled?: boolean;
@@ -25,26 +25,17 @@ export const ReinforcementRelocationActionSelector = ({
           <FormControl>
             <RadioGroup
               onValueChange={field.onChange}
-              defaultValue={field.value}
+              value={field.value}
+              aria-label={t('Action')}
               className="flex flex-col space-y-2"
             >
-              <FormItem className="flex items-center space-x-4 space-y-0">
-                <FormControl>
-                  <RadioGroupItem value="reinforcement" />
-                </FormControl>
-                <FormLabel className="font-normal">
-                  {t('Reinforcement')}
-                </FormLabel>
-              </FormItem>
+              <RadioGroupOption value="reinforcement">
+                {t('Reinforcement')}
+              </RadioGroupOption>
               {isRelocationEnabled && (
-                <FormItem className="flex items-center space-x-4 space-y-0">
-                  <FormControl>
-                    <RadioGroupItem value="relocation" />
-                  </FormControl>
-                  <FormLabel className="font-normal">
-                    {t('Relocation')}
-                  </FormLabel>
-                </FormItem>
+                <RadioGroupOption value="relocation">
+                  {t('Relocation')}
+                </RadioGroupOption>
               )}
             </RadioGroup>
           </FormControl>

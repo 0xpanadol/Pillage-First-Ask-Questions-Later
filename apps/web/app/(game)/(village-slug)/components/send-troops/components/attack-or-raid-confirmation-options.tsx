@@ -2,6 +2,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 import type { Building } from '@pillage-first/types/models/building';
+import type { ScoutingTarget } from '@pillage-first/types/models/game-event';
 import {
   Form,
   FormControl,
@@ -9,7 +10,7 @@ import {
   FormItem,
   FormLabel,
 } from 'app/components/ui/form';
-import { RadioGroup, RadioGroupItem } from 'app/components/ui/radio-group';
+import { RadioGroup, RadioGroupOption } from 'app/components/ui/radio-group';
 import type { AttackOrRaidConfirmationOption } from '../hooks/use-attack-or-raid-form';
 import type { attackOrRaidFormSchema } from '../utils/schema';
 import { CatapultTargetSelect } from './catapult-target-select';
@@ -21,8 +22,19 @@ type AttackOrRaidConfirmationOptionsProps = {
   form: UseFormReturn<AttackOrRaidFormValues, unknown, AttackOrRaidFormValues>;
 };
 
-const ScoutingTargetSelector = () => {
+type ScoutingTargetSelectorProps = {
+  scoutingTargets: ScoutingTarget[];
+};
+
+const ScoutingTargetSelector = ({
+  scoutingTargets,
+}: ScoutingTargetSelectorProps) => {
   const { t } = useTranslation();
+
+  const labels = {
+    defensiveStructures: t('Defensive buildings and troops'),
+    resources: t('Resources and troops'),
+  };
 
   return (
     <FormField
@@ -35,22 +47,14 @@ const ScoutingTargetSelector = () => {
               value={field.value}
               className="flex flex-col gap-2"
             >
-              <FormItem className="flex items-center gap-x-2 gap-y-0">
-                <FormControl>
-                  <RadioGroupItem value="defensiveStructures" />
-                </FormControl>
-                <FormLabel className="font-normal">
-                  {t('Defensive buildings and troops')}
-                </FormLabel>
-              </FormItem>
-              <FormItem className="flex items-center gap-x-2 gap-y-0">
-                <FormControl>
-                  <RadioGroupItem value="resources" />
-                </FormControl>
-                <FormLabel className="font-normal">
-                  {t('Resources and troops')}
-                </FormLabel>
-              </FormItem>
+              {scoutingTargets.map((scoutingTarget) => (
+                <RadioGroupOption
+                  key={scoutingTarget}
+                  value={scoutingTarget}
+                >
+                  {labels[scoutingTarget]}
+                </RadioGroupOption>
+              ))}
             </RadioGroup>
           </FormControl>
         </FormItem>
@@ -105,22 +109,12 @@ const HeroOasisAnimalActionSelector = () => {
               value={field.value}
               className="flex flex-col gap-2"
             >
-              <FormItem className="flex items-center gap-x-2 gap-y-0">
-                <FormControl>
-                  <RadioGroupItem value="battle" />
-                </FormControl>
-                <FormLabel className="font-normal">
-                  {t('Fight the animals')}
-                </FormLabel>
-              </FormItem>
-              <FormItem className="flex items-center gap-x-2 gap-y-0">
-                <FormControl>
-                  <RadioGroupItem value="capture" />
-                </FormControl>
-                <FormLabel className="font-normal">
-                  {t('Use equipped cages to capture animals')}
-                </FormLabel>
-              </FormItem>
+              <RadioGroupOption value="battle">
+                {t('Fight the animals')}
+              </RadioGroupOption>
+              <RadioGroupOption value="capture">
+                {t('Use equipped cages to capture animals')}
+              </RadioGroupOption>
             </RadioGroup>
           </FormControl>
         </FormItem>
@@ -141,7 +135,9 @@ export const AttackOrRaidConfirmationOptions = ({
     <Form {...form}>
       <div className="space-y-4">
         {confirmationOption.type === 'scoutingTarget' && (
-          <ScoutingTargetSelector />
+          <ScoutingTargetSelector
+            scoutingTargets={confirmationOption.scoutingTargets}
+          />
         )}
 
         {confirmationOption.type === 'heroOasisAnimalAction' && (

@@ -28,7 +28,7 @@ import {
 import { assessAdventureCountQuestCompletion } from '../../../utils/quests';
 import { insertAdventureReport } from '../../../utils/report';
 import { getMovementDuration } from '../../../utils/troop-movements';
-import { removeTroops } from '../../../utils/troops';
+import { dispatchTroops } from '../../../utils/troops';
 import { getVillagePlayerId } from '../../../utils/village';
 import { coercedBooleanSchema } from '../../../utils/zod/primitive-schemas';
 import { heroAdventureContextRowSchema } from '../../../utils/zod/troop-movement-schemas';
@@ -199,7 +199,7 @@ export const adventureMovementResolver =
 
         const { originTileId, troops } = event;
 
-        removeTroops(database, originTileId, originTileId, troops);
+        dispatchTroops(database, originTileId, troops);
       },
     }),
     resolveAdventureMovement,
