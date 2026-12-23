@@ -33,6 +33,20 @@ export const selectHeroVillageQuery = `
     h.player_id = $player_id;
 `;
 
+export const selectIsHeroImprisonedQuery = `
+  SELECT EXISTS (
+    SELECT 1
+    FROM
+      heroes h
+        JOIN villages v ON v.id = h.village_id
+        JOIN trapped_troops tt ON tt.source_tile_id = v.tile_id
+        JOIN unit_ids ui ON ui.id = tt.unit_id
+    WHERE
+      h.player_id = $player_id
+      AND ui.unit = 'HERO'
+  );
+`;
+
 export const selectIsHeroTravellingQuery = `
   SELECT EXISTS (
     SELECT 1

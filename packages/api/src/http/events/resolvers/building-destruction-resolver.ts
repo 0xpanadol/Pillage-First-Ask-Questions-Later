@@ -4,16 +4,23 @@ import {
   getBuildingChangeDuration,
   validateDowngrade,
 } from '../../../utils/buildings';
+import { removeExcessTrapperCages } from '../../../utils/trapper';
 import { defineEventResolver, type Resolver } from '../resolver';
 
 const resolveBuildingDestruction: Resolver<GameEvent<'buildingDestruction'>> = (
   database,
   args,
 ) => {
+  const { villageId, buildingId } = args;
+
   const tileId = destroyBuilding(database, args);
 
+  if (buildingId === 'TRAPPER') {
+    removeExcessTrapperCages(database, villageId);
+  }
+
   return {
-    affectedVillageIds: [args.villageId],
+    affectedVillageIds: [villageId],
     affectedTileIds: [tileId],
   };
 };

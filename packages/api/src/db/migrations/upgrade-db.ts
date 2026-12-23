@@ -10,6 +10,7 @@ import { insertNpcOasisProductionBonusesQuery } from '../../queries/oasis-querie
 import { completeGatheredResourceQuestsQuery } from '../../queries/quest-queries';
 import { numberSchema } from '../../utils/zod/primitive-schemas';
 import createEffectsIndexes from '../indexes/effects-indexes.sql?raw';
+import createTrappedTroopsIndexes from '../indexes/trapped-troops-indexes.sql?raw';
 import createBattleReportBuildingsTable from '../schemas/battle-report-buildings-schema.sql?raw';
 import createBattleReportCapturedAnimalsTable from '../schemas/battle-report-captured-animals-schema.sql?raw';
 import createBattleReportConquestsTable from '../schemas/battle-report-conquests-schema.sql?raw';
@@ -46,6 +47,8 @@ import createScoutingReportAttackerUnitsTable from '../schemas/scouting-report-a
 import createScoutingReportStructuresTable from '../schemas/scouting-report-structures-schema.sql?raw';
 import createScoutingReportUnitsTable from '../schemas/scouting-report-units-schema.sql?raw';
 import createTradeRoutesTable from '../schemas/trade-routes-schema.sql?raw';
+import createTrappedTroopsTable from '../schemas/trapped-troops-schema.sql?raw';
+import createTrapperCagesTable from '../schemas/trapper-cages-schema.sql?raw';
 import createWoundedTroopsTable from '../schemas/wounded-troops-schema.sql?raw';
 import { oasisCaptureFailureReasonIdsSeeder } from '../seeders/oasis-capture-failure-reason-ids-seeder';
 import { oasisTroopSeeder } from '../seeders/troop-seeder';
@@ -1066,6 +1069,25 @@ export const upgradeDb = (
           );
         `,
       });
+    });
+  });
+
+  migrate('0.4.98', (db) => {
+    db.transaction((tx) => {
+      // Cages had a row each, but nothing could have been trapped in them yet.
+      tx.execMulti({
+        sql: `
+          ALTER TABLE trapper_cages RENAME TO old_trapper_cages;
+          ${createTrapperCagesTable}
+          INSERT INTO trapper_cages (village_id, amount)
+          SELECT village_id, COUNT(*) FROM old_trapper_cages GROUP BY village_id;
+          DROP TABLE old_trapper_cages;
+          ${createTrappedTroopsTable}
+          ${createTrappedTroopsIndexes}
+        `,
+      });
+
+      setupGlobalWriteTriggers(tx);
     });
   });
 

@@ -8,12 +8,12 @@ import { useHeroAdventures } from 'app/(game)/(village-slug)/hooks/use-hero-adve
 export const useAdventuresActionsErrorBag = () => {
   const { t } = useTranslation();
   const { available } = useHeroAdventures();
-  const { hero, isHeroAlive, isHeroTravelling } = useHero();
+  const { hero, isHeroAlive, isHeroUnreachable } = useHero();
   const { currentVillage } = useCurrentVillage();
 
   const errorBag: ReactNode[] = [];
 
-  if (isHeroTravelling) {
+  if (isHeroUnreachable) {
     errorBag.push(<HeroMovementStatus key="hero-movement" />);
   }
 

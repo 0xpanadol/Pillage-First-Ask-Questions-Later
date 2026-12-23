@@ -1,3 +1,16 @@
+## Version 0.4.98
+
+#### Dec 23, 2026
+
+- [Feature] Traps of Gauls now work. They catch attackers before a battle begins, including heroes, and hold them until
+  they're released, freed by a victorious attack or disbanded.
+- [Feature] Your Rally Point now shows who is held prisoner in your village and where your own troops are held. Release
+  prisoners or give up on captured troops from there.
+- [Feature] Gaul NPC villages in new game worlds now protect themselves with traps.
+- [UIUXImprovement] Reports now show how many traps were destroyed.
+- [UIUXImprovement] Buttons for reinforcements in your Rally Point can now be reached without scrolling on small screens.
+- [BugFix] Trapper cages that no longer fit in a Trapper are now removed once it loses levels.
+
 ## Version 0.4.97
 
 #### Dec 23, 2026

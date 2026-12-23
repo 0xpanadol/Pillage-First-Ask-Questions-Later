@@ -13,7 +13,7 @@ export type HeroResourceToProduce = z.infer<typeof heroResourceToProduceSchema>;
 
 export const heroStatusSchema = z.discriminatedUnion('type', [
   z.strictObject({
-    type: z.enum(['stationed', 'reinforcing']),
+    type: z.enum(['stationed', 'reinforcing', 'imprisoned']),
     tileId: tileIdSchema,
   }),
   z.strictObject({

@@ -54,8 +54,12 @@ export const useHero = () => {
 
   const { experience } = hero.stats;
   const isHeroAlive = hero.status.type !== 'dead';
-  const isHeroTravelling =
-    hero.status.type === 'adventure' || hero.status.type === 'travel';
+  // Nothing can be handed to or taken from a hero who isn't in any village of
+  // the player.
+  const isHeroUnreachable =
+    hero.status.type === 'adventure' ||
+    hero.status.type === 'travel' ||
+    hero.status.type === 'imprisoned';
 
   const { mutate: updateHeroAttributes } = useMutation({
     mutationFn: async (attributes: Hero['selectableAttributes']) => {
@@ -106,7 +110,7 @@ export const useHero = () => {
     experience,
     health,
     isHeroAlive,
-    isHeroTravelling,
+    isHeroUnreachable,
     updateHeroAttributes,
     updateHeroResourceToProduce,
   };

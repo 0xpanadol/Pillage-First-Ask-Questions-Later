@@ -78,6 +78,15 @@ export const getHero = createController('/me/hero', {
               AND t.amount > 0
             LIMIT 1
           ) AS stationed_tile_id,
+          (
+            SELECT captor.tile_id
+            FROM trapped_troops tt
+              JOIN unit_ids ui ON ui.id = tt.unit_id
+              JOIN villages captor ON captor.id = tt.village_id
+            WHERE ui.unit = 'HERO'
+              AND tt.source_tile_id = home.tile_id
+            LIMIT 1
+          ) AS prison_tile_id,
           CASE WHEN e.id IS NULL THEN NULL
             WHEN e.type = 'troopMovementAdventure'
               OR json_extract(e.meta, '$.originalMovementType') = 'troopMovementAdventure'

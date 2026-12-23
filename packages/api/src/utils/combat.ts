@@ -18,6 +18,7 @@ import {
 } from '../queries/troop-movement-queries';
 import { getHeroHealthStateAt } from './hero';
 import { subtractResourceSiteResourcesAt } from './resource-site';
+import { getTrapperCageStats } from './trapper';
 import { getVillageTileId } from './village';
 import {
   combatDefensesSchema,
@@ -133,13 +134,18 @@ export const getCombatInput = (
     heroStats: getCombatHeroStats(database, group, event.resolvesAt),
   });
 
-  // Active brewery celebrations and available traps are not tracked yet.
+  const trapCount =
+    defender.homeVillageId === null
+      ? 0
+      : getTrapperCageStats(database, defender.homeVillageId).free;
+
+  // Active brewery celebrations are not tracked yet.
   return {
     combatMode: event.type === 'troopMovementRaid' ? 'raid' : 'attack',
     attacker: { ...toParticipant(attacker), village: { breweryLevel: 0 } },
     defender: {
       ...toParticipant(defender),
-      village: { ...defenses, trapCount: 0 },
+      village: { ...defenses, trapCount },
       reinforcements: reinforcements.map((group) => ({
         ...toParticipant(group),
         id: String(group.tileId),

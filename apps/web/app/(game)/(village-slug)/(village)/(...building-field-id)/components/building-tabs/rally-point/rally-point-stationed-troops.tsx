@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Bookmark } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/bookmark';
+import { RallyPointPrisonersTab } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/components/stationed-troops/rally-point-prisoners-tab';
 import { RallyPointReinforcementsTab } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/components/stationed-troops/rally-point-reinforcements-tab';
 import { RallyPointSentReinforcementsTab } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/components/stationed-troops/rally-point-sent-reinforcements-tab';
 import { RallyPointStationedTroopsTab } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/components/stationed-troops/rally-point-stationed-troops-tab';
@@ -12,7 +13,12 @@ import { InformationPopover } from 'app/(game)/components/information-popover';
 import { Text } from 'app/components/text';
 import { Tab, TabList, TabPanel, Tabs } from 'app/components/ui/tabs';
 
-const tabs = ['stationed-troops', 'reinforcements', 'sent-reinforcements'];
+const tabs = [
+  'stationed-troops',
+  'reinforcements',
+  'sent-reinforcements',
+  'prisoners',
+];
 
 export const RallyPointStationedTroops = () => {
   const { t } = useTranslation();
@@ -44,6 +50,7 @@ export const RallyPointStationedTroops = () => {
           <Tab value="stationed-troops">{t('Stationed troops')}</Tab>
           <Tab value="reinforcements">{t('Reinforcements')}</Tab>
           <Tab value="sent-reinforcements">{t('Sent reinforcements')}</Tab>
+          <Tab value="prisoners">{t('Prisoners')}</Tab>
         </TabList>
         <TabPanel value="stationed-troops">
           <RallyPointStationedTroopsTab />
@@ -53,6 +60,9 @@ export const RallyPointStationedTroops = () => {
         </TabPanel>
         <TabPanel value="sent-reinforcements">
           <RallyPointSentReinforcementsTab />
+        </TabPanel>
+        <TabPanel value="prisoners">
+          <RallyPointPrisonersTab />
         </TabPanel>
       </Tabs>
     </Section>

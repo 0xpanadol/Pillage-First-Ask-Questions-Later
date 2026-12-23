@@ -40,6 +40,7 @@ export const getHeroSchema = z.strictObject({
   resource_to_produce: heroResourceToProduceSchema,
   home_tile_id: villageSchema.shape.tileId,
   stationed_tile_id: tileIdSchema.nullable(),
+  prison_tile_id: tileIdSchema.nullable(),
   movement_type: z.enum(['adventure', 'travel']).nullable(),
   movement_ends_at: numberSchema.nullable(),
 });

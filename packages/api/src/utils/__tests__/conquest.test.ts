@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import {
+  createTestVillage,
   prepareTestDatabase,
   setTestBuildingLevel,
   setTestIdleTroops,
@@ -18,6 +19,11 @@ import {
 } from '../culture-points';
 import { getLoyalty, lowerLoyalty } from '../loyalty';
 import { occupyOasisForVillage } from '../oasis';
+import {
+  changeTrapperCageAmount,
+  getTrapperCageStats,
+  trapTroops,
+} from '../trapper';
 import { addTroops } from '../troops';
 import {
   attack,
@@ -433,6 +439,38 @@ describe('conquering a village', () => {
         schema: z.number(),
       }),
     ).toStrictEqual([0, 1, 21]);
+  });
+
+  test('keeps cages of prisoners that are let go', async () => {
+    using database = await prepareTestDatabase();
+    const { player, npc } = setupFall(database);
+    const bystander = createTestVillage(database, 'Bystander village', {
+      playerId: 3,
+    });
+
+    setTribe(database, NPC_ID, 'gauls');
+    setTestBuildingLevel(database, npc.id, 'TRAPPER', 10, 20);
+    changeTrapperCageAmount(database, npc.id, 50);
+    trapTroops(database, npc.id, bystander.tileId, { PHALANX: 20 });
+
+    // Free cages catch attackers and are destroyed after their victory.
+    attack(database, player, npc.tileId, {
+      ROMAN_CHIEF: 1000,
+      LEGIONNAIRE: 1000,
+    });
+
+    const { id, playerId } = getVillageOnTile(database, npc.tileId);
+
+    expect(playerId).toBe(PLAYER_ID);
+    expect(getTrapperCageStats(database, id)).toStrictEqual({
+      total: 20,
+      free: 20,
+      occupied: 0,
+    });
+    expect(getReturnMovement(database)).toMatchObject({
+      villageId: bystander.id,
+      troops: { PHALANX: 20 },
+    });
   });
 
   test('keeps the wall if both players belong to the same tribe', async () => {

@@ -1,6 +1,7 @@
 import { use } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import {
   TRAPPER_CAGE_BASE_DURATION,
   TRAPPER_CAGE_COST,
@@ -134,6 +135,16 @@ export const TrapperCages = () => {
             </Text>
           </div>
           <Progress value={capacityProgress} />
+          {trapperCageStats.occupied > 0 && (
+            <Text>
+              <Link
+                to="../village/39?tab=stationed-troops&rally-point-stationed-troops-tab=prisoners"
+                className="text-link"
+              >
+                {t('View prisoners')}
+              </Link>
+            </Text>
+          )}
         </div>
       </SectionContent>
       <SectionContent>
@@ -148,7 +159,7 @@ export const TrapperCages = () => {
             <InformationPopover ariaLabel={t('Trapper cage')}>
               <Text>
                 {t(
-                  'A hidden trap slot that can hold one captured enemy unit after a failed raid or attack.',
+                  'A hidden trap that catches one attacker before a battle begins.',
                 )}
               </Text>
             </InformationPopover>

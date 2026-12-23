@@ -7,7 +7,13 @@ import { baseEventDtoSchema } from '@pillage-first/types/dtos/event';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import { mapResourceBundle } from '@pillage-first/types/models/resource';
 import { speedSchema } from '@pillage-first/types/models/server';
+import { selectQueuedTrapperCageAmountQuery } from '../../../queries/trapper-queries';
 import { getVillageBuildingLevel } from '../../../utils/buildings';
+import {
+  changeTrapperCageAmount,
+  getTrapperCageStats,
+  removeExcessTrapperCages,
+} from '../../../utils/trapper';
 import {
   coercedBooleanSchema,
   numberSchema,
@@ -19,13 +25,9 @@ const resolveTrapperCageProduction: Resolver<
 > = (database, args) => {
   const { villageId } = args;
 
-  database.exec({
-    sql: `
-      INSERT INTO trapper_cages (village_id, unit_id)
-      VALUES ($village_id, NULL);
-    `,
-    bind: { $village_id: villageId },
-  });
+  changeTrapperCageAmount(database, villageId, 1);
+  // The Trapper could've been torn down in the meantime.
+  removeExcessTrapperCages(database, villageId);
 
   return {
     affectedVillageIds: [villageId],
@@ -49,39 +51,17 @@ export const trapperCageProductionResolver =
           return ['Trapper does not exist'];
         }
 
-        const currentCageAmount = database.selectValue({
-          sql: `
-            SELECT COUNT(*)
-            FROM
-              trapper_cages
-            WHERE
-              village_id = $village_id;
-          `,
-          bind: {
-            $village_id: villageId,
-          },
+        const { total } = getTrapperCageStats(database, villageId);
+
+        const queuedCageAmount = database.selectValue({
+          sql: selectQueuedTrapperCageAmountQuery,
+          bind: { $village_id: villageId },
           schema: numberSchema,
         })!;
 
-        const queuedCageAmount =
-          database.selectValue({
-            sql: `
-              SELECT COUNT(*)
-              FROM
-                events
-              WHERE
-                village_id = $village_id
-                AND type = 'trapperCageProduction';
-            `,
-            bind: {
-              $village_id: villageId,
-            },
-            schema: numberSchema,
-          }) ?? 0;
-
         const capacity = calculateTrapperCapacity(trapperLevel);
 
-        if (currentCageAmount + queuedCageAmount + amount > capacity) {
+        if (total + queuedCageAmount + amount > capacity) {
           return ['Trapper cage capacity exceeded'];
         }
 

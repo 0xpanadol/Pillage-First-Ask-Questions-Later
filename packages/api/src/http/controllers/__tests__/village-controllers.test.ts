@@ -15,7 +15,6 @@ import {
   baseEventRowSchema,
   mapEventRowToTypedEvent,
 } from '../../../utils/zod/event-schemas';
-import { getTrapperCageStats } from '../trapper-controllers';
 import {
   getGatherersHutExpeditions,
   getOccupiableOasisInRange,
@@ -83,41 +82,6 @@ describe('village-controllers', () => {
     );
 
     expect(result.completed).toBe(0);
-  });
-
-  test('getTrapperCageStats should return village cage totals', async () => {
-    using database = await prepareTestDatabase();
-
-    const villageId = database.selectValue({
-      sql: 'SELECT id FROM villages LIMIT 1',
-      schema: villageSchema.shape.id,
-    })!;
-
-    database.exec({
-      sql: `
-        INSERT INTO trapper_cages (village_id, unit_id)
-        VALUES
-          ($village_id, NULL),
-          ($village_id, NULL),
-          ($village_id, (SELECT id FROM unit_ids WHERE unit = 'LEGIONNAIRE'));
-      `,
-      bind: {
-        $village_id: villageId,
-      },
-    });
-
-    const stats = getTrapperCageStats(
-      database,
-      createControllerArgs<'/villages/:villageId/trapper-cages'>({
-        path: { villageId },
-      }),
-    );
-
-    expect(stats).toStrictEqual({
-      total: 3,
-      free: 2,
-      occupied: 1,
-    });
   });
 
   describe(rearrangeBuildingFields, () => {

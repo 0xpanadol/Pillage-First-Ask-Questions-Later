@@ -13,8 +13,29 @@ const selectTableDefinitionQuery =
 const selectTableTriggersQuery =
   "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = $table ORDER BY name;";
 
-const removeScoutedPlayers =
-  'ALTER TABLE scouting_reports DROP COLUMN target_player_id;';
+// Tests start from the newest schema, so later changes are undone first.
+const undoTrappedTroops = `
+  DROP TABLE trapped_troops;
+  DROP TABLE trapper_cages;
+  CREATE TABLE trapper_cages
+  (
+    id INTEGER PRIMARY KEY,
+    village_id INTEGER NOT NULL,
+    unit_id INTEGER,
+
+    FOREIGN KEY (village_id) REFERENCES villages (id)
+      ON DELETE CASCADE
+      ON UPDATE CASCADE,
+    FOREIGN KEY (unit_id) REFERENCES unit_ids (id)
+      ON DELETE SET NULL
+      ON UPDATE CASCADE
+  ) STRICT;
+  CREATE INDEX idx_trapper_cages_village_id_unit_id ON trapper_cages (village_id, unit_id);
+`;
+const undoScoutedPlayers = `
+  ${undoTrappedTroops}
+  ALTER TABLE scouting_reports DROP COLUMN target_player_id;
+`;
 
 const getTableState = (database: DbFacade, table: string) => {
   return {
@@ -41,7 +62,7 @@ describe(upgradeDb, () => {
 
     database.execMulti({
       sql: `
-        ${removeScoutedPlayers}
+        ${undoScoutedPlayers}
         DROP TABLE village_ownership_history;
         DROP TABLE hero_equipped_items;
         CREATE TABLE hero_equipped_items
@@ -88,7 +109,7 @@ describe(upgradeDb, () => {
     const expectedState = getTableState(database, 'village_ownership_history');
 
     database.execMulti({
-      sql: `${removeScoutedPlayers} DROP TABLE village_ownership_history;`,
+      sql: `${undoScoutedPlayers} DROP TABLE village_ownership_history;`,
     });
 
     upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.94'));
@@ -114,7 +135,7 @@ describe(upgradeDb, () => {
       insertScoutingReport(database, { ...input, targetTileId });
     }
 
-    database.exec({ sql: removeScoutedPlayers });
+    database.execMulti({ sql: undoScoutedPlayers });
 
     upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.96'));
 
@@ -125,5 +146,32 @@ describe(upgradeDb, () => {
         schema: z.number().nullable(),
       }),
     ).toStrictEqual([target.player_id, target.player_id, null]);
+  });
+
+  test('0.4.98 counts cages and makes room for prisoners', async () => {
+    using database = await prepareTestDatabase();
+    const expectedCages = getTableState(database, 'trapper_cages');
+    const expectedTroops = getTableState(database, 'trapped_troops');
+
+    database.execMulti({
+      sql: `
+        ${undoTrappedTroops}
+        INSERT INTO trapper_cages (village_id) VALUES (1), (1), (1), (2);
+      `,
+    });
+
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.97'));
+
+    expect(getTableState(database, 'trapper_cages')).toEqual(expectedCages);
+    expect(getTableState(database, 'trapped_troops')).toEqual(expectedTroops);
+    expect(
+      database.selectObjects({
+        sql: 'SELECT village_id, amount FROM trapper_cages ORDER BY village_id;',
+        schema: z.strictObject({ village_id: z.number(), amount: z.number() }),
+      }),
+    ).toStrictEqual([
+      { village_id: 1, amount: 3 },
+      { village_id: 2, amount: 1 },
+    ]);
   });
 });

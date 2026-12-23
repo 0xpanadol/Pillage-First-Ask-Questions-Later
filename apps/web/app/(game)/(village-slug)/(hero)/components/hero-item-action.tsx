@@ -50,14 +50,14 @@ const ConsumeItemButton = ({
 
 const EquipItemAction = ({ item, amount }: HeroItemActionProps) => {
   const { t } = useTranslation();
-  const { isHeroTravelling } = useHero();
+  const { isHeroUnreachable } = useHero();
   const { equipItem, isPending } = useHeroItemActions();
 
   return (
     <ItemAmountButton
       label={t('Equip')}
       maxAmount={item.category === 'wearable' ? 1 : amount}
-      disabled={isPending || isHeroTravelling}
+      disabled={isPending || isHeroUnreachable}
       onConfirm={(equippedAmount) => {
         equipItem({ item, amount: equippedAmount });
       }}

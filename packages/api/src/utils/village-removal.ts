@@ -25,6 +25,7 @@ import {
   returnStationedTroops,
 } from './reinforcements';
 import { addResourceSiteResourcesAt } from './resource-site';
+import { releasePrisoners, removeCaptivesOfVillage } from './trapper';
 import { addTroops } from './troops';
 import { getVillageTileId } from './village';
 import { coercedBooleanSchema } from './zod/primitive-schemas';
@@ -247,6 +248,13 @@ export const removeVillage = (
     bind: { $village_id: villageId, $lost_at: timestamp },
   });
 
+  const captorVillageIds = removeCaptivesOfVillage(database, tileId);
+  const prisoners = releasePrisoners(
+    database,
+    createEvents,
+    villageId,
+    timestamp,
+  );
   const troops = separateTroops(database, createEvents, village);
   const oasisTileIds = abandonOases(database, createEvents, village);
   const transfers = refundIncomingResources(database, village);
@@ -258,11 +266,14 @@ export const removeVillage = (
     oasisTileIds,
     affectedVillageIds: [
       successor.villageId,
+      ...captorVillageIds,
+      ...prisoners.affectedVillageIds,
       ...troops.affectedVillageIds,
       ...transfers.affectedVillageIds,
     ],
     affectedTileIds: [
       successor.tileId,
+      ...prisoners.affectedTileIds,
       ...troops.affectedTileIds,
       ...oasisTileIds,
       ...transfers.affectedTileIds,

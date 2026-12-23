@@ -51,7 +51,7 @@ const EquipmentBonus = ({ label, value }: EquipmentBonusProps) => {
 
 export const HeroEquipment = () => {
   const { t } = useTranslation();
-  const { isHeroTravelling } = useHero();
+  const { isHeroUnreachable } = useHero();
   const { heroLoadout } = useHeroLoadout();
   const { unequipItem, isPending } = useHeroItemActions();
 
@@ -65,7 +65,9 @@ export const HeroEquipment = () => {
         <Text as="h3">{t('Equipment')}</Text>
         <ErrorBag
           errorBag={
-            isHeroTravelling ? [<HeroMovementStatus key="hero-movement" />] : []
+            isHeroUnreachable
+              ? [<HeroMovementStatus key="hero-movement" />]
+              : []
           }
         />
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -119,7 +121,7 @@ export const HeroEquipment = () => {
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={isPending || isHeroTravelling}
+                    disabled={isPending || isHeroUnreachable}
                     onClick={() => unequipItem(slot)}
                   >
                     {t('Unequip')}

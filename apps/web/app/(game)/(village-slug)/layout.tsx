@@ -24,6 +24,7 @@ import { RxExit } from 'react-icons/rx';
 import {
   TbDotsVertical,
   TbGrave2,
+  TbLock,
   TbMap2,
   TbShield,
   TbShoe,
@@ -335,6 +336,9 @@ const HeroNavigationItem = () => {
             )}
             {hero.status.type === 'reinforcing' && (
               <TbShield className="text-gray-500 text-xs" />
+            )}
+            {hero.status.type === 'imprisoned' && (
+              <TbLock className="text-gray-500 text-xs" />
             )}
             {(hero.status.type === 'travel' ||
               hero.status.type === 'adventure') && (

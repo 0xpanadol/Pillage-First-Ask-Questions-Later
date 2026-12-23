@@ -9,6 +9,7 @@ import {
 } from '../../../utils/buildings';
 import { assessBuildingQuestCompletion } from '../../../utils/quests';
 import { promoteNextScheduledBuildingUpgrade } from '../../../utils/scheduled-building-upgrades';
+import { removeExcessTrapperCages } from '../../../utils/trapper';
 import { defineEventResolver, type Resolver } from '../resolver';
 
 const resolveBuildingLevelChange: Resolver<GameEvent<'buildingLevelChange'>> = (
@@ -26,6 +27,10 @@ const resolveBuildingLevelChange: Resolver<GameEvent<'buildingLevelChange'>> = (
   } = args;
 
   const tileId = applyBuildingLevelChange(database, args);
+
+  if (buildingId === 'TRAPPER' && level < previousLevel) {
+    removeExcessTrapperCages(database, villageId);
+  }
 
   if (previousLevel < level) {
     assessBuildingQuestCompletion(

@@ -195,6 +195,17 @@ export const selectVillageUnitCountQuery = `
           AND t.tile_id != v.tile_id
       ),
       0
+    ) + COALESCE(
+      (
+        SELECT SUM(tt.amount)
+        FROM
+          trapped_troops tt
+            JOIN unit_ids ui ON ui.id = tt.unit_id
+            JOIN village v ON v.tile_id = tt.source_tile_id
+        WHERE
+          ui.unit = $unit_id
+      ),
+      0
     ) AS stationed_away;
 `;
 

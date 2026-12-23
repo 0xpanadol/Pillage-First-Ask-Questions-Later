@@ -155,7 +155,7 @@ export const RallyPointReinforcementsTab = () => {
                   tribe={tribe}
                 >
                   <UnitTableTitle>
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 lg:justify-between">
                       <span>
                         {t('Reinforcements from {{villageName}}', {
                           villageName: sourceVillageName,

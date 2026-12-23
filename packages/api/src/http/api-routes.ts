@@ -140,7 +140,12 @@ import {
   getVillageRankings,
 } from './controllers/statistics-controllers';
 import { getVillageStorage } from './controllers/storage-controllers';
-import { getTrapperCageStats } from './controllers/trapper-controllers';
+import {
+  disbandTrappedTroops,
+  getTrappedTroops,
+  getTrapperCageStats,
+  releasePrisoners,
+} from './controllers/trapper-controllers';
 import {
   cancelTroopMovement,
   getTileTroopMovements,
@@ -330,6 +335,9 @@ export const apiRoutes = [
 
   // Trapper
   createRoute(getTrapperCageStats),
+  createRoute(getTrappedTroops),
+  createRoute(releasePrisoners),
+  createRoute(disbandTrappedTroops),
 ] as const;
 
 type CompiledRoute = Route & { matcher: ReturnType<typeof match> };

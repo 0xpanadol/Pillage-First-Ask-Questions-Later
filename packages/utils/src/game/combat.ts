@@ -361,6 +361,11 @@ export const canAttackerSeeDefendingTroops = (
   return defendingCount > 0 && defendingDeaths * 4 >= defendingCount;
 };
 
+// A quarter of the troops that are freed by force don't make it out alive.
+export const calculateTrapEscapeCasualties = (amount: number): number => {
+  return Math.floor(amount / 4);
+};
+
 export const calculateBattleUnitCasualties = ({
   amountBefore,
   amountAfter,

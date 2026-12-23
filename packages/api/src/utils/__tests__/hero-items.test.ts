@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import {
+  createTestVillage,
   getTestVillage,
   prepareTestDatabase,
 } from '@pillage-first/api/testing';
@@ -25,6 +26,7 @@ import {
 import { consumeItem, equipItem, unequipItem } from '../hero-items';
 import { insertEvents } from '../insert-events';
 import { adjustLoyalty, getLoyalty } from '../loyalty';
+import { trapTroops } from '../trapper';
 
 const itemId = (name: HeroItem['name']) => getItemByName(name).id;
 
@@ -277,6 +279,21 @@ describe(equipItem, () => {
     expect(() => unequipItem(database, PLAYER_ID, 'horse')).toThrow(
       'Equipment cannot be changed while hero is travelling',
     );
+  });
+});
+
+describe('equipment of a captured hero', () => {
+  test('stays the way it is', async () => {
+    using database = await prepareTestDatabase();
+    const { tileId } = getTestVillage(database);
+    const captor = createTestVillage(database, 'Captor', { playerId: 2 });
+
+    giveItem(database, 'COMMON_HORSE');
+    trapTroops(database, captor.id, tileId, { HERO: 1 });
+
+    expect(() =>
+      equipItem(database, PLAYER_ID, itemId('COMMON_HORSE'), 1),
+    ).toThrow('Equipment cannot be changed while hero is imprisoned');
   });
 });
 

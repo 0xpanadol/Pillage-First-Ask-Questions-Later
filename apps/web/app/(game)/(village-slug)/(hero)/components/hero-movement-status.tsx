@@ -8,6 +8,12 @@ export const HeroMovementStatus = () => {
     hero: { status },
   } = useHero();
 
+  if (status.type === 'imprisoned') {
+    return t(
+      'Your hero is held captive in another village. Win an attack against it to free your hero.',
+    );
+  }
+
   if (status.type !== 'adventure' && status.type !== 'travel') {
     return null;
   }

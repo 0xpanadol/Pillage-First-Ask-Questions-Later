@@ -6,7 +6,7 @@ import createEffectsIndexes from '../indexes/effects-indexes.sql?raw';
 import createOasisBonusesIndexes from '../indexes/oasis-indexes.sql?raw';
 import createReportsIndexes from '../indexes/reports-indexes.sql?raw';
 import createTilesIndexes from '../indexes/tiles-indexes.sql?raw';
-import createTrapperCagesIndexes from '../indexes/trapper-cages-indexes.sql?raw';
+import createTrappedTroopsIndexes from '../indexes/trapped-troops-indexes.sql?raw';
 import createTroopsIndexes from '../indexes/troops-indexes.sql?raw';
 import createVillagesIndexes from '../indexes/villages-indexes.sql?raw';
 import createBattleReportBuildingsTable from '../schemas/battle-report-buildings-schema.sql?raw';
@@ -95,6 +95,7 @@ import createServersTable from '../schemas/servers-schema.sql?raw';
 import createTilesTable from '../schemas/tiles-schema.sql?raw';
 import createTradeReportsTable from '../schemas/trade-reports-schema.sql?raw';
 import createTradeRoutesTable from '../schemas/trade-routes-schema.sql?raw';
+import createTrappedTroopsTable from '../schemas/trapped-troops-schema.sql?raw';
 import createTrapperCagesTable from '../schemas/trapper-cages-schema.sql?raw';
 import createTroopsTable from '../schemas/troops-schema.sql?raw';
 import createUnitImprovementReportsTable from '../schemas/unit-improvement-reports-schema.sql?raw';
@@ -137,6 +138,7 @@ import { resourceSitesSeeder } from '../seeders/resource-sites-seeder';
 import { serverSeeder } from '../seeders/server-seeder';
 import { tileTypeIdsSeeder } from '../seeders/tile-type-ids-seeder';
 import { tilesSeeder } from '../seeders/tiles-seeder';
+import { trapperCagesSeeder } from '../seeders/trapper-cages-seeder';
 import { tribeIdsSeeder } from '../seeders/tribe-ids-seeder';
 import { troopSeeder } from '../seeders/troop-seeder';
 import { unitDataSeeder } from '../seeders/unit-data-seeder';
@@ -356,7 +358,11 @@ export const migrateAndSeed = (
 
     // Trapper cages
     db.execMulti({ sql: createTrapperCagesTable });
-    db.execMulti({ sql: createTrapperCagesIndexes });
+    trapperCagesSeeder(db);
+
+    // Trapped troops
+    db.execMulti({ sql: createTrappedTroopsTable });
+    db.execMulti({ sql: createTrappedTroopsIndexes });
 
     // Troops
     db.execMulti({ sql: createTroopsTable });

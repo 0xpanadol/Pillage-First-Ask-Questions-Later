@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest';
-import { z } from 'zod';
 import {
   createTestVillage,
   prepareTestDatabase,
@@ -11,11 +10,16 @@ import {
   TRAPPER_CAGE_COST,
 } from '@pillage-first/game-assets/utils/trapper';
 import { createTrapperCageProductionEventMock } from '@pillage-first/mocks/event';
+import type { DbFacade } from '@pillage-first/utils/facades/database';
 import {
   getCreationRules,
   getDatabaseChangeCount,
 } from '../../../../utils/__tests__/event-resolver-helpers';
 import { createEvents } from '../../../../utils/create-event';
+import {
+  changeTrapperCageAmount,
+  getTrapperCageStats,
+} from '../../../../utils/trapper';
 import { trapperCageProductionResolver } from '../trapper-cage-production-resolver';
 
 describe('creation validation', () => {
@@ -137,25 +141,56 @@ describe('event duration', () => {
   });
 });
 
-test('trapper cage production creates one free cage per event', async () => {
-  using database = await prepareTestDatabase();
+describe('resolution', () => {
+  const resolveProduction = (database: DbFacade, villageId: number) => {
+    trapperCageProductionResolver.resolve(
+      database,
+      createTrapperCageProductionEventMock({
+        id: 1,
+        villageId,
+        amount: 4,
+        startsAt: 1000,
+        duration: 1000,
+      }),
+      createEvents,
+    );
+  };
 
-  trapperCageProductionResolver.resolve(
-    database,
-    createTrapperCageProductionEventMock({
-      id: 1,
-      villageId: 1,
-      amount: 4,
-      startsAt: 1000,
-      duration: 1000,
-    }),
-    createEvents,
-  );
+  test('creates one free cage per event', async () => {
+    using database = await prepareTestDatabase();
 
-  expect(
-    database.selectObject({
-      sql: 'SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE unit_id IS NULL) AS free FROM trapper_cages WHERE village_id = 1;',
-      schema: z.strictObject({ total: z.number(), free: z.number() }),
-    }),
-  ).toStrictEqual({ total: 1, free: 1 });
+    const { id: villageId } = createTestVillage(database, 'Trapper village');
+    setTestBuildingLevel(database, villageId, 'TRAPPER', 1);
+
+    resolveProduction(database, villageId);
+    resolveProduction(database, villageId);
+
+    expect(getTrapperCageStats(database, villageId)).toStrictEqual({
+      total: 2,
+      free: 2,
+      occupied: 0,
+    });
+  });
+
+  test('does not fill a Trapper beyond its capacity', async () => {
+    using database = await prepareTestDatabase();
+
+    const { id: villageId } = createTestVillage(database, 'Trapper village');
+    setTestBuildingLevel(database, villageId, 'TRAPPER', 1);
+    changeTrapperCageAmount(database, villageId, 10);
+
+    resolveProduction(database, villageId);
+
+    expect(getTrapperCageStats(database, villageId).total).toBe(10);
+  });
+
+  test('has no effect once the Trapper is gone', async () => {
+    using database = await prepareTestDatabase();
+
+    const { id: villageId } = createTestVillage(database, 'Trapper village');
+
+    resolveProduction(database, villageId);
+
+    expect(getTrapperCageStats(database, villageId).total).toBe(0);
+  });
 });

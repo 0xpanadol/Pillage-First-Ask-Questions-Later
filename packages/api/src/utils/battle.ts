@@ -8,7 +8,10 @@ import type {
   CombatResult,
 } from '@pillage-first/types/models/combat';
 import type { ResourceBundle } from '@pillage-first/types/models/resource';
-import type { TroopAmounts } from '@pillage-first/types/models/troop';
+import {
+  getTroopAmount,
+  type TroopAmounts,
+} from '@pillage-first/types/models/troop';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { calculateBattleUnitCasualties } from '@pillage-first/utils/game/combat';
 import { resolveCombat } from '../combat-engine';
@@ -36,6 +39,11 @@ import { removeTroopWheatConsumption } from './reinforcements';
 import { insertBattleReport } from './report';
 import { addResourceSiteResourcesAt } from './resource-site';
 import { applySiegeResults, getVillageSiege } from './siege';
+import {
+  changeTrapperCageAmount,
+  rescuePrisoners,
+  trapTroops,
+} from './trapper';
 import { sendTroopsHome } from './troop-movements';
 import { addWoundedTroops, removeTroops } from './troops';
 import { conquerVillage } from './village-conquest';
@@ -307,6 +315,52 @@ const getContingents = (
   };
 };
 
+// Traps hold on to whoever they caught. A victorious attack also opens those
+// that already held someone of the same player.
+const resolveTraps = (
+  database: DbFacade,
+  createEvents: CreateEvents,
+  { type, originTileId, resolvesAt }: OffensiveMovement,
+  attackedVillageId: number | null,
+  attacker: Contingent,
+  { survivors, isTargetDefeated }: BattleAftermath,
+  trapsDestroyed: number,
+) => {
+  if (attackedVillageId !== null) {
+    trapTroops(
+      database,
+      attackedVillageId,
+      originTileId,
+      sumUnitAmounts(attacker.units, (unit) => unit.amountImprisoned),
+    );
+    changeTrapperCageAmount(database, attackedVillageId, -trapsDestroyed);
+  }
+
+  if (
+    attackedVillageId === null ||
+    type !== 'troopMovementAttack' ||
+    !isTargetDefeated ||
+    getTroopAmount(survivors) === 0
+  ) {
+    return {
+      trapsDestroyed,
+      rescuedUnits: [],
+      affectedVillageIds: [],
+      affectedTileIds: [],
+    };
+  }
+
+  const { cagesDestroyed, ...rescue } = rescuePrisoners(
+    database,
+    createEvents,
+    attackedVillageId,
+    attacker.ownerId,
+    resolvesAt,
+  );
+
+  return { ...rescue, trapsDestroyed: trapsDestroyed + cagesDestroyed };
+};
+
 // An army that stays in a village has no use for its loot.
 const leaveLoot = (
   database: DbFacade,
@@ -374,6 +428,23 @@ export const resolveBattle = (
         ),
   );
 
+  const aftermath: BattleAftermath = {
+    survivors: getSurvivors(army),
+    isTargetDefeated: defenders.every(({ units }) => {
+      return units.every(({ amountAfter }) => amountAfter === 0);
+    }),
+  };
+
+  const traps = resolveTraps(
+    database,
+    createEvents,
+    event,
+    attackedVillageId,
+    army,
+    aftermath,
+    result.outcome.trapsDestroyed,
+  );
+
   let villageDestroyed = false;
 
   if (attackedVillageId !== null) {
@@ -389,13 +460,6 @@ export const resolveBattle = (
       result.siegeResults.length > 0 &&
       isVillageDestroyed(database, attackedVillageId);
   }
-
-  const aftermath: BattleAftermath = {
-    survivors: getSurvivors(army),
-    isTargetDefeated: defenders.every(({ units }) => {
-      return units.every(({ amountAfter }) => amountAfter === 0);
-    }),
-  };
 
   const conquestAttempt = attemptConquest(
     database,
@@ -465,6 +529,8 @@ export const resolveBattle = (
         loot,
         stolenItems,
         villageDestroyed,
+        trapsDestroyed: traps.trapsDestroyed,
+        rescuedUnits: traps.rescuedUnits,
       },
     },
     attacker,
@@ -495,6 +561,7 @@ export const resolveBattle = (
         villageId,
         target.villageId,
         ...playerDefenders.map((defender) => defender.villageId),
+        ...traps.affectedVillageIds,
         ...villageLoss.affectedVillageIds,
       ]),
     ],
@@ -503,6 +570,7 @@ export const resolveBattle = (
         originTileId,
         targetTileId,
         ...playerDefenders.map(({ homeTileId }) => homeTileId),
+        ...traps.affectedTileIds,
         ...villageLoss.affectedTileIds,
       ]),
     ],

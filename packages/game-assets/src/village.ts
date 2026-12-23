@@ -482,10 +482,35 @@ const villageSizeToVillageBuildingFieldsMap = new Map<
   ],
 ]);
 
+// Smaller villages can't afford a Trapper yet, and players build their own.
+const villageSizeToTrapperLevelMap = new Map<VillageSize | 'player', number>([
+  ['sm', 3],
+  ['md', 5],
+  ['lg', 8],
+  ['xl', 11],
+  ['2xl', 14],
+  ['3xl', 17],
+  ['4xl', 20],
+]);
+
+const TRAPPER_FIELD_ID = 37;
+
 const getVillageBuildingFields = (
   villageSize: VillageSize | 'player',
+  tribe: Tribe,
 ): BuildingField[] => {
-  return villageSizeToVillageBuildingFieldsMap.get(villageSize)!;
+  const buildingFields =
+    villageSizeToVillageBuildingFieldsMap.get(villageSize)!;
+  const trapperLevel = villageSizeToTrapperLevelMap.get(villageSize);
+
+  if (tribe !== 'gauls' || trapperLevel === undefined) {
+    return buildingFields;
+  }
+
+  return [
+    ...buildingFields.filter(({ field_id }) => field_id !== TRAPPER_FIELD_ID),
+    { field_id: TRAPPER_FIELD_ID, building_id: 'TRAPPER', level: trapperLevel },
+  ];
 };
 
 export const buildingFieldsFactory = (
@@ -497,7 +522,7 @@ export const buildingFieldsFactory = (
   const wallBuildingId = getWallBuildingId(tribe);
   const resourceBuildingsLevel = getResourceBuildingsLevel(villageSize);
   const rfc = getResourceFieldComposition(resourceFieldComposition);
-  const villageBuildingFields = getVillageBuildingFields(villageSize);
+  const villageBuildingFields = getVillageBuildingFields(villageSize, tribe);
 
   return [
     // Resource fields

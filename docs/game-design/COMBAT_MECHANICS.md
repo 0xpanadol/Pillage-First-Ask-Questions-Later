@@ -237,6 +237,25 @@ A building of level L drops to level N once the power that is left for it reache
 
 Constructions go on from the level that is left, so a level 11 upgrade of a building that drops from level 10 to 7 finishes at level 8. If the building is gone, its constructions are lost with it.
 
+## Traps
+
+Every cage in a Gaul village catches one attacker. Cages are produced in a Trapper, which has room for 10 of them at level 1 and for 400 at level 20.
+
+- Attackers are caught before the fight begins, and the proportions of the army are kept. Whoever is caught neither fights nor counts towards the size of the army. Heroes, rams and catapults can be caught as well.
+- Scouting parties slip through.
+- Prisoners don't fight for anyone and are still fed by their own village.
+
+There are four ways out of a cage:
+
+1. A victorious normal attack frees everyone caught in the same battle, and those rejoin the army. It also frees anyone else of the same player, no matter which of their villages they came from, and those walk home on their own. A quarter of them doesn't make it, rounded down for each unit, so a hero always survives. All cages that held them are destroyed. Raids can't free anyone.
+2. The owner of the cages releases them. They return home and the cages stay intact.
+3. The owner of the troops disbands them. They die, including the hero, and the cages stay intact.
+4. The village that holds them is lost. They return home.
+
+If a Trapper loses levels, only empty cages that no longer fit are lost. A Gaul who conquers a Gaul village keeps the Trapper along with the cages that are left. Prisoners whose own village is lost disappear.
+
+NPC villages of Gauls start with a Trapper that is filled with cages, except for the smallest ones.
+
 ## Capturing animals
 
 A hero with animal cages can capture the animals of an unoccupied oasis instead of fighting them. The player chooses between the two when sending the hero, and only a hero who travels without troops can capture anything.
@@ -275,7 +294,7 @@ When a village is conquered:
 - The rest of the army stays in the village as reinforcements. There's no loot, but the attacker gets the world items of the village.
 - Buildings and resource fields keep their levels. Buildings that the tribe of the new owner can't build are removed, and so is the wall if the tribes differ.
 - Oases stay with the village.
-- Loyalty starts at 0% and only grows with a Residence.
+- Loyalty starts at 0% and grows back over time. A Residence speeds it up.
 - Everything else goes the way of a destroyed village: troops, constructions, merchants and the hero of the previous owner.
 
 ## Occupying oases
@@ -311,7 +330,7 @@ A Hospital takes in 40% and an Asclepeion 60% of the infantry and cavalry lost b
 
 ## World items
 
-A hero who survives an attack or a raid takes the items of the target village with them if none of its defenders are left. Troops without a hero leave the items where they are.
+A hero who survives an attack or a raid takes the items of the target village with them if none of its defenders are left. Troops without a hero leave the items where they are, unless they conquer the village.
 
 ## Scouting
 

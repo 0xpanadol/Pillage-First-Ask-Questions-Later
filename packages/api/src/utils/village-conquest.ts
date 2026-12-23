@@ -14,6 +14,7 @@ import { lowerLoyalty } from './loyalty';
 import { occupyOasisForVillage } from './oasis';
 import { moveTroopWheatConsumption } from './reinforcements';
 import { updateResourceSiteResourcesAt } from './resource-site';
+import { changeTrapperCageAmount, getTrapperCageStats } from './trapper';
 import { addTroops } from './troops';
 import { getVillagePlayerId } from './village';
 import {
@@ -81,6 +82,8 @@ export const conquerVillage = (
     schema: villageBuildingFieldRowSchema,
   });
 
+  const { total: trapperCageAmount } = getTrapperCageStats(database, villageId);
+
   const playerId = getVillagePlayerId(database, originVillageId);
   const foundation = getVillageFoundation(database, tileId, playerId);
 
@@ -108,6 +111,11 @@ export const conquerVillage = (
     timestamp,
   };
   const conqueredVillageId = createVillage(database, conqueredVillage);
+
+  // Only Gauls know what to do with cages.
+  if (foundation.tribe === previousTribe) {
+    changeTrapperCageAmount(database, conqueredVillageId, trapperCageAmount);
+  }
 
   if (playerId === PLAYER_ID) {
     insertVillageQuests(database, conqueredVillageId, conqueredVillage, {

@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import {
+  createTestVillage,
   getTestVillage,
   prepareTestDatabase,
+  removeTestTroops,
 } from '@pillage-first/api/testing';
 import { silverItem } from '@pillage-first/game-assets/items';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
@@ -15,6 +17,7 @@ import { effectIdSchema } from '@pillage-first/types/models/effect';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
 import { villageSchema } from '@pillage-first/types/models/village';
 import { insertEvents } from '../../../utils/insert-events';
+import { trapTroops } from '../../../utils/trapper';
 import { resolveEvent } from '../../events/resolve-event';
 import {
   changeHeroAttributes,
@@ -504,6 +507,25 @@ describe('hero-controllers', () => {
     expect(hero.status).toStrictEqual({
       type: 'reinforcing',
       tileId: reinforcedVillage.tile_id,
+    });
+  });
+
+  test('getHero should return the tile an imprisoned hero is held on', async () => {
+    using database = await prepareTestDatabase();
+    const { tileId } = getTestVillage(database);
+    const captor = createTestVillage(database, 'Captor', { playerId: 2 });
+
+    removeTestTroops(database, tileId);
+    trapTroops(database, captor.id, tileId, { HERO: 1 });
+
+    const hero = getHero(
+      database,
+      createControllerArgs<'/me/hero'>({ context: { playerId } }),
+    );
+
+    expect(hero.status).toStrictEqual({
+      type: 'imprisoned',
+      tileId: captor.tileId,
     });
   });
 

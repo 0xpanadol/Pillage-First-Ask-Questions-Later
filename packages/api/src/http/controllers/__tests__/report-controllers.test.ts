@@ -1806,6 +1806,7 @@ describe('battle combat outcome reports', () => {
       'villages',
       'oasis',
       'trapper_cages',
+      'trapped_troops',
     ];
 
     const snapshotQueries = tables.map((table) => {

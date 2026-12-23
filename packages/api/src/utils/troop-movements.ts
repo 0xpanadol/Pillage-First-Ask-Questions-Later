@@ -92,7 +92,10 @@ export const sendTroopsHome = (
     originTileId,
     targetTileId,
     resolvesAt,
-  }: GameEvent<TroopMovementEventType>,
+  }: Pick<
+    GameEvent<TroopMovementEventType>,
+    'type' | 'villageId' | 'originTileId' | 'targetTileId' | 'resolvesAt'
+  >,
   troops: TroopAmounts,
   {
     loot,

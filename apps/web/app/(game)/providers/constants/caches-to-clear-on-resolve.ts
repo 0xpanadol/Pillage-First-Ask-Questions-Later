@@ -24,6 +24,7 @@ import {
   tilesCacheKey,
   tileTroopsCacheKey,
   tradeRoutesCacheKey,
+  trappedTroopsCacheKey,
   trapperCagesCacheKey,
   troopMovementsCacheKey,
   unitImprovementCacheKey,
@@ -70,9 +71,10 @@ const getBattleQueryKeys = ({
     [troopMovementsCacheKey],
     [oasisAnimalFinderCacheKey],
     ...getVillageUnitCountQueryKeys(affectedVillageIds),
-    ...affectedVillageIds.map((villageId) => [
-      woundedTroopsCacheKey,
-      villageId,
+    ...affectedVillageIds.flatMap((villageId) => [
+      [woundedTroopsCacheKey, villageId],
+      [trapperCagesCacheKey, villageId],
+      [trappedTroopsCacheKey, villageId],
     ]),
     ...affectedTileIds.flatMap((tileId) => [
       [tileTroopsCacheKey, tileId],
@@ -105,6 +107,12 @@ export const cachesToClearOnResolve: Handlers = {
       ...(buildingId === 'RESIDENCE'
         ? affectedTileIds.map((tileId) => [loyaltyCacheKey, tileId])
         : []),
+      ...(buildingId === 'TRAPPER'
+        ? affectedVillageIds.map((villageId) => [
+            trapperCagesCacheKey,
+            villageId,
+          ])
+        : []),
       ...affectedVillageIds.flatMap((villageId) => [
         [questsCacheKey, villageId],
         [collectableQuestCountCacheKey, villageId],
@@ -124,6 +132,12 @@ export const cachesToClearOnResolve: Handlers = {
       [effectsCacheKey],
       ...(buildingId === 'RESIDENCE'
         ? affectedTileIds.map((tileId) => [loyaltyCacheKey, tileId])
+        : []),
+      ...(buildingId === 'TRAPPER'
+        ? affectedVillageIds.map((villageId) => [
+            trapperCagesCacheKey,
+            villageId,
+          ])
         : []),
       ...affectedVillageIds.flatMap((villageId) => [
         [questsCacheKey, villageId],

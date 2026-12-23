@@ -22,6 +22,7 @@ import {
   type CombatEffects,
   calculateCombatLossRates,
   calculateSiegePower,
+  calculateTrapEscapeCasualties,
   calculateTroopStrength,
   canCatapultsHitBuilding,
   createCombatStatistics,
@@ -537,7 +538,8 @@ export const resolveCombat = (
   if (trapsDestroyed > 0) {
     for (const unit of resolvedAttacker.units) {
       unit.amountAfter +=
-        unit.amountImprisoned - Math.floor(unit.amountImprisoned / 4);
+        unit.amountImprisoned -
+        calculateTrapEscapeCasualties(unit.amountImprisoned);
       unit.amountImprisoned = 0;
     }
   }

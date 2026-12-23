@@ -29,6 +29,10 @@ const mapHeroStatus = (row: z.infer<typeof getHeroSchema>): Hero['status'] => {
     return { type: row.movement_type, endsAt: row.movement_ends_at };
   }
 
+  if (row.prison_tile_id !== null) {
+    return { type: 'imprisoned', tileId: row.prison_tile_id };
+  }
+
   if (row.stationed_tile_id === row.home_tile_id) {
     return { type: 'stationed', tileId: row.stationed_tile_id };
   }

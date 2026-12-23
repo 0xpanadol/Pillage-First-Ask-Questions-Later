@@ -12,6 +12,7 @@ import {
   resetHeroSelectableAttributesQuery,
   selectEquippedHeroItemQuery,
   selectHeroSpentAttributePointsQuery,
+  selectIsHeroImprisonedQuery,
   selectIsHeroTravellingQuery,
   updateHeroHealthQuery,
   upsertEquippedHeroItemQuery,
@@ -207,10 +208,20 @@ const heroItemEffects: Partial<Record<HeroItem['name'], HeroItemEffect>> = {
   LOYALTY_SEAL: breakLoyaltySeals,
 };
 
-const assertHeroIsNotTravelling = (
+const assertEquipmentCanBeChanged = (
   database: DbFacade,
   playerId: number,
 ): void => {
+  const isHeroImprisoned = database.selectValue({
+    sql: selectIsHeroImprisonedQuery,
+    bind: { $player_id: playerId },
+    schema: coercedBooleanSchema,
+  });
+
+  if (isHeroImprisoned) {
+    throw new Error('Equipment cannot be changed while hero is imprisoned');
+  }
+
   const isHeroTravelling = database.selectValue({
     sql: selectIsHeroTravellingQuery,
     bind: { $player_id: playerId },
@@ -240,7 +251,7 @@ export const equipItem = (
   itemId: HeroItem['id'],
   amount: number,
 ): void => {
-  assertHeroIsNotTravelling(database, playerId);
+  assertEquipmentCanBeChanged(database, playerId);
 
   const heroId = getHeroIdByPlayerId(database, playerId);
 
@@ -288,7 +299,7 @@ export const unequipItem = (
   playerId: number,
   slot: HeroLoadoutSlot,
 ): void => {
-  assertHeroIsNotTravelling(database, playerId);
+  assertEquipmentCanBeChanged(database, playerId);
 
   const heroId = getHeroIdByPlayerId(database, playerId);
   const equippedItem = getEquippedHeroItem(database, heroId, slot);

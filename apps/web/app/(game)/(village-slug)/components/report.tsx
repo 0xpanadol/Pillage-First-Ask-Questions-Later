@@ -471,6 +471,15 @@ const BattleInformationRow = ({
     );
   }
 
+  if (outcome.trapsDestroyed !== null && outcome.trapsDestroyed > 0) {
+    entries.set(
+      'traps-destroyed',
+      <>
+        {t('Traps destroyed')}: {formatNumber(outcome.trapsDestroyed)}
+      </>,
+    );
+  }
+
   if (outcome.rescuedUnits !== null && outcome.rescuedUnits.length > 0) {
     let totalFreed = 0;
     let totalDied = 0;

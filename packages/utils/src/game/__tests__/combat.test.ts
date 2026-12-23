@@ -7,6 +7,7 @@ import {
   calculateCombatStatistics,
   calculateLootableCarryCapacity,
   calculateSurvivingCarryCapacity,
+  calculateTrapEscapeCasualties,
   canAttackerSeeDefendingTroops,
   canCatapultsHitBuilding,
   distributeLoot,
@@ -15,6 +16,17 @@ import {
   getCatapultTargetCount,
   getEffectiveWallLevel,
 } from '../combat';
+
+describe(calculateTrapEscapeCasualties, () => {
+  test.each([
+    [1, 0],
+    [3, 0],
+    [4, 1],
+    [100, 25],
+  ])('%i freed troops lose %i', (amount, casualties) => {
+    expect(calculateTrapEscapeCasualties(amount)).toBe(casualties);
+  });
+});
 
 describe(getCatapultTargetBuildingIds, () => {
   test('offers no specific building below Rally Point level 5', () => {

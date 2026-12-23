@@ -57,6 +57,9 @@
     "./dtos/unit": {
       "default": "./src/dtos/unit.ts"
     },
+    "./dtos/trapper": {
+      "default": "./src/dtos/trapper.ts"
+    },
     "./dtos/loyalty": {
       "default": "./src/dtos/loyalty.ts"
     },

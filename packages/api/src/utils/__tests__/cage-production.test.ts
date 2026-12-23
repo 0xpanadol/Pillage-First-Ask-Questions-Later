@@ -61,7 +61,7 @@ const produced = (database: DbFacade, type: (typeof types)[number]) =>
   database.selectValue({
     sql:
       type === 'trapperCageProduction'
-        ? 'SELECT COUNT(*) FROM trapper_cages;'
+        ? 'SELECT COALESCE(SUM(amount), 0) FROM trapper_cages;'
         : `
           SELECT COALESCE(SUM(amount), 0)
           FROM hero_inventory
