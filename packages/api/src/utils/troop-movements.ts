@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
+import { getMountedArmySpeedBonus } from '@pillage-first/game-assets/utils/hero';
 import type {
   GameEvent,
   TroopMovementEventType,
 } from '@pillage-first/types/models/game-event';
 import { heroSchema } from '@pillage-first/types/models/hero';
+import { tribeSchema } from '@pillage-first/types/models/tribe';
 import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { calculateTravelDuration } from '@pillage-first/utils/game/troop-movement-duration';
@@ -62,6 +64,8 @@ const troopTravelDurationInputsRowSchema = z.strictObject({
   effects: apiEffectsJsonSchema,
   mapSize: numberSchema,
   heroSpeed: heroSchema.shape.stats.shape.speed,
+  isHeroMounted: coercedBooleanSchema,
+  heroTribe: tribeSchema,
 });
 
 export const getTravelDuration = (
@@ -73,18 +77,23 @@ export const getTravelDuration = (
   // Troops are as fast on their way home as they were when they left it.
   const isReturning = type === 'troopMovementReturn';
 
-  const { effects, mapSize, heroSpeed } = database.selectObject({
-    sql: selectTroopTravelDurationInputsQuery,
-    bind: { $village_id: villageId },
-    schema: troopTravelDurationInputsRowSchema,
-  })!;
+  const { effects, mapSize, heroSpeed, isHeroMounted, heroTribe } =
+    database.selectObject({
+      sql: selectTroopTravelDurationInputsQuery,
+      bind: { $village_id: villageId },
+      schema: troopTravelDurationInputsRowSchema,
+    })!;
+
   return calculateTravelDuration({
     targetTileId: isReturning ? originTileId : targetTileId,
     originTileId: isReturning ? targetTileId : originTileId,
     mapSize,
     troops,
     effects,
-    heroSpeed,
+    hero: {
+      speed: heroSpeed,
+      mountedArmySpeedBonus: getMountedArmySpeedBonus(heroTribe, isHeroMounted),
+    },
   });
 };
 

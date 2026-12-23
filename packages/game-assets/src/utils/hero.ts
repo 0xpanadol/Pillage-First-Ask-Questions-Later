@@ -29,6 +29,23 @@ const getHeroItemPowerModifier = (tribe: Tribe, { slot }: HeroItem): number => {
     : 1;
 };
 
+const GAUL_HORSE_SPEED_BONUS = 5;
+
+// Nobody rides like Gauls do.
+const getHeroItemSpeedBonus = (tribe: Tribe, { slot }: HeroItem): number => {
+  return tribe === 'gauls' && slot === 'horse' ? GAUL_HORSE_SPEED_BONUS : 0;
+};
+
+const HUN_MOUNTED_ARMY_SPEED_BONUS = 3;
+
+// Applies to everyone in the army of the hero, as long as all of them ride.
+export const getMountedArmySpeedBonus = (
+  tribe: Tribe,
+  isHeroMounted: boolean,
+): number => {
+  return tribe === 'huns' && isHeroMounted ? HUN_MOUNTED_ARMY_SPEED_BONUS : 0;
+};
+
 export const calculateHeroEquipmentBonuses = (
   tribe: Tribe,
   equippedItems: readonly HeroItem[],
@@ -42,6 +59,8 @@ export const calculateHeroEquipmentBonuses = (
   };
 
   for (const item of equippedItems) {
+    bonuses.speed += getHeroItemSpeedBonus(tribe, item);
+
     for (const { attribute, value } of item.heroBonus ?? []) {
       bonuses[attribute] +=
         attribute === 'power'

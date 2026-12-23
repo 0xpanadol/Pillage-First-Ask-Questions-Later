@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import {
   calculateHealthRegenerationInterval,
   getHeroHealthAt,
+  getMountedArmySpeedBonus,
 } from '@pillage-first/game-assets/utils/hero';
 import type {
   heroAuctionBuyListingDtoSchema,
@@ -64,6 +65,7 @@ export const mapHero = (row: z.infer<typeof getHeroSchema>): Hero => {
       damageReduction: row.damage_reduction,
       experienceModifier: row.experience_modifier,
       speed: row.speed,
+      mountedArmySpeedBonus: getMountedArmySpeedBonus(row.tribe, row.mounted),
       natarianAttackBonus: row.natarian_attack_bonus,
       attackBonus: row.attack_bonus,
       defenceBonus: row.defence_bonus,

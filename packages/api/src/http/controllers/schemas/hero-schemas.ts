@@ -35,6 +35,8 @@ export const getHeroSchema = z.strictObject({
   damage_reduction: heroSchema.shape.stats.shape.damageReduction,
   experience_modifier: heroSchema.shape.stats.shape.experienceModifier,
   speed: heroSchema.shape.stats.shape.speed,
+  tribe: tribeSchema,
+  mounted: coercedBooleanSchema,
   village_id: villageSchema.shape.id,
   natarian_attack_bonus: heroSchema.shape.stats.shape.natarianAttackBonus,
   resource_to_produce: heroResourceToProduceSchema,

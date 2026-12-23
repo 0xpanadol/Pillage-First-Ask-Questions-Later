@@ -92,7 +92,17 @@ export const selectTroopTravelDurationInputsQuery = `
   )
   ${effectJson} AS effects,
     (SELECT map_size FROM servers LIMIT 1) AS mapSize,
-    (SELECT speed FROM heroes LIMIT 1) AS heroSpeed
+    (SELECT speed FROM heroes LIMIT 1) AS heroSpeed,
+    EXISTS (
+      SELECT 1 FROM hero_equipped_items WHERE slot = 'horse'
+    ) AS isHeroMounted,
+    (
+      SELECT ti.tribe
+      FROM heroes h
+        JOIN players p ON p.id = h.player_id
+        JOIN tribe_ids ti ON ti.id = p.tribe_id
+      LIMIT 1
+    ) AS heroTribe
   FROM relevant_effects e
     ${effectAttributes};
 `;

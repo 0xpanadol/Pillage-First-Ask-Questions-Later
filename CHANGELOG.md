@@ -1,3 +1,13 @@
+## Version 0.4.115
+
+#### Dec 23, 2026
+
+- [Feature] Heroes of Gauls are now 5 fields per hour faster on a horse.
+- [Feature] Heroes of Huns now make the whole army 3 fields per hour faster, as long as they ride a horse and everyone
+  else is cavalry.
+- [UIUXImprovement] The attributes of your hero now tell you what the special ability of your tribe is.
+- [UIUXImprovement] Tribes now come with a short description when you create a new game world.
+
 ## Version 0.4.114
 
 #### Dec 23, 2026

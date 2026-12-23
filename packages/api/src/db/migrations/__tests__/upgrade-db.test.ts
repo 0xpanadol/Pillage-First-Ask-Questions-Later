@@ -408,4 +408,35 @@ describe(upgradeDb, () => {
       'RESIDENCE:7',
     ]);
   });
+
+  test.each([
+    ['gauls', true, 13 + 5],
+    ['gauls', false, 6],
+    ['huns', true, 13],
+  ] as const)(
+    '0.4.115 updates the speed of a hero of %s, on a horse: %s',
+    async (tribe, isMounted, expectedSpeed) => {
+      using database = await prepareTestDatabase();
+
+      setTestPlayerTribe(database, tribe);
+      if (isMounted) {
+        database.execMulti({
+          sql: `
+            INSERT INTO hero_equipped_items (hero_id, slot, item_id)
+            SELECT id, 'horse', 1011 FROM heroes;
+            UPDATE heroes SET speed = 13;
+          `,
+        });
+      }
+
+      upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.114'));
+
+      expect(
+        database.selectValue({
+          sql: 'SELECT speed FROM heroes;',
+          schema: z.number(),
+        }),
+      ).toBe(expectedSpeed);
+    },
+  );
 });

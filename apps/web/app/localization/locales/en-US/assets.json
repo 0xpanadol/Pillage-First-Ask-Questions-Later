@@ -978,17 +978,17 @@
     "COMMON_HORSE": {
       "NAME": "Common horse",
       "NAME_other": "Common horses",
-      "DESCRIPTION": "Increases hero speed by 7."
+      "DESCRIPTION": "Increases hero speed by 7, or by 12 if they are a Gaul."
     },
     "UNCOMMON_HORSE": {
       "NAME": "Uncommon horse",
       "NAME_other": "Uncommon horses",
-      "DESCRIPTION": "Increases hero speed by 9."
+      "DESCRIPTION": "Increases hero speed by 9, or by 14 if they are a Gaul."
     },
     "RARE_HORSE": {
       "NAME": "Rare horse",
       "NAME_other": "Rare horses",
-      "DESCRIPTION": "Increases hero speed by 11."
+      "DESCRIPTION": "Increases hero speed by 11, or by 16 if they are a Gaul."
     },
     "HEALING_POTION": {
       "NAME": "Healing potion",

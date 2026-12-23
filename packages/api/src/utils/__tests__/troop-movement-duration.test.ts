@@ -26,7 +26,7 @@ describe(calculateTravelDuration, () => {
     // LEGIONNAIRE speed is 6
     troops: baseTroop,
     effects: [] satisfies Effect[],
-    heroSpeed: 7,
+    hero: { speed: 7, mountedArmySpeedBonus: 0 },
   };
 
   test('should calculate duration correctly for distance <= 20 with no bonuses', () => {
@@ -117,7 +117,7 @@ describe(calculateTravelDuration, () => {
     const duration = calculateTravelDuration({
       ...defaultArgs,
       troops: { HERO: 1 },
-      heroSpeed: 10,
+      hero: { speed: 10, mountedArmySpeedBonus: 0 },
     });
 
     expect(duration).toBe(3_600_000);

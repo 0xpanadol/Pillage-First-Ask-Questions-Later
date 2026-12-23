@@ -1,5 +1,6 @@
 import { getUnitDefinition } from '@pillage-first/game-assets/utils/units';
 import type { Effect } from '@pillage-first/types/models/effect';
+import type { Hero } from '@pillage-first/types/models/hero';
 import type { Tile } from '@pillage-first/types/models/tile';
 import {
   type TroopAmounts,
@@ -9,35 +10,50 @@ import { tileIdToCoordinates } from '../map';
 import { calculateDistanceBetweenPoints } from '../math';
 import { calculateComputedEffect } from './calculate-computed-effect';
 
+type TravellingHero = Pick<Hero['stats'], 'speed' | 'mountedArmySpeedBonus'>;
+
 type CalculateTravelDurationArgs = {
   originTileId: Tile['id'];
   targetTileId: Tile['id'];
   mapSize: number;
   troops: TroopAmounts;
   effects: Effect[];
-  heroSpeed: number;
+  hero: TravellingHero;
+};
+
+// Tiles/h
+const calculateArmySpeed = (
+  troops: TroopAmounts,
+  hero: TravellingHero,
+): number => {
+  let speedOfSlowestUnit = Number.POSITIVE_INFINITY;
+  let isHeroPresent = false;
+  let isEveryoneMounted = true;
+
+  for (const [unitId] of troopEntries(troops)) {
+    if (unitId === 'HERO') {
+      isHeroPresent = true;
+      speedOfSlowestUnit = Math.min(speedOfSlowestUnit, hero.speed);
+      continue;
+    }
+
+    const { unitSpeed, category } = getUnitDefinition(unitId);
+    speedOfSlowestUnit = Math.min(speedOfSlowestUnit, unitSpeed);
+    isEveryoneMounted &&= category === 'cavalry';
+  }
+
+  return isHeroPresent && isEveryoneMounted
+    ? speedOfSlowestUnit + hero.mountedArmySpeedBonus
+    : speedOfSlowestUnit;
 };
 
 export const calculateTravelDuration = (args: CalculateTravelDurationArgs) => {
-  const { originTileId, targetTileId, mapSize, troops, effects, heroSpeed } =
-    args;
+  const { originTileId, targetTileId, mapSize, troops, effects, hero } = args;
 
   const distance = calculateDistanceBetweenPoints(
     tileIdToCoordinates(originTileId, mapSize),
     tileIdToCoordinates(targetTileId, mapSize),
   );
-
-  const unitSpeeds = troopEntries(troops).map(([unitId]) => {
-    if (unitId === 'HERO') {
-      return heroSpeed;
-    }
-
-    const { unitSpeed } = getUnitDefinition(unitId);
-    return unitSpeed;
-  });
-
-  // Tiles/h
-  const speedOfSlowestUnit = Math.min(...unitSpeeds);
 
   const { total: unitSpeedBonus } = calculateComputedEffect(
     'unitSpeed',
@@ -45,7 +61,7 @@ export const calculateTravelDuration = (args: CalculateTravelDurationArgs) => {
     originTileId,
   );
 
-  const computedSpeed = speedOfSlowestUnit * unitSpeedBonus;
+  const computedSpeed = calculateArmySpeed(troops, hero) * unitSpeedBonus;
 
   // There's a separate effect that applies for distances over 20 fields
   if (distance <= 20) {

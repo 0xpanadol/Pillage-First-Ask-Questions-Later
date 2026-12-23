@@ -1260,6 +1260,27 @@ export const upgradeDb = (
     });
   });
 
+  migrate('0.4.115', (db) => {
+    db.transaction((tx) => {
+      // Gauls are 5 fields per hour faster on a horse from now on.
+      tx.exec({
+        sql: `
+          UPDATE heroes
+          SET speed = speed + 5
+          WHERE
+            id IN (SELECT hero_id FROM hero_equipped_items WHERE slot = 'horse')
+            AND player_id IN (
+              SELECT p.id
+              FROM
+                players p
+                  JOIN tribe_ids ti ON ti.id = p.tribe_id
+              WHERE ti.tribe = 'gauls'
+            );
+        `,
+      });
+    });
+  });
+
   // If all migrations passed, bump it to current version
   if (databaseVersion !== targetDatabaseVersion) {
     database.exec({

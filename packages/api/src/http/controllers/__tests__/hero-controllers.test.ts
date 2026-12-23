@@ -66,6 +66,26 @@ describe('hero-controllers', () => {
     expect(hero.status).toStrictEqual({ type: 'adventure', endsAt: 3000 });
   });
 
+  test('getHero reports what a mounted hero does for an army of Huns', async () => {
+    using database = await prepareTestDatabase();
+    const getMountedArmySpeedBonus = () => {
+      return getHero(
+        database,
+        createControllerArgs<'/me/hero'>({ context: { playerId } }),
+      ).stats.mountedArmySpeedBonus;
+    };
+
+    setTestPlayerTribe(database, 'huns');
+
+    expect(getMountedArmySpeedBonus()).toBe(0);
+
+    database.exec({
+      sql: "INSERT INTO hero_equipped_items (hero_id, slot, item_id) SELECT id, 'horse', 1011 FROM heroes;",
+    });
+
+    expect(getMountedArmySpeedBonus()).toBe(3);
+  });
+
   test('getHero reports adventure status during the return trip', async () => {
     using database = await prepareTestDatabase();
 

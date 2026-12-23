@@ -58,6 +58,11 @@ export const getHero = createController('/me/hero', {
           h.damage_reduction,
           h.experience_modifier,
           h.speed,
+          ti.tribe,
+          EXISTS (
+            SELECT 1 FROM hero_equipped_items
+            WHERE hero_id = h.id AND slot = 'horse'
+          ) AS mounted,
           h.village_id,
           home.tile_id AS home_tile_id,
           h.natarian_attack_bonus,
@@ -97,6 +102,8 @@ export const getHero = createController('/me/hero', {
           heroes h
             CROSS JOIN servers
             JOIN villages home ON home.id = h.village_id
+            JOIN players p ON p.id = h.player_id
+            JOIN tribe_ids ti ON ti.id = p.tribe_id
             JOIN
             hero_selectable_attributes hsa ON h.id = hsa.hero_id
             LEFT JOIN events e ON e.id = (

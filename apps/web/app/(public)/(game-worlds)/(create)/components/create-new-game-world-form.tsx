@@ -16,6 +16,7 @@ import {
 import { editableGameplaySettingsSchema } from '@pillage-first/types/models/gameplay-settings';
 import { playableTribeSchema } from '@pillage-first/types/models/tribe';
 import { env } from '@pillage-first/utils/env';
+import { WikiArticleLink } from 'app/(game)/components/wiki-article-link';
 import { useBrowserStorageQuota } from 'app/(public)/(game-worlds)/(create)/hooks/use-browser-storage-quota';
 import type {
   CreateNewGameWorldWorkerPayload,
@@ -46,6 +47,7 @@ import {
 } from 'app/components/ui/select';
 import { Switch } from 'app/components/ui/switch';
 import { useNpcAggressionOptions } from 'app/hooks/use-npc-aggression-options';
+import { useTribeOptions } from 'app/hooks/use-tribe-options';
 import { pushGameWorldCreated } from 'app/instrumentation/product-events';
 import { reportError } from 'app/instrumentation/report-error';
 import { invalidateQueries } from 'app/utils/react-query';
@@ -102,6 +104,7 @@ export const CreateNewGameWorldForm = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const npcAggressionOptions = useNpcAggressionOptions();
+  const tribeOptions = useTribeOptions();
   const { createGameWorld, deleteGameWorldData } = useGameWorldActions();
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(-1);
   const {
@@ -219,6 +222,7 @@ export const CreateNewGameWorldForm = () => {
   });
 
   const npcAggression = form.watch('gameplaySettings.npcAggression');
+  const tribe = form.watch('playerConfiguration.tribe');
 
   const onSubmit = async ({
     gameplaySettings,
@@ -433,14 +437,24 @@ export const CreateNewGameWorldForm = () => {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="romans">Romans</SelectItem>
-                            <SelectItem value="gauls">Gauls</SelectItem>
-                            <SelectItem value="teutons">Teutons</SelectItem>
-                            <SelectItem value="huns">Huns</SelectItem>
-                            <SelectItem value="egyptians">Egyptians</SelectItem>
-                            <SelectItem value="spartans">Spartans</SelectItem>
+                            {tribeOptions.map(({ value, label }) => (
+                              <SelectItem
+                                key={value}
+                                value={value}
+                              >
+                                {label}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
+                        <FormDescription>
+                          {
+                            tribeOptions.find(({ value }) => value === tribe)
+                              ?.description
+                          }{' '}
+                          You can't change this later.
+                        </FormDescription>
+                        <WikiArticleLink to="/wiki/tribes" />
                         <FormMessage />
                       </FormItem>
                     )}

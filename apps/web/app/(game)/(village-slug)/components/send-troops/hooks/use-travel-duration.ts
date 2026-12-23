@@ -14,7 +14,11 @@ export const useTravelDuration = (
 ): number => {
   const { currentVillage } = useCurrentVillage();
   const { effects } = useEffects();
-  const { hero } = useHero();
+  const {
+    hero: {
+      stats: { speed, mountedArmySpeedBonus },
+    },
+  } = useHero();
   const { mapSize } = useServer();
 
   const resolvedOriginTileId = originTileId ?? currentVillage.tileId;
@@ -26,11 +30,12 @@ export const useTravelDuration = (
       mapSize,
       troops: getSelectedTroopAmounts(units),
       effects,
-      heroSpeed: hero.stats.speed,
+      hero: { speed, mountedArmySpeedBonus },
     });
   }, [
     target.tileId,
-    hero.stats.speed,
+    speed,
+    mountedArmySpeedBonus,
     mapSize,
     resolvedOriginTileId,
     units,

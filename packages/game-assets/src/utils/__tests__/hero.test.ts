@@ -8,6 +8,7 @@ import {
   calculateHeroLevelExperience,
   calculateHeroRevivalCost,
   calculateHeroRevivalTime,
+  getMountedArmySpeedBonus,
 } from '../hero';
 
 describe(calculateHeroEquipmentBonuses, () => {
@@ -31,6 +32,27 @@ describe(calculateHeroEquipmentBonuses, () => {
     expect(calculateHeroEquipmentBonuses('spartans', equippedItems).power).toBe(
       1.5 * 450 + 450,
     );
+  });
+
+  test.each([
+    ['gauls', 'COMMON_HORSE', 7 + 5],
+    ['gauls', 'RARE_HORSE', 11 + 5],
+    ['gauls', 'COMMON_BOOTS', 3],
+    ['huns', 'COMMON_HORSE', 7],
+  ] as const)('a hero of %s with %s is %i faster', (tribe, name, speed) => {
+    const item = items.find((item) => item.name === name)!;
+
+    expect(calculateHeroEquipmentBonuses(tribe, [item]).speed).toBe(speed);
+  });
+});
+
+describe(getMountedArmySpeedBonus, () => {
+  test.each([
+    ['huns', true, 3],
+    ['huns', false, 0],
+    ['gauls', true, 0],
+  ] as const)('%s, on a horse: %s', (tribe, isHeroMounted, bonus) => {
+    expect(getMountedArmySpeedBonus(tribe, isHeroMounted)).toBe(bonus);
   });
 });
 

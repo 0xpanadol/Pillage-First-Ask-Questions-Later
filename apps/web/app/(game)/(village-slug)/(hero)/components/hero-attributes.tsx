@@ -14,6 +14,7 @@ import type {
   HeroResourceToProduce,
 } from '@pillage-first/types/models/hero';
 import { HeroRevival } from 'app/(game)/(village-slug)/(hero)/components/hero-revival';
+import { HeroSpecialAbility } from 'app/(game)/(village-slug)/(hero)/components/hero-special-ability';
 import { HeroStat } from 'app/(game)/(village-slug)/(hero)/components/hero-stat';
 import {
   allocateHeroAttributePoints,
@@ -286,6 +287,7 @@ export const HeroAttributes = () => {
         </div>
       </SectionContent>
       {!isHeroAlive && <HeroRevival />}
+      <HeroSpecialAbility />
       {isHeroAlive && (
         <>
           <SectionContent>

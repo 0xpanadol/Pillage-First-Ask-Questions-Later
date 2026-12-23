@@ -16,7 +16,7 @@ import { calculateTravelDuration } from '../troop-movement-duration';
 const origin: Village['coordinates'] = { x: 0, y: 0 };
 const mapSize = 100;
 const originTileId = coordinatesToTileId(origin, mapSize);
-const heroSpeed = 7;
+const hero = { speed: 7, mountedArmySpeedBonus: 0 };
 
 describe(calculateTravelDuration, () => {
   test('uses the slowest unit speed when multiple troops are sent (<= 20 tiles, no effects)', () => {
@@ -54,7 +54,7 @@ describe(calculateTravelDuration, () => {
       mapSize,
       troops,
       effects,
-      heroSpeed,
+      hero,
     });
 
     expect(ms).toBeCloseTo(expectedMs, 6);
@@ -81,7 +81,7 @@ describe(calculateTravelDuration, () => {
       mapSize,
       troops,
       effects,
-      heroSpeed,
+      hero,
     });
 
     expect(ms).toBeCloseTo(expectedMs, 6);
@@ -115,7 +115,7 @@ describe(calculateTravelDuration, () => {
       mapSize,
       troops,
       effects,
-      heroSpeed,
+      hero,
     });
 
     expect(ms).toBeCloseTo(expectedMs, 6);
@@ -135,7 +135,7 @@ describe(calculateTravelDuration, () => {
       mapSize,
       troops: { [unit.id]: 1 },
       effects: [effect],
-      heroSpeed,
+      hero,
     });
 
     const { unitSpeed } = getUnitDefinition(unit.id);
@@ -154,7 +154,7 @@ describe(calculateTravelDuration, () => {
       mapSize,
       troops: { HERO: 1 },
       effects: [],
-      heroSpeed: 10,
+      hero: { ...hero, speed: 10 },
     });
 
     expect(ms).toBeCloseTo(expectedMs, 6);
@@ -170,9 +170,40 @@ describe(calculateTravelDuration, () => {
       mapSize,
       troops: { LEGIONNAIRE: 1, HERO: 1 },
       effects: [],
-      heroSpeed: 4,
+      hero: { ...hero, speed: 4 },
     });
 
     expect(ms).toBeCloseTo(expectedMs, 6);
+  });
+
+  describe('with a hero who makes mounted armies faster', () => {
+    const calculateDuration = (troops: TroopAmounts) => {
+      return calculateTravelDuration({
+        originTileId,
+        targetTileId: coordinatesToTileId({ x: 10, y: 0 }, mapSize),
+        mapSize,
+        troops,
+        effects: [],
+        hero: { speed: 13, mountedArmySpeedBonus: 3 },
+      });
+    };
+
+    test.each([
+      ['a hero alone', { HERO: 1 }, 13 + 3],
+      ['cavalry that is slower', { HERO: 1, PALADIN: 5 }, 10 + 3],
+      ['cavalry that is faster', { HERO: 1, HUN_SCOUT: 5 }, 13 + 3],
+      ['infantry', { HERO: 1, STEPPE_RIDER: 5, MERCENARY: 1 }, 6],
+      ['siege engines', { HERO: 1, STEPPE_RIDER: 5, HUN_RAM: 1 }, 4],
+      ['administrators', { HERO: 1, STEPPE_RIDER: 5, HUN_CHIEF: 1 }, 5],
+      ['cavalry without the hero', { STEPPE_RIDER: 5 }, 16],
+    ] satisfies [string, TroopAmounts, number][])(
+      '%s',
+      (_name, troops, speed) => {
+        expect(calculateDuration(troops)).toBeCloseTo(
+          (10 / speed) * 3_600_000,
+          6,
+        );
+      },
+    );
   });
 });

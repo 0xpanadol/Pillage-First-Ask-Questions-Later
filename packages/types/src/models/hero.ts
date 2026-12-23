@@ -37,6 +37,7 @@ export const heroSchema = z.strictObject({
     damageReduction: z.number(),
     experienceModifier: z.number(),
     speed: z.number(),
+    mountedArmySpeedBonus: z.number(),
     natarianAttackBonus: z.number(),
     attackBonus: z.number(),
     defenceBonus: z.number(),
