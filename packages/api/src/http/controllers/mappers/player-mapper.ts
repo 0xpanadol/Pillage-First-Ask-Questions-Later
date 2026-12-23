@@ -97,6 +97,7 @@ const mapSentReinforcement = (
   return {
     canRelocate: row.can_relocate === 1,
     targetType: row.target_type,
+    horseDrinkingTroughLevel: row.horse_drinking_trough_level ?? 0,
     village: mapPlayerVillage({ ...row, id: row.village_id }),
     troops: [mapVillageTroop(row)],
   };

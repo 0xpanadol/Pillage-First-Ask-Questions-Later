@@ -28,6 +28,32 @@ describe(calculateTotalUnitWheatConsumption, () => {
     expect(calculateTotalUnitWheatConsumption(troops)).toBe(4);
   });
 
+  test.each([
+    { level: 9, upkeep: 9 },
+    { level: 10, upkeep: 8 },
+    { level: 15, upkeep: 7 },
+    { level: 20, upkeep: 6 },
+  ])(
+    'lowers it to $upkeep with a Horse Drinking Trough of level $level',
+    ({ level, upkeep }) => {
+      expect(
+        calculateTotalUnitWheatConsumption(
+          { ROMAN_SCOUT: 1, EQUITES_IMPERATORIS: 1, EQUITES_CAESARIS: 1 },
+          level,
+        ),
+      ).toBe(upkeep);
+    },
+  );
+
+  test('ignores the Horse Drinking Trough for everyone else', () => {
+    expect(
+      calculateTotalUnitWheatConsumption(
+        { LEGIONNAIRE: 1, ROMAN_CATAPULT: 1, WILD_BOAR: 1 },
+        20,
+      ),
+    ).toBe(7);
+  });
+
   test('includes hero wheat consumption', () => {
     expect(
       calculateTotalUnitWheatConsumption([

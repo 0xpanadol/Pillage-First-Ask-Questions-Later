@@ -1,6 +1,5 @@
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import { relocateHero } from '../../../utils/hero';
-import { moveTroopWheatConsumption } from '../../../utils/reinforcements';
 import { insertMovementReport } from '../../../utils/report';
 import {
   getFriendlyMovementTarget,
@@ -8,6 +7,7 @@ import {
   getTravelDuration,
   turnBackTroops,
 } from '../../../utils/troop-movements';
+import { moveTroopWheatConsumption } from '../../../utils/troop-upkeep';
 import { addTroops, dispatchTroops } from '../../../utils/troops';
 import { defineEventResolver, type Resolver } from '../resolver';
 

@@ -19,6 +19,7 @@ import {
   calculateUnitUpgradeCostForLevel,
   calculateUnitUpgradeDurationForLevel,
   getUnitDefinition,
+  getUnitWheatUpkeep,
 } from '@pillage-first/game-assets/utils/units';
 import type {
   Building,
@@ -39,6 +40,7 @@ import { Resources } from 'app/(game)/(village-slug)/components/resources';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
 import { useResourceAvailability } from 'app/(game)/(village-slug)/hooks/current-village/use-has-enough-resources';
 import { useHasEnoughStorageCapacity } from 'app/(game)/(village-slug)/hooks/current-village/use-has-enough-storage-capacity';
+import { useHorseDrinkingTroughLevel } from 'app/(game)/(village-slug)/hooks/current-village/use-horse-drinking-trough-level';
 import { useComputedEffect } from 'app/(game)/(village-slug)/hooks/use-computed-effect';
 import { useCreateEvent } from 'app/(game)/(village-slug)/hooks/use-create-event';
 import { useDeveloperSettings } from 'app/(game)/(village-slug)/hooks/use-developer-settings';
@@ -290,6 +292,7 @@ export const UnitAttributes = () => {
   const { unitId } = use(UnitCardContext);
   const { t } = useTranslation();
   const { unitLevel, unitVirtualLevel } = useUnitImprovementLevel(unitId);
+  const horseDrinkingTroughLevel = useHorseDrinkingTroughLevel();
 
   const unit = getUnitDefinition(unitId);
 
@@ -308,7 +311,7 @@ export const UnitAttributes = () => {
   > = {
     unitSpeed: unit.unitSpeed,
     unitCarryCapacity: unit.unitCarryCapacity,
-    unitWheatConsumption: unit.unitWheatConsumption,
+    unitWheatConsumption: getUnitWheatUpkeep(unit, horseDrinkingTroughLevel),
   };
 
   return (
@@ -777,7 +780,8 @@ export const UnitRecruitment = () => {
   const currentResources = use(CurrentVillageLiveResourcesSnapshotContext);
   const { buildingId, durationEffect } = troopTrainingConfig!;
   const unit = getUnitDefinition(unitId);
-  const { baseRecruitmentDuration, unitWheatConsumption } = unit;
+  const { baseRecruitmentDuration } = unit;
+  const horseDrinkingTroughLevel = useHorseDrinkingTroughLevel();
   const { total } = useComputedEffect(durationEffect);
   const { createEvent: createTroopTrainingEvent } =
     useCreateEvent('troopTraining');
@@ -855,7 +859,7 @@ export const UnitRecruitment = () => {
             subIcon="negativeChange"
             type="unitWheatConsumption"
           />
-          {unitWheatConsumption * amount}
+          {getUnitWheatUpkeep(unit, horseDrinkingTroughLevel) * amount}
         </div>
       </div>
       <form

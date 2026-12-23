@@ -34,7 +34,7 @@
       "NAME": "Equites Imperatoris",
       "NAME_other": "Equites Imperatoris",
       "DESCRIPTION": "The Equites Imperatoris are the standard Roman cavalry. They balance speed and strength, making them versatile in both raids and battles.",
-      "USAGE": "The Equites Imperatoris is the standard Roman cavalry unit. Faster than any other Roman military unit and with a high carrying capacity, it makes a good raider. However, it consumes a lot of wheat, which can be mitigated by building a Horse Drinking Pool. It is not the best defender, as its defense against cavalry is moderate."
+      "USAGE": "The Equites Imperatoris is the standard Roman cavalry unit. Faster than any other Roman military unit and with a high carrying capacity, it makes a good raider. However, it consumes a lot of wheat, which can be mitigated by building a Horse Drinking Trough. It is not the best defender, as its defense against cavalry is moderate."
     },
     "EQUITES_CAESARIS": {
       "NAME": "Equites Caesaris",
@@ -696,7 +696,7 @@
     "HORSE_DRINKING_TROUGH": {
       "NAME": "Horse Drinking Trough",
       "NAME_other": "Horse Drinking Troughs",
-      "DESCRIPTION": "The Horse Drinking Trough cares for the well-being of your horses and therefore increases the speed of their training. The Horse Drinking Trough can only be built by Romans."
+      "DESCRIPTION": "The Horse Drinking Trough cares for the well-being of your horses and therefore increases the speed of their training. Once it is large enough, your cavalry also needs less wheat. The Horse Drinking Trough can only be built by Romans."
     },
     "MAIN_BUILDING": {
       "NAME": "Main Building",

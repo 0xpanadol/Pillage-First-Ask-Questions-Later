@@ -1,82 +1,9 @@
-import { calculateTotalUnitWheatConsumption } from '@pillage-first/game-assets/utils/troops';
 import type { Troop, TroopAmounts } from '@pillage-first/types/models/troop';
 import { nullableVillageIdSchema } from '@pillage-first/types/models/village';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import type { CreateEvents } from '../http/events/resolver';
-import { updateWheatProductionByTroopsAndTileIdEffectQuery } from '../queries/effect-queries';
 import { selectVillageIdByTileIdQuery } from '../queries/village-queries';
-import { updateResourceSiteResourcesAt } from './resource-site';
 import { addTroops, assertTroopsAvailable, removeTroops } from './troops';
-
-const adjustTroopWheatConsumption = (
-  database: DbFacade,
-  tileId: number,
-  amount: number,
-  timestamp: number,
-) => {
-  updateResourceSiteResourcesAt(database, tileId, timestamp);
-
-  database.exec({
-    sql: updateWheatProductionByTroopsAndTileIdEffectQuery,
-    bind: {
-      $tile_id: tileId,
-      $increase_amount: amount,
-    },
-  });
-};
-
-export const moveTroopWheatConsumption = (
-  database: DbFacade,
-  troops: TroopAmounts,
-  sourceTileId: number,
-  targetTileId: number,
-  timestamp: number,
-) => {
-  const troopsConsumption = calculateTotalUnitWheatConsumption(troops);
-
-  adjustTroopWheatConsumption(
-    database,
-    sourceTileId,
-    -troopsConsumption,
-    timestamp,
-  );
-  adjustTroopWheatConsumption(
-    database,
-    targetTileId,
-    troopsConsumption,
-    timestamp,
-  );
-};
-
-export const removeTroopWheatConsumption = (
-  database: DbFacade,
-  troops: TroopAmounts,
-  tileId: number,
-  timestamp: number,
-) => {
-  const troopsConsumption = calculateTotalUnitWheatConsumption(troops);
-
-  // Animals and heroes don't consume any wheat.
-  if (troopsConsumption === 0) {
-    return;
-  }
-
-  adjustTroopWheatConsumption(database, tileId, -troopsConsumption, timestamp);
-};
-
-export const addTroopWheatConsumption = (
-  database: DbFacade,
-  troops: TroopAmounts,
-  tileId: number,
-  timestamp: number,
-) => {
-  adjustTroopWheatConsumption(
-    database,
-    tileId,
-    calculateTotalUnitWheatConsumption(troops),
-    timestamp,
-  );
-};
 
 export const moveStationedTroops = (
   database: DbFacade,

@@ -29,6 +29,7 @@ import {
   SectionContent,
 } from 'app/(game)/(village-slug)/components/building-layout';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { useHorseDrinkingTroughLevel } from 'app/(game)/(village-slug)/hooks/current-village/use-horse-drinking-trough-level';
 import { useEffects } from 'app/(game)/(village-slug)/hooks/use-effects';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
 import { useVillageTroops } from 'app/(game)/(village-slug)/hooks/use-village-troops';
@@ -271,6 +272,7 @@ const applyUnitWheatConsumptionModifierToTroopEffects = (
 const getReinforcementConsumption = (
   troops: StationedTroopLike[],
   currentVillageTileId: number,
+  horseDrinkingTroughLevel: number,
   unitWheatConsumptionModifier: number,
 ): number => {
   const reinforcements = troops.filter(({ tileId, sourceTileId }) => {
@@ -279,7 +281,10 @@ const getReinforcementConsumption = (
     );
   });
 
-  const total = calculateTotalUnitWheatConsumption(reinforcements);
+  const total = calculateTotalUnitWheatConsumption(
+    reinforcements,
+    horseDrinkingTroughLevel,
+  );
 
   return applyUnitWheatConsumptionModifier(total, unitWheatConsumptionModifier);
 };
@@ -287,6 +292,7 @@ const getReinforcementConsumption = (
 const getOasisConsumption = (
   sentReinforcements: {
     targetType: 'village' | 'oasis';
+    horseDrinkingTroughLevel: number;
     troops: TroopLike[];
   }[],
   unitWheatConsumptionModifier: number,
@@ -298,7 +304,10 @@ const getOasisConsumption = (
       continue;
     }
 
-    total += calculateTotalUnitWheatConsumption(sentReinforcement.troops);
+    total += calculateTotalUnitWheatConsumption(
+      sentReinforcement.troops,
+      sentReinforcement.horseDrinkingTroughLevel,
+    );
   }
 
   return applyUnitWheatConsumptionModifier(total, unitWheatConsumptionModifier);
@@ -355,10 +364,12 @@ const WheatConsumptionBreakdown = ({
   const { t } = useTranslation();
   const { currentVillage } = useCurrentVillage();
   const { villageTroops, sentReinforcements } = useVillageTroops();
+  const horseDrinkingTroughLevel = useHorseDrinkingTroughLevel();
 
   const reinforcementConsumption = getReinforcementConsumption(
     villageTroops,
     currentVillage.tileId,
+    horseDrinkingTroughLevel,
     unitWheatConsumptionModifier,
   );
 

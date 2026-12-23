@@ -1,3 +1,15 @@
+## Version 0.4.109
+
+#### Dec 23, 2026
+
+- [Feature] The Horse Drinking Trough now lowers the wheat consumption of Roman cavalry. Equites Legati need one wheat less
+  per hour from level 10, Equites Imperatoris from level 15 and Equites Caesaris from level 20. Troughs you've already
+  built work right away.
+- [UIUXImprovement] The game no longer warns you about unfinished buildings, because there aren't any left.
+- [BugFix] Long building names no longer run into the information button on phones.
+- [BugFix] The first 13 levels of the Horse Drinking Trough now speed up training by one percent more, so its first level
+  is finally useful.
+
 ## Version 0.4.108
 
 #### Dec 23, 2026

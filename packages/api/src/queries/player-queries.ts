@@ -1,3 +1,5 @@
+import { getHorseDrinkingTroughLevelSql } from './village-queries';
+
 export const selectPlayerByIdQuery = `
   SELECT
     p.id,
@@ -284,7 +286,9 @@ export const selectSentReinforcementsByTileQuery = `
     tr.source_tile_id,
     source_tt.type AS source_tile_type,
     CASE WHEN source_v.player_id = v.player_id
-      THEN 1 ELSE 0 END AS can_relocate
+      THEN 1 ELSE 0 END AS can_relocate,
+    -- Troops in an oasis are fed from home.
+    ${getHorseDrinkingTroughLevelSql('COALESCE(v.id, source_v.id)')} AS horse_drinking_trough_level
   FROM
     troops tr
       LEFT JOIN villages source_v ON source_v.tile_id = tr.source_tile_id

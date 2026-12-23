@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { prepareTestDatabase } from '@pillage-first/api/testing';
+import {
+  prepareTestDatabase,
+  setTestBuildingLevel,
+  setTestIdleTroops,
+} from '@pillage-first/api/testing';
 import {
   BEGINNERS_PROTECTION_DURATION,
   NPC_ACTIVITY_MAX_INTERVAL,
@@ -8,8 +12,14 @@ import {
 } from '@pillage-first/game-assets/npc';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { encodeAppVersionToDatabaseUserVersion } from '@pillage-first/utils/version';
-import { raid, setupVillages } from '../../../utils/__tests__/battle-helpers';
+import {
+  getTroopUpkeep,
+  raid,
+  setTroopUpkeep,
+  setupVillages,
+} from '../../../utils/__tests__/battle-helpers';
 import { getEvents } from '../../../utils/__tests__/npc-helpers';
+import { createBuildingPlaceholder } from '../../../utils/buildings';
 import { getGameplaySettings } from '../../../utils/gameplay-settings';
 import { occupyOasisForVillage } from '../../../utils/oasis';
 import { insertScoutingReport } from '../../../utils/report';
@@ -325,5 +335,38 @@ describe(upgradeDb, () => {
     upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.107'));
 
     expect(getTableState(database, 'farm_list_tiles')).toEqual(expectedState);
+  });
+
+  test('0.4.109 makes existing horse drinking troughs work as intended', async () => {
+    using database = await prepareTestDatabase();
+    const { player } = setupVillages(database);
+    const fieldId = 25;
+
+    createBuildingPlaceholder(
+      database,
+      player.id,
+      fieldId,
+      'HORSE_DRINKING_TROUGH',
+    );
+    setTestBuildingLevel(
+      database,
+      player.id,
+      'HORSE_DRINKING_TROUGH',
+      10,
+      fieldId,
+    );
+    setTestIdleTroops(database, 'ROMAN_SCOUT', 50, player.tileId);
+    setTroopUpkeep(database, player.tileId, 100);
+
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.108'));
+
+    expect(getTroopUpkeep(database, player.tileId)).toBe(50);
+    expect(
+      database.selectValues({
+        sql: 'SELECT value FROM effects WHERE tile_id = $tile_id AND source_specifier = $field_id;',
+        bind: { $tile_id: player.tileId, $field_id: fieldId },
+        schema: z.number(),
+      }),
+    ).toStrictEqual([0.9, 0.9]);
   });
 });

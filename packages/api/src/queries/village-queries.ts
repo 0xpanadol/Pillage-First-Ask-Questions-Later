@@ -207,6 +207,16 @@ export const selectVillageBuildingLevelQuery = `
     AND bf.level > 0;
 `;
 
+export const getHorseDrinkingTroughLevelSql = (villageId: string) => `(
+  SELECT MAX(bf.level)
+  FROM
+    building_fields bf
+      CROSS JOIN building_ids bi ON bi.id = bf.building_id
+  WHERE
+    bf.village_id = ${villageId}
+    AND bi.building = 'HORSE_DRINKING_TROUGH'
+)`;
+
 export const dropRearrangeSourceFieldsTableQuery = `
   DROP TABLE IF EXISTS temp_rearrange_source_fields;
 `;

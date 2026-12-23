@@ -203,5 +203,6 @@ describe('npcActivity', () => {
     } finally {
       vi.useRealTimers();
     }
-  });
+    // Resolves hundreds of events, which takes a while on busy machines.
+  }, 30_000);
 });

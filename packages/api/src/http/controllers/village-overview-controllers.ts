@@ -17,7 +17,7 @@ import { mapTroopMovementStatsRowToDto } from './mappers/troop-movement-mapper';
 import {
   mapVillageConstruction,
   mapVillageTraining,
-  mapVillageTroopCount,
+  mapVillageTroops,
 } from './mappers/village-overview-mapper';
 import { getVillagesByPlayerSchema } from './schemas/player-schemas';
 import { getVillageTroopMovementStatsRowSchema } from './schemas/troop-movement-schemas';
@@ -99,7 +99,7 @@ export const getPlayerVillagesOverview = createController(
       troopMovements: troopMovements
         .filter(({ movement_type }) => movement_type !== 'adventure')
         .map(mapTroopMovementStatsRowToDto),
-      troops: (troops.get(village.id) ?? []).map(mapVillageTroopCount),
+      ...mapVillageTroops(troops.get(village.id) ?? []),
       culturePointsProduction: calculateVillageCulturePointsProduction(
         database,
         village.id,

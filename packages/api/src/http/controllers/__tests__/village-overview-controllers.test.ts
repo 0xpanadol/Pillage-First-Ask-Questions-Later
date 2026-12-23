@@ -23,8 +23,10 @@ import { villageOverviewDtoSchema } from '@pillage-first/types/dtos/village';
 import type { Building } from '@pillage-first/types/models/building';
 import type { UnitId } from '@pillage-first/types/models/unit';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
+import { getUnoccupiedOasisTileId } from '../../../utils/__tests__/battle-helpers';
 import { calculateVillageCulturePointsProduction } from '../../../utils/culture-points';
 import { insertEvents } from '../../../utils/insert-events';
+import { addTroops } from '../../../utils/troops';
 import { getVillageUnitCount } from '../player-controllers';
 import { getVillageStorage } from '../storage-controllers';
 import { getPlayerVillagesOverview } from '../village-overview-controllers';
@@ -300,6 +302,26 @@ describe('villages overview endpoint', () => {
     expect(getVillageOverview(database, second.id).troops).toStrictEqual([
       { unitId: 'PHALANX', atHome: 7, inTransit: 0, stationedAway: 0 },
     ]);
+  });
+
+  test('knows how much wheat troops eat wherever they are', async () => {
+    using database = await prepareTestDatabase();
+    using _clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    const { first, second } = setupVillages(database);
+    const oasisTileId = getUnoccupiedOasisTileId(database);
+
+    setTestBuildingLevel(database, first.id, 'HORSE_DRINKING_TROUGH', 10);
+    addTroops(database, first.tileId, first.tileId, { ROMAN_SCOUT: 100 });
+    addTroops(database, oasisTileId, first.tileId, { ROMAN_SCOUT: 10 });
+    addTroops(database, second.tileId, first.tileId, { ROMAN_SCOUT: 1 });
+
+    expect(getVillageOverview(database, first.id)).toMatchObject({
+      troops: [
+        { unitId: 'ROMAN_SCOUT', atHome: 100, inTransit: 0, stationedAway: 11 },
+      ],
+      // Nobody waters the horse in the second village.
+      troopWheatConsumption: { home: 100, away: 12 },
+    });
   });
 
   test('warns about incoming attacks, but neither about scouts nor adventures', async () => {

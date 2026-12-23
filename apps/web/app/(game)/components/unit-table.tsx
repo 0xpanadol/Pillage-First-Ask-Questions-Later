@@ -8,7 +8,6 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { calculateTotalUnitWheatConsumption } from '@pillage-first/game-assets/utils/troops';
 import {
   getUnitsByTribe,
   getUnitsByTribeWithHero,
@@ -389,15 +388,13 @@ export const UnitTableScoutedLoot = ({ loot }: UnitTableScoutedLootProps) => {
 };
 
 type UnitTableWheatConsumptionProps = {
-  troops: TroopLike[];
+  wheatConsumption: number;
 };
 
 export const UnitTableWheatConsumption = ({
-  troops,
+  wheatConsumption,
 }: UnitTableWheatConsumptionProps) => {
   const { t } = useTranslation();
-
-  const totalWheatConsumption = calculateTotalUnitWheatConsumption(troops);
 
   return (
     <tfoot className="border-t dark:border-border">
@@ -406,12 +403,12 @@ export const UnitTableWheatConsumption = ({
           <Text className="text-sm font-medium">{t('Upkeep')}</Text>
         </td>
         <td
-          colSpan={troops.length}
+          colSpan={100}
           className="p-2"
         >
           <div className="flex justify-end items-center gap-2">
             <span className="text-sm font-medium">
-              {formatNumber(totalWheatConsumption)}
+              {formatNumber(wheatConsumption)}
             </span>
             <Icon
               className="size-4"

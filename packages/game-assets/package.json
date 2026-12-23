@@ -99,6 +99,9 @@
     "./utils/units": {
       "default": "./src/utils/units.ts"
     },
+    "./utils/horse-drinking-trough": {
+      "default": "./src/utils/horse-drinking-trough.ts"
+    },
     "./utils/hunters-lodge": {
       "default": "./src/utils/hunters-lodge.ts"
     },

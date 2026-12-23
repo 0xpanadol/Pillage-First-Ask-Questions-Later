@@ -12,9 +12,9 @@ import type { OffensiveMovement } from './combat';
 import { updatePlayerCulturePointsAt } from './culture-points';
 import { lowerLoyalty } from './loyalty';
 import { occupyOasisForVillage } from './oasis';
-import { moveTroopWheatConsumption } from './reinforcements';
 import { updateResourceSiteResourcesAt } from './resource-site';
 import { changeTrapperCageAmount, getTrapperCageStats } from './trapper';
+import { moveTroopWheatConsumption } from './troop-upkeep';
 import { addTroops } from './troops';
 import { getVillagePlayerId } from './village';
 import {

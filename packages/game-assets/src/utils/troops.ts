@@ -14,21 +14,17 @@ import {
 
 export const calculateTotalUnitWheatConsumption = (
   troops: TroopLike[] | TroopAmounts,
+  horseDrinkingTroughLevel = 0,
 ) => {
+  const entries = Array.isArray(troops)
+    ? troops.map(({ unitId, amount }) => [unitId, amount] as const)
+    : troopEntries(troops);
   let totalWheatConsumption = 0;
 
-  if (!Array.isArray(troops)) {
-    for (const [unitId, amount] of troopEntries(troops)) {
-      totalWheatConsumption +=
-        getUnitWheatUpkeep(getUnitDefinition(unitId)) * amount;
-    }
-
-    return totalWheatConsumption;
-  }
-
-  for (const { unitId, amount } of troops) {
+  for (const [unitId, amount] of entries) {
     totalWheatConsumption +=
-      getUnitWheatUpkeep(getUnitDefinition(unitId)) * amount;
+      getUnitWheatUpkeep(getUnitDefinition(unitId), horseDrinkingTroughLevel) *
+      amount;
   }
 
   return totalWheatConsumption;

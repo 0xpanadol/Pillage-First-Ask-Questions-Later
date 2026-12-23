@@ -1,6 +1,9 @@
 import { describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { prepareTestDatabase } from '@pillage-first/api/testing';
+import {
+  prepareTestDatabase,
+  setTestBuildingLevel,
+} from '@pillage-first/api/testing';
 import { PLAYER_ID } from '@pillage-first/game-assets/player';
 import {
   createGatherersHutGatheringTripEventMock,
@@ -869,7 +872,7 @@ describe('player-controllers', () => {
       schema: tileIdSchema,
     })!;
 
-    database.selectValue({
+    const targetVillageId = database.selectValue({
       sql: `
         INSERT INTO villages (name, slug, tile_id, player_id)
         VALUES ($name, $slug, $tile_id, $player_id)
@@ -883,6 +886,20 @@ describe('player-controllers', () => {
       },
       schema: villageSchema.shape.id,
     })!;
+
+    // Troops are fed by the village they're in.
+    setTestBuildingLevel(
+      database,
+      sourceVillage.id,
+      'HORSE_DRINKING_TROUGH',
+      20,
+    );
+    setTestBuildingLevel(
+      database,
+      targetVillageId,
+      'HORSE_DRINKING_TROUGH',
+      15,
+    );
 
     database.exec({
       sql: `
@@ -906,6 +923,7 @@ describe('player-controllers', () => {
 
     expect(result).toHaveLength(1);
     expect(result[0].village.tileId).toBe(targetTileId);
+    expect(result[0].horseDrinkingTroughLevel).toBe(15);
     expect(result[0].canRelocate).toBe(true);
     expect(result[0].troops.every((troop) => troop.canRelocate)).toBe(true);
 

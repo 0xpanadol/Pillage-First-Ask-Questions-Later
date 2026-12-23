@@ -7,7 +7,6 @@ import {
   BuildingCard,
   BuildingCost,
   BuildingOverview,
-  BuildingUnfinishedNotice,
 } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-card';
 import { Bookmark } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/bookmark';
 import { BuildingFieldContext } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/providers/building-field-context';
@@ -188,6 +187,14 @@ const BreweryCelebration = lazyWithRetry(async () => ({
     .BreweryCelebration,
 }));
 
+const HorseDrinkingTroughCavalryUpkeep = lazyWithRetry(async () => ({
+  default: (
+    await import(
+      './building-tabs/horse-drinking-trough/horse-drinking-trough-cavalry-upkeep'
+    )
+  ).HorseDrinkingTroughCavalryUpkeep,
+}));
+
 const UnitTraining = lazyWithRetry(async () => ({
   default: (
     await import('./building-tabs/unit-production-buildings/unit-training')
@@ -289,6 +296,10 @@ const buildingDetailsTabMap = new Map<
   ['COMMAND_CENTER', residenceTabs],
   ['HEROS_MANSION', new Map([['oasis', HerosMansionOasis]])],
   ['BREWERY', new Map([['celebration', BreweryCelebration]])],
+  [
+    'HORSE_DRINKING_TROUGH',
+    new Map([['cavalry-upkeep', HorseDrinkingTroughCavalryUpkeep]]),
+  ],
   ['BARRACKS', unitTrainingTabs],
   ['GREAT_BARRACKS', unitTrainingTabs],
   ['STABLE', unitTrainingTabs],
@@ -318,6 +329,7 @@ const buildingDetailsTabMap = new Map<
 // t('oasis')
 // t('celebration')
 // t('celebrations')
+// t('cavalry-upkeep')
 // t('relations')
 // t('train')
 // t('animal-cages')
@@ -363,7 +375,10 @@ export const BuildingDetails = () => {
           )}
         </Text>
       </InformationPopover>
-      <Text as="h1">
+      <Text
+        as="h1"
+        className="pr-12"
+      >
         {t(`BUILDINGS.${buildingId}.NAME`)} -{' '}
         {t('level {{level}}', { level: actualLevel })}
       </Text>
@@ -392,7 +407,6 @@ export const BuildingDetails = () => {
                 <Bookmark tab="default" />
                 <BuildingCard buildingId={buildingId}>
                   <BuildingOverview />
-                  <BuildingUnfinishedNotice />
                   <BuildingBenefits />
                   <BuildingCost />
                   <BuildingActions />

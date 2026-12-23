@@ -19,13 +19,13 @@ import {
 } from '../queries/village-removal-queries';
 import { relocateHero } from './hero';
 import { abandonOasisOfVillage } from './oasis';
+import { returnStationedTroops } from './reinforcements';
+import { addResourceSiteResourcesAt } from './resource-site';
+import { releasePrisoners, removeCaptivesOfVillage } from './trapper';
 import {
   moveTroopWheatConsumption,
   removeTroopWheatConsumption,
-  returnStationedTroops,
-} from './reinforcements';
-import { addResourceSiteResourcesAt } from './resource-site';
-import { releasePrisoners, removeCaptivesOfVillage } from './trapper';
+} from './troop-upkeep';
 import { addTroops } from './troops';
 import { getVillageTileId } from './village';
 import { coercedBooleanSchema } from './zod/primitive-schemas';

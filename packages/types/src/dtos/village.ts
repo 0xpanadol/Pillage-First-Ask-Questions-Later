@@ -116,6 +116,7 @@ export const villageOverviewDtoSchema = z.strictObject({
   training: z.array(villageTrainingDtoSchema),
   troopMovements: z.array(troopMovementStatsItemDtoSchema),
   troops: z.array(villageTroopCountDtoSchema),
+  troopWheatConsumption: z.strictObject({ home: z.int(), away: z.int() }),
   culturePointsProduction: z.number(),
   celebration: celebrationSchema.nullable(),
 });

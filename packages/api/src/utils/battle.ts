@@ -37,7 +37,6 @@ import { getHeroIdByPlayerId, updateHeroAfterBattle } from './hero';
 import { reactToHostileAct } from './npc-reactions';
 import { scheduleNpcRecovery } from './npc-recovery';
 import { scheduleOasisRepopulation } from './oasis';
-import { removeTroopWheatConsumption } from './reinforcements';
 import { insertBattleReport } from './report';
 import { addResourceSiteResourcesAt } from './resource-site';
 import { applySiegeResults, getVillageSiege } from './siege';
@@ -47,6 +46,7 @@ import {
   trapTroops,
 } from './trapper';
 import { sendTroopsHome } from './troop-movements';
+import { removeTroopWheatConsumption } from './troop-upkeep';
 import { addWoundedTroops, removeTroops } from './troops';
 import { conquerVillage } from './village-conquest';
 import { destroyVillage, isVillageDestroyed } from './village-destruction';

@@ -11,6 +11,7 @@ import {
   nullableVillageIdSchema,
   villageSchema,
 } from '@pillage-first/types/models/village';
+import { nullableBuildingLevelSchema } from '../../../utils/zod/building-schemas';
 import { numberSchema } from '../../../utils/zod/primitive-schemas';
 
 export const getVillagesByPlayerSchema = z.strictObject({
@@ -64,6 +65,7 @@ export const getSentReinforcementsByTileSchema = z.strictObject({
   can_relocate: z.union([z.literal(0), z.literal(1)]),
   village_id: villageSchema.shape.id,
   target_type: z.enum(['village', 'oasis']),
+  horse_drinking_trough_level: nullableBuildingLevelSchema,
   tile_id: villageSchema.shape.tileId,
   coordinates_x: villageSchema.shape.coordinates.shape.x,
   coordinates_y: villageSchema.shape.coordinates.shape.y,

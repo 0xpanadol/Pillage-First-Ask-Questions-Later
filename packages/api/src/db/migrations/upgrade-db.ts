@@ -13,6 +13,7 @@ import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { encodeAppVersionToDatabaseUserVersion } from '@pillage-first/utils/version';
 import { insertNpcOasisProductionBonusesQuery } from '../../queries/oasis-queries';
 import { completeGatheredResourceQuestsQuery } from '../../queries/quest-queries';
+import { applyHorseDrinkingTroughLevelChange } from '../../utils/troop-upkeep';
 import { numberSchema } from '../../utils/zod/primitive-schemas';
 import createEffectsIndexes from '../indexes/effects-indexes.sql?raw';
 import createTrappedTroopsIndexes from '../indexes/trapped-troops-indexes.sql?raw';
@@ -1189,6 +1190,50 @@ export const upgradeDb = (
       });
 
       setupGlobalWriteTriggers(tx);
+    });
+  });
+
+  migrate('0.4.109', (db) => {
+    db.transaction((tx) => {
+      const horseDrinkingTroughs = tx.selectObjects({
+        sql: `
+          SELECT v.tile_id AS tileId, bf.level
+          FROM
+            building_fields bf
+              JOIN building_ids bi ON bi.id = bf.building_id
+              JOIN villages v ON v.id = bf.village_id
+          WHERE bi.building = 'HORSE_DRINKING_TROUGH';
+        `,
+        schema: z.strictObject({ tileId: numberSchema, level: numberSchema }),
+      });
+
+      for (const { tileId, level } of horseDrinkingTroughs) {
+        applyHorseDrinkingTroughLevelChange(tx, tileId, 0, level);
+      }
+
+      // The first 13 levels used to be a percent weaker than they should be.
+      tx.exec({
+        sql: `
+          UPDATE effects
+          SET value = (100 - bf.level) / 100.0
+          FROM
+            building_fields bf
+              JOIN building_ids bi ON bi.id = bf.building_id
+              JOIN villages v ON v.id = bf.village_id
+          WHERE
+            bi.building = 'HORSE_DRINKING_TROUGH'
+            AND effects.tile_id = v.tile_id
+            AND effects.source_specifier = bf.field_id
+            AND effects.source_id = (
+              SELECT id FROM effect_source_ids WHERE source = 'building'
+            )
+            AND effects.effect_id IN (
+              SELECT id
+              FROM effect_ids
+              WHERE effect IN ('stableTrainingDuration', 'greatStableTrainingDuration')
+            );
+        `,
+      });
     });
   });
 

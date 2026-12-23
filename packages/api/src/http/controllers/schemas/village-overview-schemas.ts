@@ -5,6 +5,7 @@ import {
   villageTroopCountDtoSchema,
 } from '@pillage-first/types/dtos/village';
 import { positiveVillageIdSchema } from '@pillage-first/types/models/village';
+import { nullableBuildingLevelSchema } from '../../../utils/zod/building-schemas';
 
 export const villageConstructionRowSchema = z.strictObject({
   village_id: positiveVillageIdSchema,
@@ -27,4 +28,5 @@ export const villageTroopCountRowSchema = z.strictObject({
   at_home: villageTroopCountDtoSchema.shape.atHome,
   in_transit: villageTroopCountDtoSchema.shape.inTransit,
   stationed_away: villageTroopCountDtoSchema.shape.stationedAway,
+  horse_drinking_trough_level: nullableBuildingLevelSchema,
 });

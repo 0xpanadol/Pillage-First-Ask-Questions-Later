@@ -1,7 +1,6 @@
 import {
   calculateUnitTrainingCost,
   getUnitDefinition,
-  getUnitWheatUpkeep,
 } from '@pillage-first/game-assets/utils/units';
 import { baseEventDtoSchema } from '@pillage-first/types/dtos/event';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
@@ -14,10 +13,7 @@ import {
   isHealingTroopTrainingBuilding,
   isHospital,
 } from '@pillage-first/utils/guards/building';
-import {
-  selectAllRelevantEffectsByIdQuery,
-  updateWheatProductionByTroopsAndTileIdEffectQuery,
-} from '../../../queries/effect-queries';
+import { selectAllRelevantEffectsByIdQuery } from '../../../queries/effect-queries';
 import { selectIsUnitResearchedQuery } from '../../../queries/unit-research-queries';
 import {
   selectTribeByVillageId,
@@ -25,7 +21,7 @@ import {
 } from '../../../queries/village-queries';
 import { getVillageBuildingLevel } from '../../../utils/buildings';
 import { assessQueuedTroopCountQuestCompletion } from '../../../utils/quests';
-import { updateResourceSiteResourcesAt } from '../../../utils/resource-site';
+import { addTroopWheatConsumption } from '../../../utils/troop-upkeep';
 import {
   getWoundedTroopAmountAt,
   materializeWoundedTroopsAt,
@@ -48,8 +44,6 @@ const resolveTroopTraining: Resolver<GameEvent<'troopTraining'>> = (
   const { unitId, villageId } = event;
   const { resolvesAt } = event;
   const tileId = getVillageTileId(database, villageId);
-
-  updateResourceSiteResourcesAt(database, tileId, resolvesAt);
 
   database.exec({
     sql: `
@@ -77,15 +71,7 @@ const resolveTroopTraining: Resolver<GameEvent<'troopTraining'>> = (
     },
   });
 
-  const upkeep = getUnitWheatUpkeep(getUnitDefinition(unitId));
-
-  database.exec({
-    sql: updateWheatProductionByTroopsAndTileIdEffectQuery,
-    bind: {
-      $increase_amount: upkeep,
-      $tile_id: tileId,
-    },
-  });
+  addTroopWheatConsumption(database, { [unitId]: 1 }, tileId, resolvesAt);
 
   return {
     affectedVillageIds: [villageId],

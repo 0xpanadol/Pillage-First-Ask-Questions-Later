@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { getTroopAmountAt } from '../village-troops';
+import {
+  getTroopAmountAt,
+  getTroopWheatConsumptionAt,
+} from '../village-troops';
 
 describe(getTroopAmountAt, () => {
   test.each([
@@ -15,6 +18,21 @@ describe(getTroopAmountAt, () => {
           location,
         ),
       ).toBe(amount);
+    },
+  );
+});
+
+describe(getTroopWheatConsumptionAt, () => {
+  test.each([
+    { location: 'all', wheatConsumption: 110 },
+    { location: 'home', wheatConsumption: 100 },
+    { location: 'away', wheatConsumption: 10 },
+  ] as const)(
+    'returns $wheatConsumption wheat for "$location"',
+    ({ location, wheatConsumption }) => {
+      expect(
+        getTroopWheatConsumptionAt({ home: 100, away: 10 }, location),
+      ).toBe(wheatConsumption);
     },
   );
 });

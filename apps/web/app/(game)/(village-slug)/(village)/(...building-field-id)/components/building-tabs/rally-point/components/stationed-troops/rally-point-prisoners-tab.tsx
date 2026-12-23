@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { sortTroops } from '@pillage-first/game-assets/utils/troops';
+import {
+  calculateTotalUnitWheatConsumption,
+  sortTroops,
+} from '@pillage-first/game-assets/utils/troops';
 import type { TrappedTroopsDto } from '@pillage-first/types/dtos/trapper';
 import {
   Section,
   SectionContent,
 } from 'app/(game)/(village-slug)/components/building-layout';
+import { useHorseDrinkingTroughLevel } from 'app/(game)/(village-slug)/hooks/current-village/use-horse-drinking-trough-level';
 import { useTrappedTroops } from 'app/(game)/(village-slug)/hooks/use-trapped-troops';
 import { InformationPopover } from 'app/(game)/components/information-popover';
 import {
@@ -35,6 +39,8 @@ const TrappedTroopsTable = ({
   isUpkeepVisible = false,
 }: TrappedTroopsTableProps) => {
   const { t } = useTranslation();
+  // Prisoners are fed from home.
+  const horseDrinkingTroughLevel = useHorseDrinkingTroughLevel();
   const sortedTroops = sortTroops(tribe, troops);
 
   return (
@@ -56,7 +62,14 @@ const TrappedTroopsTable = ({
         label={t('Troops')}
         troops={sortedTroops}
       />
-      {isUpkeepVisible && <UnitTableWheatConsumption troops={sortedTroops} />}
+      {isUpkeepVisible && (
+        <UnitTableWheatConsumption
+          wheatConsumption={calculateTotalUnitWheatConsumption(
+            sortedTroops,
+            horseDrinkingTroughLevel,
+          )}
+        />
+      )}
     </UnitTable>
   );
 };

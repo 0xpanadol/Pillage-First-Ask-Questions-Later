@@ -12,7 +12,6 @@ import {
   BuildingCost,
   BuildingOverview,
   BuildingRequirements,
-  BuildingUnfinishedNotice,
 } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-card';
 import { BuildingFieldContext } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/providers/building-field-context';
 import {
@@ -156,7 +155,6 @@ const BuildingConstructionList = ({
               }
             >
               <BuildingOverview />
-              <BuildingUnfinishedNotice />
               <BuildingBenefits />
               <BuildingCost />
               <BuildingRequirements />

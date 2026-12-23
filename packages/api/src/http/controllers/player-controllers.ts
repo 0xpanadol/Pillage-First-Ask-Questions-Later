@@ -33,10 +33,10 @@ import { createEvents } from '../../utils/create-event';
 import { relocateHero } from '../../utils/hero';
 import {
   moveStationedTroops,
-  moveTroopWheatConsumption,
   removeStationedTroops,
   returnStationedTroops,
 } from '../../utils/reinforcements';
+import { moveTroopWheatConsumption } from '../../utils/troop-upkeep';
 import { materializeWoundedTroopsAt } from '../../utils/troops';
 import { createController } from '../controller';
 import {

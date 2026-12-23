@@ -44,6 +44,7 @@ import { updatePlayerCulturePointsAt } from './culture-points';
 import { materializeLoyaltyAt } from './loyalty';
 import { updateOasisEffectsForVillage } from './oasis';
 import { updateResourceSiteResourcesAt } from './resource-site';
+import { applyHorseDrinkingTroughLevelChange } from './troop-upkeep';
 import {
   demolishBuilding,
   getVillagePlayerId,
@@ -629,6 +630,10 @@ export const applyBuildingLevelChange = (
     returnArtifactOfDamagedTreasury(database, villageId, level, resolvesAt);
   }
 
+  if (buildingId === 'HORSE_DRINKING_TROUGH') {
+    applyHorseDrinkingTroughLevelChange(database, tileId, previousLevel, level);
+  }
+
   const hasCapacityEffects = effects.some(({ effectId }) => {
     return effectId === 'warehouseCapacity' || effectId === 'granaryCapacity';
   });
@@ -692,6 +697,10 @@ export const destroyBuilding = (
 
   if (buildingId === 'TREASURY') {
     returnArtifactOfDamagedTreasury(database, villageId, 0, resolvesAt);
+  }
+
+  if (buildingId === 'HORSE_DRINKING_TROUGH') {
+    applyHorseDrinkingTroughLevelChange(database, tileId, previousLevel, 0);
   }
 
   // Resources that no longer fit are lost.

@@ -7,6 +7,7 @@ import { VillageLink } from 'app/(game)/(village-slug)/(villages)/components/vil
 import { useVillagesOverview } from 'app/(game)/(village-slug)/(villages)/hooks/use-villages-overview';
 import {
   getTroopAmountAt,
+  getTroopWheatConsumptionAt,
   type TroopLocation,
 } from 'app/(game)/(village-slug)/(villages)/utils/village-troops';
 import {
@@ -64,6 +65,15 @@ export const VillagesTroops = () => {
 
   const totalTroops = getTroops(villages);
 
+  let totalWheatConsumption = 0;
+
+  for (const { troopWheatConsumption } of villages) {
+    totalWheatConsumption += getTroopWheatConsumptionAt(
+      troopWheatConsumption,
+      location,
+    );
+  }
+
   return (
     <Section>
       <SectionContent>
@@ -116,7 +126,7 @@ export const VillagesTroops = () => {
               troops={totalTroops}
             />
           )}
-          <UnitTableWheatConsumption troops={totalTroops} />
+          <UnitTableWheatConsumption wheatConsumption={totalWheatConsumption} />
         </UnitTable>
       </SectionContent>
     </Section>

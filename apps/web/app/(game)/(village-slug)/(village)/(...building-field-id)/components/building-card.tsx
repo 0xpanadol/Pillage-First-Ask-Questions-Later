@@ -68,13 +68,6 @@ type BuildingCardProps = {
   shouldAllowUnmetRequirementsForScheduledConstruction?: boolean;
 };
 
-const unfinishedBuildings = new Set<Building['id']>([
-  'HORSE_DRINKING_TROUGH',
-  'EMBASSY',
-  'COMMAND_CENTER',
-  'MARKETPLACE',
-]);
-
 export const BuildingCard = ({
   buildingId,
   buildingInstanceNumber,
@@ -199,23 +192,6 @@ export const BuildingCost = () => {
         </span>
       </div>
     </section>
-  );
-};
-
-export const BuildingUnfinishedNotice = () => {
-  const { t } = useTranslation();
-  const { buildingId } = use(BuildingCardContext);
-
-  if (!unfinishedBuildings.has(buildingId)) {
-    return null;
-  }
-
-  return (
-    <Alert variant="warning">
-      {t(
-        'Building is not fully implemented, some functionality may be missing.',
-      )}
-    </Alert>
   );
 };
 

@@ -1,4 +1,5 @@
 import { isTroopOwnerOfEvent, troopCarryingEventTypes } from './player-queries';
+import { getHorseDrinkingTroughLevelSql } from './village-queries';
 
 export const selectPlayerConstructionsQuery = `
   SELECT village_id, building_id, level, ends_at
@@ -57,9 +58,11 @@ export const selectPlayerTroopCountsQuery = `
   WITH player_villages AS (
     SELECT id, tile_id FROM villages WHERE player_id = $player_id
   ),
-  troop_groups (village_id, unit_id, at_home, in_transit, stationed_away) AS (
+  troop_groups (village_id, feeding_village_id, unit_id, at_home, in_transit, stationed_away) AS (
     SELECT
       v.id,
+      -- Troops in an oasis are fed from home.
+      COALESCE(host.id, v.id),
       ui.unit,
       IIF(t.tile_id = v.tile_id, t.amount, 0),
       0,
@@ -68,14 +71,15 @@ export const selectPlayerTroopCountsQuery = `
       troops t
         JOIN player_villages v ON v.tile_id = t.source_tile_id
         JOIN unit_ids ui ON ui.id = t.unit_id
+        LEFT JOIN villages host ON host.tile_id = t.tile_id
     UNION ALL
-    SELECT v.id, ui.unit, 0, 0, tt.amount
+    SELECT v.id, v.id, ui.unit, 0, 0, tt.amount
     FROM
       trapped_troops tt
         JOIN player_villages v ON v.tile_id = tt.source_tile_id
         JOIN unit_ids ui ON ui.id = tt.unit_id
     UNION ALL
-    SELECT v.id, carried.key, 0, carried.value, 0
+    SELECT v.id, v.id, carried.key, 0, carried.value, 0
     FROM
       events e
         JOIN player_villages v ON ${isTroopOwnerOfEvent}
@@ -88,8 +92,9 @@ export const selectPlayerTroopCountsQuery = `
     unit_id,
     SUM(at_home) AS at_home,
     SUM(in_transit) AS in_transit,
-    SUM(stationed_away) AS stationed_away
+    SUM(stationed_away) AS stationed_away,
+    ${getHorseDrinkingTroughLevelSql('feeding_village_id')} AS horse_drinking_trough_level
   FROM
     troop_groups
-  GROUP BY village_id, unit_id;
+  GROUP BY village_id, unit_id, feeding_village_id;
 `;

@@ -23,12 +23,10 @@ import {
 } from './marketplace';
 import { getHomeTroops, isDefensiveUnit, pickTroops } from './npc-army';
 import { getNpcNeighbours, type NpcNeighbour } from './npc-neighbours';
-import {
-  moveTroopWheatConsumption,
-  returnStationedTroops,
-} from './reinforcements';
+import { returnStationedTroops } from './reinforcements';
 import { calculateResourceSiteResourcesAt } from './resource-site';
 import { calculateMovementDuration } from './troop-movements';
+import { moveTroopWheatConsumption } from './troop-upkeep';
 import { allyToRecallRowSchema, type PlayerVillage } from './zod/npc-schemas';
 
 const highestGiftChance = Math.max(

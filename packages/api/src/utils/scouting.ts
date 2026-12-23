@@ -21,10 +21,10 @@ import {
 } from './combat';
 import { reactToHostileAct } from './npc-reactions';
 import { scheduleNpcRecovery } from './npc-recovery';
-import { removeTroopWheatConsumption } from './reinforcements';
 import { insertScoutingReport } from './report';
 import { calculateResourceSiteResourcesAt } from './resource-site';
 import { sendTroopsHome } from './troop-movements';
+import { removeTroopWheatConsumption } from './troop-upkeep';
 import { getWorldItemOnTile } from './world-items';
 import {
   type BattleTargetRow,

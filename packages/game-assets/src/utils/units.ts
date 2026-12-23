@@ -18,6 +18,7 @@ import {
   teutonUnits,
   unitsMap,
 } from '../units';
+import { calculateHorseDrinkingTroughUpkeepReduction } from './horse-drinking-trough';
 
 export const getUnitDefinition = (unitId: Unit['id']): Unit => {
   return unitsMap.get(unitId)!;
@@ -51,12 +52,20 @@ export const calculateUnitTrainingCost = (
   return mapResourceBundle(baseRecruitmentCost, (cost) => cost * costModifier);
 };
 
-// Nature units have a combat supply value and zero village upkeep.
-export const getUnitWheatUpkeep = ({
-  tribe,
-  unitWheatConsumption,
-}: Unit): number => {
-  return tribe === 'nature' ? 0 : unitWheatConsumption;
+// Nature units have a combat supply value and zero village upkeep. Everyone
+// else depends on the Horse Drinking Trough of the village that feeds them.
+export const getUnitWheatUpkeep = (
+  { id, tribe, unitWheatConsumption }: Unit,
+  horseDrinkingTroughLevel = 0,
+): number => {
+  if (tribe === 'nature') {
+    return 0;
+  }
+
+  return (
+    unitWheatConsumption -
+    calculateHorseDrinkingTroughUpkeepReduction(id, horseDrinkingTroughLevel)
+  );
 };
 
 export const getUnitsByTribe = (tribe: Tribe): Unit[] => {

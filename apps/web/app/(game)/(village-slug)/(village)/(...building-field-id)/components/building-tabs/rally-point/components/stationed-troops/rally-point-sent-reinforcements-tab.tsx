@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { IoReturnUpForwardOutline } from 'react-icons/io5';
 import { TbMapPinDown } from 'react-icons/tb';
 import { useSearchParams } from 'react-router';
-import { sortTroops } from '@pillage-first/game-assets/utils/troops';
+import {
+  calculateTotalUnitWheatConsumption,
+  sortTroops,
+} from '@pillage-first/game-assets/utils/troops';
 import { RelocateTroopsModal } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/components/stationed-troops/relocate-troops-modal';
 import { ReturnReinforcementsModal } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/rally-point/components/stationed-troops/return-reinforcements-modal';
 import {
@@ -52,7 +55,14 @@ export const RallyPointSentReinforcementsTab = () => {
 
   const sentReinforcementEntries = useMemo(() => {
     return sentReinforcements.map(
-      ({ canRelocate, targetType, village, troops }) => ({
+      ({
+        canRelocate,
+        horseDrinkingTroughLevel,
+        targetType,
+        village,
+        troops,
+      }) => ({
+        horseDrinkingTroughLevel,
         targetType,
         canRelocate,
         village,
@@ -109,7 +119,12 @@ export const RallyPointSentReinforcementsTab = () => {
         ) : (
           <>
             {pagination.currentPageItems.map(
-              ({ canRelocate, village, sortedTroops }) => (
+              ({
+                canRelocate,
+                horseDrinkingTroughLevel,
+                village,
+                sortedTroops,
+              }) => (
                 <UnitTable
                   key={village.tileId}
                   tribe={tribe}
@@ -156,7 +171,12 @@ export const RallyPointSentReinforcementsTab = () => {
                     label={t('Troops')}
                     troops={sortedTroops}
                   />
-                  <UnitTableWheatConsumption troops={sortedTroops} />
+                  <UnitTableWheatConsumption
+                    wheatConsumption={calculateTotalUnitWheatConsumption(
+                      sortedTroops,
+                      horseDrinkingTroughLevel,
+                    )}
+                  />
                 </UnitTable>
               ),
             )}

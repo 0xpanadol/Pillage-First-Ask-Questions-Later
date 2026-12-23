@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { tileIdSchema } from '@pillage-first/types/models/tile';
 import { villageSchema } from '@pillage-first/types/models/village';
+import { buildingFieldSchema } from '../models/building-field';
 import { playerSchema } from '../models/player';
 import { tileTypeSchema } from '../models/tile';
 import { playableTribeSchema } from '../models/tribe';
@@ -55,6 +56,8 @@ export const woundedTroopDtoSchema = z.strictObject({
 export const sentReinforcementDtoSchema = z.strictObject({
   canRelocate: z.boolean(),
   targetType: z.enum(['village', 'oasis']),
+  // Level of the Horse Drinking Trough in the village that feeds the troops.
+  horseDrinkingTroughLevel: buildingFieldSchema.shape.level,
   village: playerVillageDtoSchema,
   troops: z.array(villageTroopDtoSchema),
 });

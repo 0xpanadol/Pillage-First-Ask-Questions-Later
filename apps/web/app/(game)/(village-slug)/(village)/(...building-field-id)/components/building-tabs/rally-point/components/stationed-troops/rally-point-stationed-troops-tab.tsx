@@ -1,12 +1,16 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { sortTroops } from '@pillage-first/game-assets/utils/troops';
+import {
+  calculateTotalUnitWheatConsumption,
+  sortTroops,
+} from '@pillage-first/game-assets/utils/troops';
 import { partition } from '@pillage-first/utils/array';
 import {
   Section,
   SectionContent,
 } from 'app/(game)/(village-slug)/components/building-layout';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { useHorseDrinkingTroughLevel } from 'app/(game)/(village-slug)/hooks/current-village/use-horse-drinking-trough-level';
 import { useTribe } from 'app/(game)/(village-slug)/hooks/use-tribe';
 import { useVillageTroops } from 'app/(game)/(village-slug)/hooks/use-village-troops';
 import { InformationPopover } from 'app/(game)/components/information-popover';
@@ -24,6 +28,7 @@ export const RallyPointStationedTroopsTab = () => {
   const tribe = useTribe();
   const { currentVillage } = useCurrentVillage();
   const { villageTroops } = useVillageTroops();
+  const horseDrinkingTroughLevel = useHorseDrinkingTroughLevel();
 
   const [ownTroops] = useMemo(() => {
     return partition(
@@ -56,7 +61,12 @@ export const RallyPointStationedTroopsTab = () => {
             label={t('Troops')}
             troops={sortedTroops}
           />
-          <UnitTableWheatConsumption troops={sortedTroops} />
+          <UnitTableWheatConsumption
+            wheatConsumption={calculateTotalUnitWheatConsumption(
+              sortedTroops,
+              horseDrinkingTroughLevel,
+            )}
+          />
         </UnitTable>
       </SectionContent>
     </Section>

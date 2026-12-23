@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { HORSE_DRINKING_TROUGH_BENEFICIARIES } from '@pillage-first/game-assets/utils/horse-drinking-trough';
 import {
   calculateUnitResearchCost,
   calculateUnitResearchDuration,
@@ -50,6 +51,10 @@ export const UnitFacts = ({ unit, serverSpeed }: UnitFactsProps) => {
     researchRequirements,
   } = unit;
 
+  const troughBenefit = HORSE_DRINKING_TROUGH_BENEFICIARIES.find(
+    (beneficiary) => beneficiary.unitId === unitId,
+  );
+
   return (
     <WikiFacts>
       <WikiFact label={t('Tribe')}>
@@ -61,6 +66,12 @@ export const UnitFacts = ({ unit, serverSpeed }: UnitFactsProps) => {
         <WikiFact label={t('Loyalty reduction')}>
           {unit.loyaltyReduction.join('–')}% (
           <WikiLink to="/wiki/conquest">{t('see conquest')}</WikiLink>)
+        </WikiFact>
+      )}
+      {troughBenefit && (
+        <WikiFact label={t('Eats one wheat less with')}>
+          <WikiBuildingLink buildingId="HORSE_DRINKING_TROUGH" />{' '}
+          {t('level {{level}}', { level: troughBenefit.requiredLevel })}
         </WikiFact>
       )}
       {isTrainableUnit(unit) && (

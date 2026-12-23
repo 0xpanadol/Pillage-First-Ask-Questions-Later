@@ -124,6 +124,9 @@ export const cachesToClearOnResolve: Handlers = {
       ...(buildingId === 'TREASURY'
         ? [[treasuryArtifactsCacheKey], [heroInventoryCacheKey]]
         : []),
+      ...(buildingId === 'HORSE_DRINKING_TROUGH'
+        ? [[sentReinforcementsCacheKey]]
+        : []),
       ...(buildingId === 'TRAPPER'
         ? affectedVillageIds.map((villageId) => [
             trapperCagesCacheKey,
@@ -154,6 +157,9 @@ export const cachesToClearOnResolve: Handlers = {
       ...(buildingId === 'BREWERY' ? [[breweryCacheKey]] : []),
       ...(buildingId === 'TREASURY'
         ? [[treasuryArtifactsCacheKey], [heroInventoryCacheKey]]
+        : []),
+      ...(buildingId === 'HORSE_DRINKING_TROUGH'
+        ? [[sentReinforcementsCacheKey]]
         : []),
       ...(buildingId === 'TRAPPER'
         ? affectedVillageIds.map((villageId) => [

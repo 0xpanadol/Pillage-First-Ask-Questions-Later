@@ -22,8 +22,8 @@ import {
 } from '../queries/trapper-queries';
 import { getVillageBuildingLevel } from './buildings';
 import { updateHeroAfterBattle } from './hero';
-import { removeTroopWheatConsumption } from './reinforcements';
 import { sendTroopsHome } from './troop-movements';
+import { removeTroopWheatConsumption } from './troop-upkeep';
 import { type Prisoners, prisonersRowSchema } from './zod/trapper-schemas';
 
 type RescuedUnit = z.infer<typeof battleRescuedUnitSchema>;

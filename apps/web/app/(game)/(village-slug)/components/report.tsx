@@ -9,7 +9,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getItemDefinition } from '@pillage-first/game-assets/utils/items';
-import { sortTroops } from '@pillage-first/game-assets/utils/troops';
+import {
+  calculateTotalUnitWheatConsumption,
+  sortTroops,
+} from '@pillage-first/game-assets/utils/troops';
 import type { CombatDto } from '@pillage-first/types/dtos/combat';
 import type { ReportDto as ReportType } from '@pillage-first/types/dtos/report';
 import type { BattleStatistics } from '@pillage-first/types/models/battle';
@@ -820,7 +823,9 @@ export const MovementReportTable = () => {
         label={t('Troops')}
         troops={troops}
       />
-      <UnitTableWheatConsumption troops={troops} />
+      <UnitTableWheatConsumption
+        wheatConsumption={calculateTotalUnitWheatConsumption(troops)}
+      />
     </UnitTable>
   );
 };

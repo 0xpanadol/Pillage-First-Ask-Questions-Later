@@ -28,8 +28,8 @@ import {
   getVillageBuildingLevel,
 } from './buildings';
 import { getNpcGarrison } from './npc-garrison';
-import { addTroopWheatConsumption } from './reinforcements';
 import { changeTrapperCageAmount, getTrapperCageStats } from './trapper';
+import { addTroopWheatConsumption } from './troop-upkeep';
 import { addTroops } from './troops';
 import { villageBuildingFieldRowSchema } from './zod/building-schemas';
 import { type NpcVillage, npcVillageRowSchema } from './zod/npc-schemas';
