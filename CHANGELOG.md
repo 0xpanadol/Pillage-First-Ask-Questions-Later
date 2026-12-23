@@ -1,3 +1,14 @@
+## Version 0.4.101
+
+#### Dec 23, 2026
+
+- [Feature] Teutons can now hold celebrations in their Brewery. Choose between three brews that strengthen attacks of all
+  your villages by up to 20%, but may cost you the aim of your catapults or the persuasiveness of your chiefs.
+- [UIUXImprovement] You're now told how a Brewery celebration affects your attack before you send it. Celebrations that
+  end before your troops arrive are pointed out as well.
+- [UIUXImprovement] The village overview now shows your current Brewery celebration.
+- [UIUXImprovement] The combat simulator now lets you pick a brew. Loading your troops also loads your current one.
+
 ## Version 0.4.100
 
 #### Dec 23, 2026

@@ -681,7 +681,7 @@
     "BREWERY": {
       "NAME": "Brewery",
       "NAME_other": "Breweries",
-      "DESCRIPTION": "Tasty mead is brewed in the Brewery and later quaffed by the soldiers during the celebrations. These drinks make your soldiers braver and stronger when attacking others (1% per level). Unfortunately, the chiefs' power of persuasion is decreased and catapults can only do random hits. It can only be built by Teutons."
+      "DESCRIPTION": "Tasty mead is brewed in the Brewery and later quaffed by the soldiers during the celebrations. These drinks make your soldiers braver and stronger when attacking others, up to 1% per level. Depending on the brew, however, the chiefs' power of persuasion is decreased or catapults can only do random hits. It can only be built by Teutons."
     },
     "COMMAND_CENTER": {
       "NAME": "Command Center",
@@ -1440,6 +1440,20 @@
     "horseSlot": "Horse",
     "consumableSlot": "Consumable",
     "heroRevivalDuration": "Hero revival duration"
+  },
+  "BREWS": {
+    "war": {
+      "NAME": "Brew of war",
+      "DESCRIPTION": "A potent blend brewed for berserk fury. Your warriors march with unmatched aggression, but in their drunken rage, catapults no longer hit what they aim at, and chiefs lose half of their persuasive edge."
+    },
+    "siege": {
+      "NAME": "Brew of siege",
+      "DESCRIPTION": "A strong ale that stirs courage without clouding aim. Your catapults remain steady, but chiefs still stumble over their words and lose half of their persuasive edge."
+    },
+    "conquest": {
+      "NAME": "Brew of conquest",
+      "DESCRIPTION": "A refined brew favored by chieftains. It gives your warriors a modest boost and leaves chiefs as persuasive as ever, but makes catapult crews too cheerful to aim straight."
+    }
   },
   "REPORTS": {
     "SIEGE": {

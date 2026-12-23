@@ -155,7 +155,7 @@ export const DeveloperToolsConsole = ({
     {
       label: t('Celebrations'),
       description: t(
-        'Control the resource cost and cooldown of Town Hall celebrations.',
+        'Control the resource cost and cooldown of Town Hall and Brewery celebrations.',
       ),
       freeSetting: 'isFreeCelebrationsEnabled',
       instantSetting: 'isInstantCelebrationsEnabled',

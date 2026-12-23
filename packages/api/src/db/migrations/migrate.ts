@@ -23,6 +23,7 @@ import createBattleReportStolenItemsTable from '../schemas/battle-report-stolen-
 import createBattleReportUnitsTable from '../schemas/battle-report-units-schema.sql?raw';
 import createBattleReportsTable from '../schemas/battle-reports-schema.sql?raw';
 import createBookmarksTable from '../schemas/bookmarks-schema.sql?raw';
+import createBreweryCelebrationsTable from '../schemas/brewery-celebrations-schema.sql?raw';
 import createBuildingFieldsTable from '../schemas/building-fields-schema.sql?raw';
 import createCulturePointsTable from '../schemas/culture-points-schema.sql?raw';
 import createDeveloperSettingsTable from '../schemas/developer-settings-schema.sql?raw';
@@ -279,6 +280,9 @@ export const migrateAndSeed = (
     // Culture points
     db.execMulti({ sql: createCulturePointsTable });
     culturePointsSeeder(db, server);
+
+    // Brewery celebrations
+    db.execMulti({ sql: createBreweryCelebrationsTable });
 
     onProgress?.();
 

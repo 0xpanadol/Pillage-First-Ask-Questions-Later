@@ -66,6 +66,9 @@
     "./dtos/loyalty": {
       "default": "./src/dtos/loyalty.ts"
     },
+    "./dtos/brewery": {
+      "default": "./src/dtos/brewery.ts"
+    },
     "./dtos/oasis-search": {
       "default": "./src/dtos/oasis-search.ts"
     },

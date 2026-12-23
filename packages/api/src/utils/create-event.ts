@@ -14,7 +14,7 @@ import {
   areWorkerNotificationsEnabled,
   postWorkerMessage,
 } from '../worker/notification-port';
-import { subtractResourceSiteResourcesAt } from './resource-site';
+import { payResourceSiteCostAt } from './resource-site';
 import { getVillageTileId } from './village';
 import { numberSchema } from './zod/primitive-schemas';
 
@@ -47,27 +47,12 @@ export const createEvents = <T extends GameEventType>(
 
   if (eventCost.some((cost) => cost > 0)) {
     startsAt ??= resolver.startTime();
-    const eventResourceSubtractionTimestamp = resolver.chargeAt(startsAt);
 
-    const { villageId } = parsedArgs;
-    const [woodCost, clayCost, ironCost, wheatCost] = eventCost;
-
-    subtractResourceSiteResourcesAt(
+    payResourceSiteCostAt(
       database,
-      getVillageTileId(database, villageId!),
-      eventResourceSubtractionTimestamp,
-      ({ currentWood, currentClay, currentIron, currentWheat }) => {
-        if (
-          woodCost > currentWood ||
-          clayCost > currentClay ||
-          ironCost > currentIron ||
-          wheatCost > currentWheat
-        ) {
-          throw new Error('Not enough resources');
-        }
-
-        return eventCost;
-      },
+      getVillageTileId(database, parsedArgs.villageId!),
+      resolver.chargeAt(startsAt),
+      eventCost,
     );
   }
 

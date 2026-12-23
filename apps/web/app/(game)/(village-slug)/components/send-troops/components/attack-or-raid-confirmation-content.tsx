@@ -5,6 +5,7 @@ import {
   AttackOrRaidConfirmationOptions,
 } from './attack-or-raid-confirmation-options';
 import { AttackTargetDescription } from './attack-target-description';
+import { BrewInformation } from './brew-information';
 import { TroopMovementConfirmationContent } from './confirmation-modal';
 import { ConquestInformation } from './conquest-information';
 import { MovementDetailRow } from './movement-detail-row';
@@ -83,10 +84,17 @@ export const AttackOrRaidConfirmationContent = ({
                 className="font-medium text-right"
               />
             </MovementDetailRow>
+            {confirmationOption?.type !== 'scoutingTarget' && (
+              <BrewInformation
+                formData={formData}
+                areCatapultsAiming={
+                  confirmationOption?.type === 'catapultTargets'
+                }
+              />
+            )}
             <ConquestInformation
-              action={formData.action}
               attackTarget={attackTarget}
-              units={formData.units}
+              formData={formData}
             />
           </>
         )

@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import type { Route } from '@react-router/types/app/(game)/(village-slug)/(overview)/+types/page';
 import { TroopTrainingQueue } from 'app/(game)/(village-slug)/(overview)/components/troop-training-queue';
 import { AcademyResearchTable } from 'app/(game)/(village-slug)/components/academy-research-table';
+import { BreweryCelebrationTable } from 'app/(game)/(village-slug)/components/brewery-celebration-table';
 import {
   Section,
   SectionContent,
@@ -26,7 +27,6 @@ import { useTribe } from 'app/(game)/(village-slug)/hooks/use-tribe';
 import { InformationPopover } from 'app/(game)/components/information-popover';
 import { PageContents } from 'app/components/page-contents';
 import { Text } from 'app/components/text';
-import { Alert } from 'app/components/ui/alert';
 import { buttonVariants } from 'app/components/ui/cvas/button-cva';
 import { Separator } from 'app/components/ui/separator';
 
@@ -318,7 +318,7 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
         {tribe === 'teutons' && (
           <>
             <Separator orientation="horizontal" />
-            <Section>
+            <SectionContent>
               <Text as="h2">{breweryName}</Text>
               {!doesBreweryExist && (
                 <span>
@@ -328,10 +328,8 @@ const OverviewPage = ({ params }: Route.ComponentProps) => {
                   )}
                 </span>
               )}
-              <Alert variant="warning">
-                {t('This section is still under development')}
-              </Alert>
-            </Section>
+              {doesBreweryExist && <BreweryCelebrationTable />}
+            </SectionContent>
           </>
         )}
       </Section>

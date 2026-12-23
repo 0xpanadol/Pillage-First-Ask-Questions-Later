@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  type ResourceBundle,
   type Resources,
   resourcesSchema,
 } from '@pillage-first/types/models/resource';
@@ -284,4 +285,31 @@ export const subtractResourceSiteResourcesAt = <
   });
 
   return resourcesToSubtract;
+};
+
+export const payResourceSiteCostAt = (
+  database: DbFacade,
+  tileId: number,
+  timestamp: number,
+  cost: ResourceBundle,
+): void => {
+  const [wood, clay, iron, wheat] = cost;
+
+  subtractResourceSiteResourcesAt(
+    database,
+    tileId,
+    timestamp,
+    ({ currentWood, currentClay, currentIron, currentWheat }) => {
+      if (
+        currentWood < wood ||
+        currentClay < clay ||
+        currentIron < iron ||
+        currentWheat < wheat
+      ) {
+        throw new Error('Not enough resources');
+      }
+
+      return cost;
+    },
+  );
 };

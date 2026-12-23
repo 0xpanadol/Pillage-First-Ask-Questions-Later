@@ -1,9 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { use, useSyncExternalStore } from 'react';
+import { use } from 'react';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { useOngoing } from 'app/(game)/(village-slug)/hooks/use-ongoing';
 import { villageCelebrationCacheKey } from 'app/(game)/constants/query-keys';
 import { ApiContext } from 'app/(game)/providers/api-context';
-import { getCurrentTime, subscribeToTimer } from 'app/(game)/utils/timer';
 
 export const useActiveCelebration = () => {
   const { apiClient } = use(ApiContext);
@@ -20,7 +20,5 @@ export const useActiveCelebration = () => {
     },
   });
 
-  return useSyncExternalStore(subscribeToTimer, () =>
-    celebration && celebration.endsAt > getCurrentTime() ? celebration : null,
-  );
+  return useOngoing(celebration);
 };

@@ -1,6 +1,6 @@
 import { use } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuArrowDownUp, LuBeer, LuEraser } from 'react-icons/lu';
+import { LuArrowDownUp, LuEraser } from 'react-icons/lu';
 import {
   PLAYABLE_TRIBES,
   type PlayableTribe,
@@ -16,12 +16,12 @@ import {
 } from 'app/components/ui/select';
 import { Switch } from 'app/components/ui/switch';
 import { CombatSimulatorContext } from '../providers/combat-simulator-context';
+import { CombatSimulatorBreweryControls } from './combat-simulator-brewery-controls';
 import { CombatSimulatorCatapultControls } from './combat-simulator-catapult-controls';
 import { CombatSimulatorHeroStatsControlsRow } from './combat-simulator-hero-controls';
 import { CombatSimulatorLoadTroopsButton } from './combat-simulator-load-troops-button';
 import { CombatSimulatorParticipantControlsTable } from './combat-simulator-participant-controls-table';
 import { CombatSimulatorTroopControlsRows } from './combat-simulator-troop-controls-rows';
-import { SimulatorLevelInput } from './simulator-level-input';
 
 type CombatSimulatorAttackerControlsRowProps = {
   title: string;
@@ -34,7 +34,6 @@ export const CombatSimulatorAttackerControlsRow = ({
   const {
     state,
     clearAttackerData,
-    setAttackerBreweryLevel,
     setAttackerTribe,
     setAttackerTroops,
     setAttackerHeroStats,
@@ -45,8 +44,6 @@ export const CombatSimulatorAttackerControlsRow = ({
   const canSetHero = state.playerRole === 'attacker';
   const canSwapPlayerRole = canSetHero && state.defender.tribe !== 'nature';
   const isRaid = state.combatMode === 'raid';
-
-  const breweryLevelLabel = t('Brewery level');
 
   return (
     <div className="flex flex-col">
@@ -138,13 +135,7 @@ export const CombatSimulatorAttackerControlsRow = ({
                 <div className="flex flex-wrap items-center gap-2">
                   <CombatSimulatorCatapultControls />
                   {state.attacker.tribe === 'teutons' && (
-                    <SimulatorLevelInput
-                      icon={<LuBeer className="size-4 md:size-5" />}
-                      id="combat-simulator-attacker-brewery-level"
-                      label={breweryLevelLabel}
-                      value={state.attacker.village.breweryLevel}
-                      onValueChange={setAttackerBreweryLevel}
-                    />
+                    <CombatSimulatorBreweryControls />
                   )}
                 </div>
               </div>

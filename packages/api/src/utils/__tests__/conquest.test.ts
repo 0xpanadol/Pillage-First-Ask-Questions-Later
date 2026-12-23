@@ -40,6 +40,7 @@ import {
   occupyOasis,
   RESOLVES_AT,
   raid,
+  setBrew,
   setHero,
   setTroopUpkeep,
   setupPlayerVillages,
@@ -185,6 +186,37 @@ describe('loyalty of an attacked village', () => {
     setCelebration(database, player.id, 'large', RESOLVES_AT + 1);
     attack(database, player, npc.tileId, administrators);
     expect(getLoyaltyAfterBattle(database, npc.tileId)).toBe(0);
+  });
+
+  test.each([
+    ['war', 90],
+    ['siege', 90],
+    ['conquest', 80],
+  ] as const)(
+    'depends on how the brew of %s affects administrators',
+    async (brew, expectedLoyalty) => {
+      using database = await prepareTestDatabase();
+      const { player, npc } = setupConquest(database);
+
+      setTestBuildingLevel(database, player.id, 'BREWERY', 1);
+      setBrew(database, brew);
+      attack(database, player, npc.tileId, administrators);
+
+      expect(getLoyaltyAfterBattle(database, npc.tileId)).toBe(expectedLoyalty);
+    },
+  );
+
+  test('drops less until the end of a celebration, even if the Brewery is gone', async () => {
+    using database = await prepareTestDatabase();
+    const { player, npc } = setupConquest(database);
+
+    setBrew(database, 'war');
+    attack(database, player, npc.tileId, administrators);
+    expect(getLoyaltyAfterBattle(database, npc.tileId)).toBe(90);
+
+    setBrew(database, 'war', RESOLVES_AT);
+    attack(database, player, npc.tileId, administrators);
+    expect(getLoyaltyAfterBattle(database, npc.tileId)).toBe(70);
   });
 
   test('is not at stake in raids or without administrators', async () => {

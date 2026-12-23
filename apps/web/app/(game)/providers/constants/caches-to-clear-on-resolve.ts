@@ -4,6 +4,7 @@ import type { GameEventType } from '@pillage-first/types/models/game-event';
 import {
   adventurePointsCacheKey,
   artifactsInVicinityCacheKey,
+  breweryCacheKey,
   collectableQuestCountCacheKey,
   culturePointsCacheKey,
   currentVillageCacheKey,
@@ -112,6 +113,7 @@ export const cachesToClearOnResolve: Handlers = {
       ...(buildingId === 'RESIDENCE'
         ? affectedTileIds.map((tileId) => [loyaltyCacheKey, tileId])
         : []),
+      ...(buildingId === 'BREWERY' ? [[breweryCacheKey]] : []),
       ...(buildingId === 'TRAPPER'
         ? affectedVillageIds.map((villageId) => [
             trapperCagesCacheKey,
@@ -138,6 +140,7 @@ export const cachesToClearOnResolve: Handlers = {
       ...(buildingId === 'RESIDENCE'
         ? affectedTileIds.map((tileId) => [loyaltyCacheKey, tileId])
         : []),
+      ...(buildingId === 'BREWERY' ? [[breweryCacheKey]] : []),
       ...(buildingId === 'TRAPPER'
         ? affectedVillageIds.map((villageId) => [
             trapperCagesCacheKey,
@@ -218,6 +221,7 @@ export const cachesToClearOnResolve: Handlers = {
       [occupiableOasisInRangeCacheKey],
       // Buildings can be destroyed and whole villages can be lost or conquered.
       [culturePointsCacheKey],
+      [breweryCacheKey],
       [eventsCacheKey],
       [scheduledBuildingUpgradesCacheKey],
       [villageListingCacheKey],

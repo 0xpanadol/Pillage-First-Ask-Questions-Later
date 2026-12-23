@@ -30,7 +30,9 @@ export type CombatSimulatorContextValue = {
   ) => void;
   setAttackerHeroStats: (heroStats: CombatSimulatorHeroFormValues) => void;
   setDefenderHeroStats: (heroStats: CombatSimulatorHeroFormValues) => void;
-  setAttackerBreweryLevel: (breweryLevel: number) => void;
+  setAttackerBrewery: (
+    brewery: CombatSimulatorFormState['attacker']['village']['brewery'],
+  ) => void;
   setCatapultTarget: (
     ...target:
       | [index: 0, buildingId: CombatCatapultTarget['buildingId']]

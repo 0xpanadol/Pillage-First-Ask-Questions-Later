@@ -1,5 +1,6 @@
 import { use } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BREWS } from '@pillage-first/game-assets/utils/brewery';
 import { getBuildingDefinition } from '@pillage-first/game-assets/utils/buildings';
 import { CatapultTargetSelect } from 'app/(game)/(village-slug)/components/send-troops/components/catapult-target-select';
 import { Icon } from 'app/components/icon';
@@ -21,6 +22,7 @@ export const CombatSimulatorCatapultControls = () => {
   )!;
   const { catapult, targets, targetCount, targetOptions } =
     getSimulatorCatapultSetup(state);
+  const { brewery } = state.attacker.village;
 
   if (targetCount === 0) {
     return null;
@@ -112,10 +114,10 @@ export const CombatSimulatorCatapultControls = () => {
             );
           })}
         </div>
-        {state.attacker.village.breweryLevel > 0 && (
+        {brewery !== null && !BREWS[brewery.brew].canCatapultsAim && (
           <p className="text-sm">
             {t(
-              'An active Brewery celebration makes catapults hit random targets.',
+              "Your catapults can't aim during the Brewery celebration, so they'll hit random buildings.",
             )}
           </p>
         )}

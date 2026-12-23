@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from 'app/components/text';
 import type { useOasisOccupationTroopForm } from '../hooks/use-oasis-occupation-troop-form';
 import { AttackTargetDescription } from './attack-target-description';
+import { BrewInformation } from './brew-information';
 import { TroopMovementConfirmationContent } from './confirmation-modal';
 import { MovementDetailRow } from './movement-detail-row';
 
@@ -40,6 +41,7 @@ export const OasisOccupationConfirmationContent = ({
                 className="font-medium text-right"
               />
             </MovementDetailRow>
+            <BrewInformation formData={formData} />
             <Text className="text-muted-foreground">
               {attackTarget.villageName === null
                 ? t(

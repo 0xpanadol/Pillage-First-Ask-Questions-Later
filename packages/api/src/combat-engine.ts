@@ -1,4 +1,8 @@
 import { wallDefenceByTribe } from '@pillage-first/game-assets/buildings';
+import {
+  BREWS,
+  calculateBrewAttackBonus,
+} from '@pillage-first/game-assets/utils/brewery';
 import { getBuildingDefinition } from '@pillage-first/game-assets/utils/buildings';
 import { sortTroopsByUnitOrder } from '@pillage-first/game-assets/utils/troops';
 import { getUnitDefinition } from '@pillage-first/game-assets/utils/units';
@@ -124,14 +128,14 @@ const getRandomElement = <T>(elements: readonly T[]): T | undefined => {
 const createSimulatedTargetFinder = (
   targets: NonNullable<CombatInput['catapultTargets']>,
   eligibleBuildingIds: BuildingId[],
-  breweryActive: boolean,
+  isAimDisrupted: boolean,
 ): CatapultTargetFinder => {
   const hitBuildings = new Map<BuildingId, HitBuilding>();
 
   return (index) => {
     const { buildingId, level } = targets[index];
     const requestedBuildingId = buildingId === 'random' ? null : buildingId;
-    const targeting = breweryActive
+    const targeting = isAimDisrupted
       ? 'brewery'
       : requestedBuildingId === null
         ? 'random'
@@ -176,7 +180,7 @@ const createSimulatedTargetFinder = (
 // Catapults hit something else when the requested building isn't in the village.
 const createVillageTargetFinder = (
   { catapultTargets, buildingFields }: VillageSiege,
-  breweryActive: boolean,
+  isAimDisrupted: boolean,
 ): CatapultTargetFinder => {
   const buildings = buildingFields
     .filter(({ buildingId }) => canCatapultsHitBuilding(buildingId))
@@ -187,10 +191,10 @@ const createVillageTargetFinder = (
     const requestedBuildingId = target === 'random' ? null : target;
     const standingBuildings = buildings.filter(({ level }) => level > 0);
 
-    if (breweryActive || requestedBuildingId === null) {
+    if (isAimDisrupted || requestedBuildingId === null) {
       return {
         requestedBuildingId,
-        targeting: breweryActive ? 'brewery' : 'random',
+        targeting: isAimDisrupted ? 'brewery' : 'random',
         building: getRandomElement(standingBuildings),
       };
     }
@@ -363,10 +367,15 @@ export const resolveCombat = (
     )
       ? attacker.heroStats.natarianAttackBonus
       : 0;
+  const { brewery } = attacker.village;
+  const brewBonus =
+    brewery === null
+      ? 0
+      : calculateBrewAttackBonus(brewery.brew, brewery.level);
   const attack = attackingTroops.fightingCount
     ? applyCombatEffects(troopAttack, 'attack', effects.attacker) *
       (1 + natarianBonus / 100) *
-      (1 + attacker.village.breweryLevel / 100)
+      (1 + brewBonus / 100)
     : 0;
 
   let infantryDefence = 0;
@@ -615,7 +624,8 @@ export const resolveCombat = (
       }
     }
 
-    const breweryActive = attacker.village.breweryLevel > 0;
+    const isAimDisrupted =
+      brewery !== null && !BREWS[brewery.brew].canCatapultsAim;
 
     siegeResults.push(
       ...resolveCatapultTargets(
@@ -624,11 +634,11 @@ export const resolveCombat = (
           getCatapultTargetCount(20, fightingCatapultCount),
         ),
         villageSiege
-          ? createVillageTargetFinder(villageSiege, breweryActive)
+          ? createVillageTargetFinder(villageSiege, isAimDisrupted)
           : createSimulatedTargetFinder(
               catapultTargets!,
               getCatapultTargetBuildingIds(20, defender.tribe),
-              breweryActive,
+              isAimDisrupted,
             ),
         getWorkingSiegePower(catapultPower, attack, defence) /
           buildingDurability,

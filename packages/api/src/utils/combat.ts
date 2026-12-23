@@ -16,6 +16,7 @@ import {
   selectCombatHeroQuery,
   selectCombatParticipantsQuery,
 } from '../queries/troop-movement-queries';
+import { getActiveBrewery } from './brewery';
 import { getHeroHealthStateAt } from './hero';
 import { subtractResourceSiteResourcesAt } from './resource-site';
 import { getTrapperCageStats } from './trapper';
@@ -139,10 +140,18 @@ export const getCombatInput = (
       ? 0
       : getTrapperCageStats(database, defender.homeVillageId).free;
 
-  // Active brewery celebrations are not tracked yet.
   return {
     combatMode: event.type === 'troopMovementRaid' ? 'raid' : 'attack',
-    attacker: { ...toParticipant(attacker), village: { breweryLevel: 0 } },
+    attacker: {
+      ...toParticipant(attacker),
+      village: {
+        brewery: getActiveBrewery(
+          database,
+          attacker.ownerId!,
+          event.resolvesAt,
+        ),
+      },
+    },
     defender: {
       ...toParticipant(defender),
       village: { ...defenses, trapCount },

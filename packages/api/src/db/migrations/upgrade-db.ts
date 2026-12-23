@@ -26,6 +26,7 @@ import createBattleReportRescuesTable from '../schemas/battle-report-rescues-sch
 import createBattleReportStolenItemsTable from '../schemas/battle-report-stolen-items-schema.sql?raw';
 import createBattleReportUnitsTable from '../schemas/battle-report-units-schema.sql?raw';
 import createBattleReportsTable from '../schemas/battle-reports-schema.sql?raw';
+import createBreweryCelebrationsTable from '../schemas/brewery-celebrations-schema.sql?raw';
 import createCulturePointsTable from '../schemas/culture-points-schema.sql?raw';
 import createEventsTable from '../schemas/events-schema.sql?raw';
 import createFactionReputationTable from '../schemas/faction-reputation-schema.sql?raw';
@@ -1146,6 +1147,14 @@ export const upgradeDb = (
 
       tx.exec({ sql: "DELETE FROM events WHERE type = 'npcActivity';" });
       eventsSeeder(tx, { createdAt: Date.now(), configuration: { speed } });
+
+      setupGlobalWriteTriggers(tx);
+    });
+  });
+
+  migrate('0.4.101', (db) => {
+    db.transaction((tx) => {
+      tx.execMulti({ sql: createBreweryCelebrationsTable });
 
       setupGlobalWriteTriggers(tx);
     });

@@ -202,7 +202,24 @@ Apart from the smithy upgrades the game has various other bonuses and even one m
 
 Total strength for a certain unit = (smithy'd base attack + weapon bonus) * amount of units
 
-Total strength for an army = (total strength for each unit in this army + equipped hero strength) * hero attacking or defensive bonus * Natar horn bonus (if a Horn of Natars is present and it's attack against Natars) * brewery attack bonus (if a player has a Teuton capital with an active brewery celebration) * alliance metallurgy bonus * 0.5 payment ban 50% penalty (if a player is banned for payment).
+Total strength for an army = (total strength for each unit in this army + equipped hero strength) * hero attacking or defensive bonus * Natar horn bonus (if a Horn of Natars is present and it's attack against Natars) * brewery attack bonus (if the attacker is holding a [Brewery celebration](#brewery-celebrations)) * alliance metallurgy bonus * 0.5 payment ban 50% penalty (if a player is banned for payment).
+
+## Brewery celebrations
+
+Teutons can hold celebrations in their Brewery. Every celebration serves one of three brews. The more a brew strengthens attacks, the less reliable the rest of the army becomes:
+
+| Brew             | Attack bonus per Brewery level | At level 20 | Catapults | Loyalty reduction |
+|------------------|--------------------------------|-------------|-----------|-------------------|
+| Brew of war      | 1%                             | 20%         | random    | halved            |
+| Brew of siege    | 0.5%                           | 10%         | aimed     | halved            |
+| Brew of conquest | 0.25%                          | 5%          | random    | unchanged         |
+
+- A celebration costs 3870 wood, 1680 clay, 215 iron and 10,900 wheat, no matter the brew. It lasts for 72 hours, divided by the speed of the game world.
+- There's no capital, so any village with a Brewery can start a celebration. It affects attacks and raids of all villages of the player, which is why only one can be held at a time.
+- The highest Brewery of the player decides how strong the attack bonus is.
+- Only the moment of the battle counts. Troops that arrive after the celebration has ended fight as usual, even if they were sent while it was still going on.
+- If the last Brewery is lost, the attack bonus is gone and catapults can aim again. Administrators remain less persuasive until the celebration ends. Once there's a Brewery again, in any village, its effects are back.
+- Defending troops never benefit from a celebration.
 
 ## Rams
 
@@ -231,7 +248,7 @@ Catapults only fire during attacks, never during raids or at oases. The Rally Po
 | 10 and up   | everything that catapults can hit     |
 | 20          | two targets, if 20 catapults are sent |
 
-Walls are torn down by rams only. Crannies and Trappers are too well hidden to be hit at all. If the selected building isn't in the village, or if the attacker has an active brewery celebration, a random building is hit instead.
+Walls are torn down by rams only. Crannies and Trappers are too well hidden to be hit at all. If the selected building isn't in the village, or if a [Brewery celebration](#brewery-celebrations) of the attacker disrupts the aim, a random building is hit instead.
 
 A building of level L drops to level N once the power that is left for it reaches (L · (L + 1) + 1 - N · (N + 1)) / 8. Two targets share the power equally, and a Stonemason makes buildings sturdier. Resource fields, the Rally Point and the wall stay in place at level 0, any other building leaves an empty site.
 
@@ -286,7 +303,7 @@ Every surviving administrator lowers loyalty by a random amount:
 | Huns                                           | 15 - 30%  |
 | Gauls, Teutons, Egyptians, Spartans, Natarians | 20 - 25%  |
 
-A large celebration in any village of the attacker raises the upper end by 5%. One in any village of the defender lowers the lower end by 5%.
+A large celebration in any village of the attacker raises the upper end by 5%. One in any village of the defender lowers the lower end by 5%. Most [Brewery celebrations](#brewery-celebrations) of the attacker cut the final amount in half.
 
 When a village is conquered:
 

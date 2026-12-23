@@ -10,6 +10,7 @@ import {
   createTroopMovementOasisOccupationEventMock,
   createTroopMovementRaidEventMock,
 } from '@pillage-first/mocks/event';
+import type { Brew } from '@pillage-first/types/models/celebration';
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import type { TroopAmounts } from '@pillage-first/types/models/troop';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
@@ -17,6 +18,7 @@ import {
   getReport,
   getReports as getReportListings,
 } from '../../http/controllers/report-controllers';
+import { upsertBreweryCelebrationQuery } from '../../queries/brewery-queries';
 import { createEvents } from '../create-event';
 import { resolveOffensiveMovement } from '../offensive-movements';
 import {
@@ -194,6 +196,17 @@ export const getBattle = (database: DbFacade, reportId: number) => {
   }
 
   return report.battle;
+};
+
+export const setBrew = (
+  database: DbFacade,
+  brew: Brew,
+  endsAt = RESOLVES_AT + 1,
+) => {
+  database.exec({
+    sql: upsertBreweryCelebrationQuery,
+    bind: { $player_id: PLAYER_ID, $brew: brew, $ends_at: endsAt },
+  });
 };
 
 export const getUnoccupiedOasisTileId = (database: DbFacade) => {

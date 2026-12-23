@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import type { DefaultValues } from 'react-hook-form';
-import type { z } from 'zod';
 import { ANIMAL_CAGE_ITEM_ID } from '@pillage-first/game-assets/utils/hunters-lodge';
 import type { AttackTargetDto } from '@pillage-first/types/dtos/map';
 import type { ScoutingTarget } from '@pillage-first/types/models/game-event';
@@ -8,7 +7,11 @@ import type { Tile } from '@pillage-first/types/models/tile';
 import { useHeroLoadout } from 'app/(game)/(village-slug)/hooks/use-hero-loadout';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
 import { useTribe } from 'app/(game)/(village-slug)/hooks/use-tribe';
-import { attackOrRaidFormSchema, type UnitSelection } from '../utils/schema';
+import {
+  type AttackOrRaidFormValues,
+  attackOrRaidFormSchema,
+  type UnitSelection,
+} from '../utils/schema';
 import { createTroopFormTargetFromTileId } from '../utils/troop-form';
 import { useAttackTarget } from './use-attack-target';
 import {
@@ -18,8 +21,6 @@ import {
   useCatapultTargets,
 } from './use-catapult-targets';
 import { useTroopMovementForm } from './use-troop-movement-form';
-
-type AttackOrRaidFormValues = z.infer<typeof attackOrRaidFormSchema>;
 
 type TroopMovementAction = AttackOrRaidFormValues['action'];
 

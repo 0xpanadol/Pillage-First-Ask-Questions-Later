@@ -37,7 +37,7 @@ const battle: CombatInput = {
   attacker: {
     ...participant,
     troops: [{ unitId: 'IMPERIAN', amount: 100, smithyImprovementLevel: 0 }],
-    village: { breweryLevel: 0 },
+    village: { brewery: null },
   },
   defender: {
     ...participant,
@@ -238,6 +238,38 @@ describe(resolveCombat, () => {
       expect(result.defender.units[0].amountAfter).toBe(defenders);
       expect(result.statistics.attacker.supplyLost).toBe(100 - attackers);
       expect(result.outcome.totalCarryCapacity).toBe(50 * attackers);
+    },
+  );
+
+  test.each([
+    ['war', 1.2, 'brewery'],
+    ['siege', 1.1, 'selected'],
+    ['conquest', 1.05, 'brewery'],
+  ] as const)(
+    'strengthens the attack by the brew of %s and affects the aim of catapults',
+    (brew, strengthFactor, targeting) => {
+      const input: CombatInput = {
+        ...catapultBattle,
+        catapultTargets: [{ buildingId: 'WAREHOUSE', level: 20 }],
+      };
+      const celebratingInput: CombatInput = {
+        ...input,
+        attacker: {
+          ...input.attacker,
+          village: { brewery: { brew, level: 20 } },
+        },
+      };
+
+      const sober = resolveCombat(input);
+      const celebrating = resolveCombat(celebratingInput);
+
+      expect(celebrating.statistics.attacker.points).toBe(
+        Math.round(sober.statistics.attacker.points * strengthFactor),
+      );
+      expect(sober.siegeResults).toMatchObject([{ targeting: 'selected' }]);
+      expect(celebrating.siegeResults).toMatchObject([
+        { targeting, requestedBuildingId: 'WAREHOUSE' },
+      ]);
     },
   );
 

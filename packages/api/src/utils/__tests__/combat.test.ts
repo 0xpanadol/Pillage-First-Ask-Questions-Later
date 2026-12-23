@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { prepareTestDatabase } from '@pillage-first/api/testing';
 import {
@@ -6,10 +6,12 @@ import {
   createTroopMovementRaidEventMock,
 } from '@pillage-first/mocks/event';
 import { combatInputSchema } from '@pillage-first/types/models/combat';
+import type { DbFacade } from '@pillage-first/utils/facades/database';
 import { resolveCombat } from '../../combat-engine';
 import { setTestBuildingLevel } from '../../db/testing';
 import { getCombatInput } from '../combat';
 import { getVillageTileId } from '../village';
+import { RESOLVES_AT, setBrew, setupPlayerVillages } from './battle-helpers';
 
 test('builds an attack with smithy levels, defenses and separate reinforcements', async () => {
   using database = await prepareTestDatabase();
@@ -115,4 +117,60 @@ test('builds an oasis raid with hero health at arrival and no village defenses',
       schema: z.number(),
     }),
   ).toBe(70);
+});
+
+describe('Brewery of the attacker', () => {
+  const setup = (database: DbFacade) => {
+    const { home, npc, outpost } = setupPlayerVillages(database);
+
+    const getBrewery = () => {
+      const event = createTroopMovementAttackEventMock({
+        villageId: outpost.id,
+        originTileId: outpost.tileId,
+        targetTileId: npc.tileId,
+        startsAt: 5000,
+        duration: 500,
+        troops: { CLUBSWINGER: 1 },
+      });
+
+      return combatInputSchema.parse(getCombatInput(database, event)).attacker
+        .village.brewery;
+    };
+
+    return { home, outpost, getBrewery };
+  };
+
+  test('counts for troops of every village and uses the highest level', async () => {
+    using database = await prepareTestDatabase();
+    const { home, outpost, getBrewery } = setup(database);
+
+    setBrew(database, 'siege');
+    setTestBuildingLevel(database, home.id, 'BREWERY', 7);
+    expect(getBrewery()).toStrictEqual({ brew: 'siege', level: 7 });
+
+    setTestBuildingLevel(database, outpost.id, 'BREWERY', 12);
+    expect(getBrewery()).toStrictEqual({ brew: 'siege', level: 12 });
+  });
+
+  test('is ignored without a celebration', async () => {
+    using database = await prepareTestDatabase();
+    const { home, getBrewery } = setup(database);
+
+    setTestBuildingLevel(database, home.id, 'BREWERY', 20);
+    expect(getBrewery()).toBeNull();
+
+    setBrew(database, 'war', RESOLVES_AT);
+    expect(getBrewery()).toBeNull();
+  });
+
+  test('is ignored once it is destroyed', async () => {
+    using database = await prepareTestDatabase();
+    const { home, getBrewery } = setup(database);
+
+    setBrew(database, 'war');
+    expect(getBrewery()).toBeNull();
+
+    setTestBuildingLevel(database, home.id, 'BREWERY', 0);
+    expect(getBrewery()).toBeNull();
+  });
 });

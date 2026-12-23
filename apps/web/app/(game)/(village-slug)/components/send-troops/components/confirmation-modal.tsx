@@ -7,15 +7,11 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Tribe } from '@pillage-first/types/models/tribe';
-import { calculateTravelDuration } from '@pillage-first/utils/game/troop-movement-duration';
 import {
   calculateDistanceBetweenTiles,
   tileIdToCoordinates,
 } from '@pillage-first/utils/map';
-import { getSelectedTroopAmounts } from 'app/(game)/(village-slug)/components/send-troops/utils/troop-form';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
-import { useEffects } from 'app/(game)/(village-slug)/hooks/use-effects';
-import { useHero } from 'app/(game)/(village-slug)/hooks/use-hero';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
 import {
   UnitTable,
@@ -33,6 +29,7 @@ import {
   DialogTitle,
 } from 'app/components/ui/dialog';
 import { formatTime } from 'app/utils/time';
+import { useTravelDuration } from '../hooks/use-travel-duration';
 import type { BaseTroopFormValues, UnitSelection } from '../utils/schema';
 import { ArrivalTime } from './arrival-time';
 import { MovementDetailRow } from './movement-detail-row';
@@ -214,29 +211,10 @@ const TroopConfirmationMovementDetails = ({
 }: TroopConfirmationMovementDetailsProps) => {
   const { t } = useTranslation();
   const { currentVillage } = useCurrentVillage();
-  const { effects } = useEffects();
-  const { hero } = useHero();
   const { mapSize } = useServer();
+  const travelDuration = useTravelDuration(formData, originTileId);
 
   const resolvedOriginTileId = originTileId ?? currentVillage.tileId;
-
-  const travelDuration = useMemo(() => {
-    return calculateTravelDuration({
-      originTileId: resolvedOriginTileId,
-      targetTileId: formData.target.tileId,
-      mapSize,
-      troops: getSelectedTroopAmounts(formData.units),
-      effects,
-      heroSpeed: hero.stats.speed,
-    });
-  }, [
-    formData.target.tileId,
-    hero.stats.speed,
-    mapSize,
-    resolvedOriginTileId,
-    formData.units,
-    effects,
-  ]);
 
   const distance = useMemo(() => {
     return calculateDistanceBetweenTiles(

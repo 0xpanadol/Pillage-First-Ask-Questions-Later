@@ -72,6 +72,9 @@
     "./utils/culture-points": {
       "default": "./src/utils/culture-points.ts"
     },
+    "./utils/brewery": {
+      "default": "./src/utils/brewery.ts"
+    },
     "./utils/items": {
       "default": "./src/utils/items.ts"
     },

@@ -18,6 +18,7 @@ import { calculateOasisLoyaltyReduction } from '@pillage-first/utils/game/oasis'
 import { randomInt } from '@pillage-first/utils/math';
 import { selectIsPlayerHoldingLargeCelebrationQuery } from '../queries/conquest-queries';
 import { selectCombatDefensesQuery } from '../queries/troop-movement-queries';
+import { getAdministratorEffectiveness } from './brewery';
 import type { OffensiveMovement } from './combat';
 import { hasCulturePointsForNextVillage } from './culture-points';
 import { lowerLoyalty, restoreLoyalty } from './loyalty';
@@ -166,25 +167,20 @@ const attemptVillageConquest = (
     };
   }
 
-  const [isAttackerCelebrating, isDefenderCelebrating] = [
-    villageId,
-    targetVillageId,
-  ].map((id) => {
-    return isPlayerHoldingLargeCelebration(
-      database,
-      getVillagePlayerId(database, id),
-      resolvesAt,
-    );
-  });
+  const attackerId = getVillagePlayerId(database, villageId);
+  const defenderId = getVillagePlayerId(database, targetVillageId);
+
+  const loyaltyReduction =
+    rollLoyaltyReduction(
+      getAdministrators(aftermath.survivors),
+      isPlayerHoldingLargeCelebration(database, attackerId, resolvesAt),
+      isPlayerHoldingLargeCelebration(database, defenderId, resolvesAt),
+    ) * getAdministratorEffectiveness(database, attackerId, resolvesAt);
 
   const loyalty = lowerLoyalty(
     database,
     targetTileId,
-    rollLoyaltyReduction(
-      getAdministrators(aftermath.survivors),
-      isAttackerCelebrating,
-      isDefenderCelebrating,
-    ),
+    Math.round(loyaltyReduction),
     resolvesAt,
   );
   const succeeded = loyalty.loyaltyAfter === 0;

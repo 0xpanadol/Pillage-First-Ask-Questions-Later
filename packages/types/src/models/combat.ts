@@ -5,6 +5,7 @@ import {
   battleTroopsSchema,
 } from './battle';
 import { buildingIdSchema } from './building';
+import { brewSchema } from './celebration';
 import { playerSchema } from './player';
 import { tribeSchema } from './tribe';
 import { unitIdSchema } from './unit';
@@ -82,8 +83,13 @@ const combatParticipantResultSchema = z.strictObject({
 });
 
 export const combatAttackerVillageSchema = z.strictObject({
-  // A positive Brewery level implies an active celebration.
-  breweryLevel: improvementLevelSchema,
+  // Null unless the attacker has a Brewery and is holding a celebration.
+  brewery: z
+    .strictObject({
+      brew: brewSchema,
+      level: improvementLevelSchema.min(1),
+    })
+    .nullable(),
 });
 
 export const combatDefenderVillageSchema = z.strictObject({

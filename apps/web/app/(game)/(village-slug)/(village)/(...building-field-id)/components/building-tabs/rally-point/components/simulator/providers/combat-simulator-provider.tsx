@@ -158,7 +158,7 @@ const createReinforcement = (
 };
 
 const createAttacker = (tribe: Tribe) => {
-  return createParticipant(tribe, { breweryLevel: 0 });
+  return createParticipant(tribe, { brewery: null });
 };
 
 const createDefender = (
@@ -269,8 +269,8 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
         troops: createEmptyTroops(tribe),
         village: {
           ...prevState.attacker.village,
-          breweryLevel:
-            tribe === 'teutons' ? prevState.attacker.village.breweryLevel : 0,
+          brewery:
+            tribe === 'teutons' ? prevState.attacker.village.brewery : null,
         },
       },
     }));
@@ -381,14 +381,19 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
     [],
   );
 
-  const setAttackerBreweryLevel = useCallback((breweryLevel: number) => {
+  const setAttackerBrewery = useCallback<
+    CombatSimulatorContextValue['setAttackerBrewery']
+  >((brewery) => {
     setState((prevState) => ({
       ...prevState,
       attacker: {
         ...prevState.attacker,
         village: {
           ...prevState.attacker.village,
-          breweryLevel: clampInteger(breweryLevel, 0, 20),
+          brewery: brewery && {
+            ...brewery,
+            level: clampInteger(brewery.level, 1, 20),
+          },
         },
       },
     }));
@@ -621,7 +626,7 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
       setDefenderSmithyImprovementLevel,
       setAttackerHeroStats,
       setDefenderHeroStats,
-      setAttackerBreweryLevel,
+      setAttackerBrewery,
       setCatapultTarget,
       setCatapultTargetLevel,
       setDefenderWallLevel,
@@ -649,7 +654,7 @@ export const CombatSimulatorProvider = ({ children }: PropsWithChildren) => {
       setDefenderSmithyImprovementLevel,
       setAttackerHeroStats,
       setDefenderHeroStats,
-      setAttackerBreweryLevel,
+      setAttackerBrewery,
       setCatapultTarget,
       setCatapultTargetLevel,
       setDefenderWallLevel,

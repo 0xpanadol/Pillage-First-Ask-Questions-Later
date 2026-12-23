@@ -22,7 +22,11 @@ const selectTableTriggersQuery =
   "SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = $table ORDER BY name;";
 
 // Tests start from the newest schema, so later changes are undone first.
+const undoBreweryCelebrations = `
+  DROP TABLE brewery_celebrations;
+`;
 const undoTradeOffers = `
+  ${undoBreweryCelebrations}
   DROP TABLE trade_offers;
 `;
 const undoGameplaySettings = `
@@ -266,5 +270,18 @@ describe(upgradeDb, () => {
     expect(getEvents(database, 'npcActivity')).toMatchObject([
       { startsAt: now, duration: NPC_ACTIVITY_MAX_INTERVAL },
     ]);
+  });
+
+  test('0.4.101 makes room for Brewery celebrations', async () => {
+    using database = await prepareTestDatabase();
+    const expectedState = getTableState(database, 'brewery_celebrations');
+
+    database.execMulti({ sql: undoBreweryCelebrations });
+
+    upgradeDb(database, encodeAppVersionToDatabaseUserVersion('0.4.100'));
+
+    expect(getTableState(database, 'brewery_celebrations')).toEqual(
+      expectedState,
+    );
   });
 });

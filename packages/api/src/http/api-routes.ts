@@ -4,6 +4,10 @@ import {
   updateBookmark,
 } from './controllers/bookmark-controllers';
 import {
+  getBrewery,
+  startVillageBreweryCelebration,
+} from './controllers/brewery-controllers';
+import {
   getVillageCelebration,
   startVillageCelebration,
 } from './controllers/celebration-controllers';
@@ -263,12 +267,14 @@ export const apiRoutes = [
   createRoute(getPlayerBySlug),
   createRoute(getPlayerVillageListing),
   createRoute(getPlayerVillagesWithPopulation),
+  createRoute(getBrewery),
 
   // Villages
   createRoute(getVillageBySlug),
   createRoute(getVillageCulturePoints),
   createRoute(getVillageCelebration),
   createRoute(startVillageCelebration),
+  createRoute(startVillageBreweryCelebration),
   createRoute(getVillageStorage),
   createRoute(getGatherersHutExpeditions),
   createRoute(getStationedTroopsByTile),

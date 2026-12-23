@@ -117,3 +117,4 @@ export const attackOrRaidFormSchema = z
 
 export type UnitSelection = z.infer<typeof unitSelectionSchema>;
 export type BaseTroopFormValues = z.infer<typeof baseTroopFormSchema>;
+export type AttackOrRaidFormValues = z.infer<typeof attackOrRaidFormSchema>;

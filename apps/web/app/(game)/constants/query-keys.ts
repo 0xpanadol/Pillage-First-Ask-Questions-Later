@@ -42,6 +42,7 @@ export const oasisAnimalFinderCacheKey = 'oasis-animal-finder';
 export const occupiableOasisInRangeCacheKey = 'occupiable-oasis-in-range';
 export const loyaltyCacheKey = 'loyalty';
 export const villageCelebrationCacheKey = 'village-celebration';
+export const breweryCacheKey = 'brewery';
 export const playerRankingsCacheKey = 'player-rankings';
 export const villageRankingsCacheKey = 'village-rankings';
 export const gameWorldOverviewStatisticsCacheKey =

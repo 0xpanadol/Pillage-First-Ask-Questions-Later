@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { GiVisoredHelm } from 'react-icons/gi';
 import { sortTroops } from '@pillage-first/game-assets/utils/troops';
 import { useUnitImprovement } from 'app/(game)/(village-slug)/(village)/(...building-field-id)/components/building-tabs/unit-production-buildings/components/hooks/use-unit-improvement';
+import { useBrewery } from 'app/(game)/(village-slug)/hooks/use-brewery';
 import { useHero } from 'app/(game)/(village-slug)/hooks/use-hero';
 import { useHeroLoadout } from 'app/(game)/(village-slug)/hooks/use-hero-loadout';
 import { useTribe } from 'app/(game)/(village-slug)/hooks/use-tribe';
@@ -15,6 +16,7 @@ export const CombatSimulatorLoadTroopsButton = () => {
   const { t } = useTranslation();
   const tribe = useTribe();
   const { hero } = useHero();
+  const { breweryLevel, breweryCelebration } = useBrewery();
   const { heroLoadout } = useHeroLoadout();
   const { getDeployableTroops } = useVillageTroops();
   const { unitImprovements } = useUnitImprovement();
@@ -23,6 +25,7 @@ export const CombatSimulatorLoadTroopsButton = () => {
     setAttackerTribe,
     setAttackerTroops,
     setAttackerHeroStats,
+    setAttackerBrewery,
     setDefenderTribe,
     setDefenderTroops,
     setDefenderHeroStats,
@@ -50,6 +53,11 @@ export const CombatSimulatorLoadTroopsButton = () => {
       }
       setAttackerTroops(troops);
       setAttackerHeroStats(heroStats);
+      setAttackerBrewery(
+        breweryCelebration === null || breweryLevel === 0
+          ? null
+          : { brew: breweryCelebration.brew, level: breweryLevel },
+      );
     } else {
       if (state.defender.tribe !== tribe) {
         setDefenderTribe(tribe);

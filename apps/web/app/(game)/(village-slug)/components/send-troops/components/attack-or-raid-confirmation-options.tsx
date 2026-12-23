@@ -1,6 +1,5 @@
 import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { z } from 'zod';
 import type { Building } from '@pillage-first/types/models/building';
 import type { ScoutingTarget } from '@pillage-first/types/models/game-event';
 import {
@@ -12,10 +11,8 @@ import {
 } from 'app/components/ui/form';
 import { RadioGroup, RadioGroupOption } from 'app/components/ui/radio-group';
 import type { AttackOrRaidConfirmationOption } from '../hooks/use-attack-or-raid-form';
-import type { attackOrRaidFormSchema } from '../utils/schema';
+import type { AttackOrRaidFormValues } from '../utils/schema';
 import { CatapultTargetSelect } from './catapult-target-select';
-
-type AttackOrRaidFormValues = z.infer<typeof attackOrRaidFormSchema>;
 
 type AttackOrRaidConfirmationOptionsProps = {
   confirmationOption: AttackOrRaidConfirmationOption | null;
