@@ -1,133 +1,91 @@
-# Pillage First! (Ask Questions Later)
+<p align="center">
+  <a href="https://pillagefirst.com">
+    <picture>
+      <source media="(min-width: 768px)" srcset="./.github/assets/landing/readme-logo-desktop.svg">
+      <img src="./.github/pillage-first-logo.svg" width="70%" alt="Pillage First! (Ask Questions Later) logo">
+    </picture>
+  </a>
+</p>
 
-Pillage First! (Ask Questions Later) is an **open-source**, **single-player** **strategy game** inspired by Travian.
+[**Pillage First! (Ask Questions Later)**](https://pillagefirst.com) is an open-source, single-player browser strategy game inspired by
+Travian.
 
-Build villages, manage resources, train troops, and wage war in **persistent**, **massive**, **offline-first** game
-worlds. It requires no account or
-download.
-
-Game mechanics are inspired by both Travian Legends and Travian Kingdoms. It's designed to be as light-weight as
-possible, giving you a
-great experience even on older devices. It is not a Travian clone per se, because it iterates on the original design and
-introduces new
-features.
-
-You can see the current stable version at: [pillagefirst.netlify.app](https://pillagefirst.netlify.app)
-
-Remember: pillage first, ask questions later! ⚔️🔥
-
-![Join our Discord server](https://img.shields.io/discord/1282804642807283842?style=flat&logo=discord&logoColor=white&label=Join%20our%20Discord%20server&labelColor=%235865F2)
-
-> [!NOTE]
-> Very much still work in progress.
+Build villages, manage resources, train troops, go on adventures, and wage war in persistent, offline-first worlds.
+Play in your browser without an account or download.
 
 <p align="center">
-  <img src="/.github/assets/mobile-map-view.png" width="30%">
-  &nbsp;
-  <img src="/.github/assets/mobile-building-construction-list.png" width="30%">
-  &nbsp;
-  <img src="/.github/assets/mobile-resources-view.png" width="30%">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (min-width: 1200px)" srcset="/.github/assets/landing/image-3-dark-20261214182854-720.avif">
+    <source media="(prefers-color-scheme: dark) and (min-width: 768px)" srcset="/.github/assets/landing/image-3-dark-20261214182854-480.avif">
+    <source media="(prefers-color-scheme: dark)" srcset="/.github/assets/landing/image-3-dark-20261214182854-240.avif">
+    <source media="(min-width: 1200px)" srcset="/.github/assets/landing/image-3-light-20261214182854-720.avif">
+    <source media="(min-width: 768px)" srcset="/.github/assets/landing/image-3-light-20261214182854-480.avif">
+    <img src="/.github/assets/landing/image-3-light-20261214182854-240.avif" width="32%" alt="Map view">
+  </picture><picture>
+    <source media="(prefers-color-scheme: dark) and (min-width: 1200px)" srcset="/.github/assets/landing/image-1-dark-20261214182854-720.avif">
+    <source media="(prefers-color-scheme: dark) and (min-width: 768px)" srcset="/.github/assets/landing/image-1-dark-20261214182854-480.avif">
+    <source media="(prefers-color-scheme: dark)" srcset="/.github/assets/landing/image-1-dark-20261214182854-240.avif">
+    <source media="(min-width: 1200px)" srcset="/.github/assets/landing/image-1-light-20261214182854-720.avif">
+    <source media="(min-width: 768px)" srcset="/.github/assets/landing/image-1-light-20261214182854-480.avif">
+    <img src="/.github/assets/landing/image-1-light-20261214182854-240.avif" width="32%" alt="Resources view">
+  </picture><picture>
+    <source media="(prefers-color-scheme: dark) and (min-width: 1200px)" srcset="/.github/assets/landing/image-4-dark-20261214182854-720.avif">
+    <source media="(prefers-color-scheme: dark) and (min-width: 768px)" srcset="/.github/assets/landing/image-4-dark-20261214182854-480.avif">
+    <source media="(prefers-color-scheme: dark)" srcset="/.github/assets/landing/image-4-dark-20261214182854-240.avif">
+    <source media="(min-width: 1200px)" srcset="/.github/assets/landing/image-4-light-20261214182854-720.avif">
+    <source media="(min-width: 768px)" srcset="/.github/assets/landing/image-4-light-20261214182854-480.avif">
+    <img src="/.github/assets/landing/image-4-light-20261214182854-240.avif" width="32%" alt="Village view">
+  </picture>
 </p>
+
+# Make the world your own
+
+Choose your tribe, game speed, and difficulty when you create a world. The game world is completely yours, forever.
+
+[Remember: pillage first, ask questions later! ⚔️🔥](https://pillagefirst.com/game-worlds/create)
+
+# Host your own version
+
+Deploy Pillage First! to Netlify or follow the [self-hosting guide](https://pillagefirst.com/self-hosting)
+to set up a GitHub fork, transfer your saves and update your copy.
+
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/jurerotar/Pillage-First-Ask-Questions-Later)
 
 # Motivation
 
 I've always been a huge fan of Travian and similar browser-based strategy games. The slow, methodical village-building,
-resource management,
-and real-time progression made those games special.
+resource management, and real-time progression made those games incredibly special.
 
-Sadly, Travian requires a massive time (and gold!) investment to remain competitive. Not being able to commit either of
-these, I set out to
-create a similar, but less commitment-hungry experience.
-
-**Pillage First!** is my attempt to recreate that experience as a **single-player Travian alternative**, with the same
-core mechanics, but
-modernized,
-**offline-friendly**, and **fully open source**, with no game mechanics to incentivize spending real-world money. Just
-the classic gameplay
-loop,
-reimagined for solo play.
-
-### Can this project be converted to multiplayer?
-
-**Yes!** This project was actually rebuilt from the ground up to make it as compatible as possible with a potential
-backend integration.
-You can find more technical details on how the app works and how a backend integration might look like
-in [ARCHITECTURE.md](/docs/ARCHITECTURE.md).
-
-That being said, the current goal is to keep this repository as a standalone, offline-first app focused on single-player
-gameplay.
-
-One of the hopes for the future of this project is that someone might eventually fork the project, restructure it, and
-connect it to a
-backend, enabling a multiplayer experience. Most of the frontend can be completely reused, making the transition easier
-than starting from
-scratch.
-
-If you’re passionate about backend development and want to help bring multiplayer to life — feel free to reach out!
-
-### Why single-player?
-
-There are a few key reasons I chose to focus on single-player:
-
-- **Moderation cost & complexity** - multiplayer comes with a whole layer of moderation challenges — things like chat
-  filters, reporting tools, cheat
-  prevention, and account systems. They’re not just one-time features either; they need constant upkeep and care. For a
-  solo developer, that’s a massive investment of time and energy that could easily overshadow the actual game
-  development. With single-player, I can skip all of that and stay focused on building the experience itself.
-
-
-- **Offline-first accessibility** - by skipping networking, the game becomes fully
-  playable offline. This makes it more
-  accessible to players with limited or unreliable internet access, and ensures the experience is consistent regardless
-  of connection quality.
-
-
-- **Frontend challenge** - building a rich, complex app entirely in the browser is a rare and rewarding challenge. It
-  pushes me to solve problems
-  like state management, simulation, and performance, all within the constraints of a browser environment.
-
-### Are there game design differences between Travian and Pillage First!?
-
-Yes, there are a few! The main ones include new buildings, additional playable tribes, the removal of the capital
-village mechanic, and new hero items. Game design is an ongoing conversation in
-our [Discord server](https://discord.gg/Ep7NKVXUZA), so feel free to hop in and share your thoughts!
-
-### Why not stick with the original?
-
-While I love Travian, I (and many more like me) just don't have the time to commit to it
-anymore. Pulling all-nighters, finding duals from across the world and making sure account is covered 24/7 was fun in
-middle school, but it's not something I want to (or even can?) engage in now. I want to be able to take a break,
-whenever life gets in the way, and for the game to respect that.
-
-I want this game to be a more accessible, customizable and time-friendly version of Travian.
-
-# Roadmap
-
-See the [ROADMAP.md](/docs/ROADMAP.md) for a full list of supported & upcoming features.
+Staying competitive in Travian took more time (and gold!) than I could commit. I built **Pillage First!** to keep
+the parts I love in a game I could play at my own pace, with more room to customize the experience and no mechanics
+that encourage spending real money.
 
 # Contributing
 
 All contributions to **Pillage First! (Ask Questions Later)** are welcome! We're always on the lookout for contributors
-in development, game
-design and UI/UX design.
+in development, game design and UI/UX design. You can find a detailed list of roles you can help with
+here: [pillagefirst.com/get-involved](https://pillagefirst.com/get-involved)
 
-> [!WARNING]
-> We currently only accept localization changes for the English language.
-
-Please refer to the [contribution guide](./CONTRIBUTING.md) for more information.
+Detailed development documentation is available here: [CONTRIBUTING.md](./CONTRIBUTING.md)
 
 If this project interests you, we welcome you to join our [Discord server](https://discord.gg/Ep7NKVXUZA) and say hi!
 
-Other ways to help the project are:
+### Special thanks
 
-- Starring and forking the project on GitHub.
-- Sharing ideas, feedback, or suggestions either on GitHub issue tracker, or in Discord.
-- Asking questions. Your interest helps us shape the game faster and better.
+We want to thank our [ever-increasing list of contributors](./CONTRIBUTORS.md).
 
-Thanks for your interest!
+**Thank you to everybody who has already done their part in making this project come to life!**
 
 # License
 
 This project is licensed under the GNU Affero General Public License v3.0.
 
 See the [LICENSE.md](/LICENSE.md) or https://gnu.org/licenses/agpl-3.0 for details.
+
+# Useful links
+
+Check out these links to learn more about Pillage First!:
+
+- [Join our Discord server](https://discord.gg/Ep7NKVXUZA)
+- [FAQ](https://pillagefirst.com/frequently-asked-questions)
+- [Get involved](https://pillagefirst.com/get-involved)

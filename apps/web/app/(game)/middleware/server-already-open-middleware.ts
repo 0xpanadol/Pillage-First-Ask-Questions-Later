@@ -1,0 +1,21 @@
+import { redirect } from 'react-router';
+import type { Route } from '@react-router/types/app/(game)/+types/layout';
+import { doesGameWorldExist, isGameWorldLocked } from 'app/utils/middleware';
+
+// Check whether server even exists && whether server is already opened in another tab
+export const serverExistAndLockMiddleware: Route.ClientMiddlewareFunction =
+  async ({ params }) => {
+    const { serverSlug } = params;
+
+    const gameWorldExists = await doesGameWorldExist(serverSlug);
+
+    if (!gameWorldExists) {
+      throw redirect(`/game/${serverSlug}/not-found`);
+    }
+
+    const isLocked = await isGameWorldLocked(serverSlug);
+
+    if (isLocked) {
+      throw redirect(`/game/${serverSlug}/not-allowed`);
+    }
+  };

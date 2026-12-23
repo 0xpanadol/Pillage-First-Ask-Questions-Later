@@ -1,0 +1,255 @@
+export const selectMarketplaceVillageByIdQuery = `
+  SELECT
+    v.id,
+    v.tile_id AS tileId,
+    v.player_id AS playerId,
+    ti.tribe
+  FROM
+    villages v
+      JOIN players p ON p.id = v.player_id
+      JOIN tribe_ids ti ON ti.id = p.tribe_id
+  WHERE
+    v.id = $village_id;
+`;
+
+export const selectMarketplaceVillageByTileIdQuery = `
+  SELECT
+    v.id,
+    v.tile_id AS tileId,
+    v.player_id AS playerId,
+    ti.tribe
+  FROM
+    villages v
+      JOIN players p ON p.id = v.player_id
+      JOIN tribe_ids ti ON ti.id = p.tribe_id
+  WHERE
+    v.tile_id = $tile_id;
+`;
+
+export const selectMarketplaceVillageWithTargetByTileIdQuery = `
+  WITH source_village AS (
+    SELECT
+      v.id,
+      v.tile_id AS tileId,
+      v.player_id AS playerId,
+      ti.tribe
+    FROM
+      villages v
+        JOIN players p ON p.id = v.player_id
+        JOIN tribe_ids ti ON ti.id = p.tribe_id
+    WHERE
+      v.tile_id = $tile_id
+  )
+  SELECT
+    source_village.*,
+    target_village.id AS targetVillageId,
+    target_village.tile_id AS targetVillageTileId
+  FROM
+    source_village
+      LEFT JOIN villages target_village ON target_village.tile_id = $target_tile_id;
+`;
+
+const usedMerchantAmount = `
+  COALESCE(
+    (
+      WITH transfers AS MATERIALIZED (
+        SELECT village_id, meta FROM events WHERE type = 'resourceTransfer'
+      )
+      SELECT SUM(CAST(JSON_EXTRACT(meta, '$.merchantAmount') AS INTEGER))
+      FROM transfers
+      WHERE village_id = v.id
+    ),
+    0
+  )
+`;
+
+const merchantCapacityEffectId =
+  "(SELECT id FROM effect_ids WHERE effect = 'merchantCapacity')";
+
+export const selectVillageMerchantStatsByVillageIdQuery = `
+  SELECT
+    v.id,
+    v.tile_id AS tileId,
+    v.player_id AS playerId,
+    ti.tribe,
+    COALESCE(
+      (
+        SELECT MAX(bf.level)
+        FROM
+          building_fields bf
+            CROSS JOIN building_ids bi ON bi.id = bf.building_id
+        WHERE
+          bf.village_id = v.id
+          AND bi.building = 'MARKETPLACE'
+          AND bf.level > 0
+      ),
+      0
+    ) AS marketplaceLevel,
+    ${usedMerchantAmount} AS usedMerchantAmount,
+    (
+      WITH relevant_effects AS (
+        SELECT * FROM effects
+        WHERE tile_id = v.tile_id
+          AND effect_id = ${merchantCapacityEffectId}
+        UNION ALL
+        SELECT * FROM effects
+        WHERE effect_id = ${merchantCapacityEffectId}
+          AND scope_id IN (1, 3)
+          AND tile_id IS NOT v.tile_id
+      )
+      SELECT json_group_array(json_object(
+        'id', ei.effect,
+        'value', e.value,
+        'type', et.type,
+        'scope', es.scope,
+        'source', eso.source,
+        'tileId', e.tile_id,
+        'sourceSpecifier', e.source_specifier
+      ))
+      FROM relevant_effects e
+        CROSS JOIN effect_ids ei ON ei.id = e.effect_id
+        JOIN effect_type_ids et ON et.id = e.type_id
+        JOIN effect_scope_ids es ON es.id = e.scope_id
+        JOIN effect_source_ids eso ON eso.id = e.source_id
+      WHERE ei.effect = 'merchantCapacity'
+    ) AS effectsJson
+  FROM
+    villages v
+      JOIN players p ON p.id = v.player_id
+      JOIN tribe_ids ti ON ti.id = p.tribe_id
+  WHERE
+    v.id = $village_id;
+`;
+
+export const selectVillageMerchantStatsByTileIdQuery = `
+  SELECT
+    v.id,
+    v.tile_id AS tileId,
+    v.player_id AS playerId,
+    ti.tribe,
+    COALESCE(
+      (
+        SELECT MAX(bf.level)
+        FROM
+          building_fields bf
+            CROSS JOIN building_ids bi ON bi.id = bf.building_id
+        WHERE
+          bf.village_id = v.id
+          AND bi.building = 'MARKETPLACE'
+          AND bf.level > 0
+      ),
+      0
+    ) AS marketplaceLevel,
+    ${usedMerchantAmount} AS usedMerchantAmount,
+    (
+      WITH relevant_effects AS (
+        SELECT * FROM effects
+        WHERE tile_id = v.tile_id
+          AND effect_id = ${merchantCapacityEffectId}
+        UNION ALL
+        SELECT * FROM effects
+        WHERE effect_id = ${merchantCapacityEffectId}
+          AND scope_id IN (1, 3)
+          AND tile_id IS NOT v.tile_id
+      )
+      SELECT json_group_array(json_object(
+        'id', ei.effect,
+        'value', e.value,
+        'type', et.type,
+        'scope', es.scope,
+        'source', eso.source,
+        'tileId', e.tile_id,
+        'sourceSpecifier', e.source_specifier
+      ))
+      FROM relevant_effects e
+        CROSS JOIN effect_ids ei ON ei.id = e.effect_id
+        JOIN effect_type_ids et ON et.id = e.type_id
+        JOIN effect_scope_ids es ON es.id = e.scope_id
+        JOIN effect_source_ids eso ON eso.id = e.source_id
+      WHERE ei.effect = 'merchantCapacity'
+    ) AS effectsJson
+  FROM
+    villages v
+      JOIN players p ON p.id = v.player_id
+      JOIN tribe_ids ti ON ti.id = p.tribe_id
+  WHERE
+    v.tile_id = $tile_id;
+`;
+
+export const selectVillageMerchantStatsWithTargetByTileIdQuery = `
+  WITH source_village AS (
+    SELECT
+      v.id,
+      v.tile_id AS tileId,
+      v.player_id AS playerId,
+      ti.tribe,
+      COALESCE(
+        (
+          SELECT MAX(bf.level)
+          FROM
+            building_fields bf
+              CROSS JOIN building_ids bi ON bi.id = bf.building_id
+          WHERE
+            bf.village_id = v.id
+            AND bi.building = 'MARKETPLACE'
+            AND bf.level > 0
+        ),
+        0
+      ) AS marketplaceLevel,
+      ${usedMerchantAmount} AS usedMerchantAmount,
+      (
+        WITH relevant_effects AS NOT MATERIALIZED (
+          SELECT * FROM effects
+          WHERE tile_id = v.tile_id
+            AND effect_id = ${merchantCapacityEffectId}
+          UNION ALL
+          SELECT * FROM effects
+          WHERE effect_id = ${merchantCapacityEffectId}
+            AND scope_id IN (1, 3)
+            AND tile_id IS NOT v.tile_id
+        )
+        SELECT json_group_array(json_object(
+          'id', ei.effect,
+          'value', e.value,
+          'type', et.type,
+          'scope', es.scope,
+          'source', eso.source,
+          'tileId', e.tile_id,
+          'sourceSpecifier', e.source_specifier
+        ))
+        FROM relevant_effects e
+          CROSS JOIN effect_ids ei ON ei.id = e.effect_id
+          JOIN effect_type_ids et ON et.id = e.type_id
+          JOIN effect_scope_ids es ON es.id = e.scope_id
+          JOIN effect_source_ids eso ON eso.id = e.source_id
+        WHERE ei.effect = 'merchantCapacity'
+      ) AS effectsJson
+    FROM
+      villages v
+        JOIN players p ON p.id = v.player_id
+        JOIN tribe_ids ti ON ti.id = p.tribe_id
+      WHERE
+        v.tile_id = $tile_id
+  )
+  SELECT
+    source_village.*,
+    target_village.id AS targetVillageId,
+    target_village.tile_id AS targetVillageTileId
+  FROM
+    source_village
+      LEFT JOIN villages target_village ON target_village.tile_id = $target_tile_id;
+`;
+
+export const selectMerchantMovementStatsByVillageIdQuery = `
+  SELECT
+    ti.tribe,
+    s.map_size AS mapSize,
+    s.speed
+  FROM
+    villages v
+      JOIN players p ON p.id = v.player_id
+      JOIN tribe_ids ti ON ti.id = p.tribe_id
+      CROSS JOIN servers s
+  WHERE
+    v.id = $village_id;
+`;

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": "@pillage-first/game-assets",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "author": "Jure Rotar <hello@jurerotar.com>",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jurerotar/Pillage-First-Ask-Questions-Later",
+    "directory": "packages/game-assets"
+  },
+  "exports": {
+    "./buildings": {
+      "default": "./src/buildings.ts"
+    },
+    "./oasis": {
+      "default": "./src/oasis.ts"
+    },
+    "./units": {
+      "default": "./src/units.ts"
+    },
+    "./items": {
+      "default": "./src/items.ts"
+    },
+    "./auctions": {
+      "default": "./src/auctions.ts"
+    },
+    "./quests": {
+      "default": "./src/quests.ts"
+    },
+    "./player": {
+      "default": "./src/player.ts"
+    },
+    "./factions": {
+      "default": "./src/factions.ts"
+    },
+    "./reputation": {
+      "default": "./src/reputation.ts"
+    },
+    "./village": {
+      "default": "./src/village.ts"
+    },
+    "./merchants": {
+      "default": "./src/merchants.ts"
+    },
+    "./loot-tables": {
+      "default": "./src/loot-tables.ts"
+    },
+    "./utils/troops": {
+      "default": "./src/utils/troops.ts"
+    },
+    "./utils/quests": {
+      "default": "./src/utils/quests.ts"
+    },
+    "./utils/hero": {
+      "default": "./src/utils/hero.ts"
+    },
+    "./utils/buildings": {
+      "default": "./src/utils/buildings.ts"
+    },
+    "./utils/culture-points": {
+      "default": "./src/utils/culture-points.ts"
+    },
+    "./utils/items": {
+      "default": "./src/utils/items.ts"
+    },
+    "./utils/auctions": {
+      "default": "./src/utils/auctions.ts"
+    },
+    "./utils/adventures": {
+      "default": "./src/utils/adventures.ts"
+    },
+    "./utils/units": {
+      "default": "./src/utils/units.ts"
+    },
+    "./utils/hunters-lodge": {
+      "default": "./src/utils/hunters-lodge.ts"
+    },
+    "./utils/trapper": {
+      "default": "./src/utils/trapper.ts"
+    },
+    "./utils/gatherers-hut": {
+      "default": "./src/utils/gatherers-hut.ts"
+    },
+    "./factories/unit-research": {
+      "default": "./src/factories/unit-research.ts"
+    },
+    "./utils/loyalty": {
+      "default": "./src/utils/loyalty.ts"
+    }
+  },
+  "scripts": {
+    "lint:check": "biome lint --no-errors-on-unmatched",
+    "lint": "biome lint --fix --no-errors-on-unmatched",
+    "lint:check/oxlint": "oxlint",
+    "lint/oxlint": "oxlint --fix",
+    "format:check": "biome ci --linter-enabled=false",
+    "format": "biome check --write --no-errors-on-unmatched",
+    "test": "vitest",
+    "type-check": "tsc"
+  },
+  "dependencies": {
+    "@pillage-first/utils": "*",
+    "ts-seedrandom": "1.6.0"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": "@pillage-first/utils",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "author": "Jure Rotar <hello@jurerotar.com>",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jurerotar/Pillage-First-Ask-Questions-Later",
+    "directory": "packages/utils"
+  },
+  "exports": {
+    "./changelog": {
+      "default": "./src/changelog.ts"
+    },
+    "./math": {
+      "default": "./src/math.ts"
+    },
+    "./map": {
+      "default": "./src/map.ts"
+    },
+    "./reputation": {
+      "default": "./src/reputation.ts"
+    },
+    "./random": {
+      "default": "./src/random.ts"
+    },
+    "./loot-table": {
+      "default": "./src/loot-table.ts"
+    },
+    "./format": {
+      "default": "./src/format.ts"
+    },
+    "./array": {
+      "default": "./src/array.ts"
+    },
+    "./version": {
+      "default": "./src/version.ts"
+    },
+    "./env": {
+      "default": "./src/env.ts"
+    },
+    "./errors": {
+      "default": "./src/errors.ts"
+    },
+    "./fenwick-tree": {
+      "default": "./src/fenwick-tree.ts"
+    },
+    "./opfs-lock-retry": {
+      "default": "./src/opfs-lock-retry.ts"
+    },
+    "./types": {
+      "default": "./src/types.ts"
+    },
+    "./game/combat": {
+      "default": "./src/game/combat.ts"
+    },
+    "./game/calculate-computed-effect": {
+      "default": "./src/game/calculate-computed-effect.ts"
+    },
+    "./game/troop-movement-duration": {
+      "default": "./src/game/troop-movement-duration.ts"
+    },
+    "./game/calculate-current-resources": {
+      "default": "./src/game/calculate-current-resources.ts"
+    },
+    "./game/building-requirements": {
+      "default": "./src/game/building-requirements.ts"
+    },
+    "./guards/effect": {
+      "default": "./src/guards/effect-guards.ts"
+    },
+    "./guards/event": {
+      "default": "./src/guards/event-guards.ts"
+    },
+    "./guards/building": {
+      "default": "./src/guards/building-guards.ts"
+    },
+    "./guards/quest": {
+      "default": "./src/guards/quest-guards.ts"
+    },
+    "./guards/map": {
+      "default": "./src/guards/map-guards.ts"
+    },
+    "./guards/report": {
+      "default": "./src/guards/report-guards.ts"
+    },
+    "./guards/troop": {
+      "default": "./src/guards/troop-guards.ts"
+    },
+    "./facades/database": {
+      "default": "./src/facades/database-facade.ts"
+    }
+  },
+  "scripts": {
+    "lint:check": "biome lint --no-errors-on-unmatched",
+    "lint": "biome lint --fix --no-errors-on-unmatched",
+    "lint:check/oxlint": "oxlint",
+    "lint/oxlint": "oxlint --fix",
+    "format:check": "biome ci --linter-enabled=false",
+    "format": "biome check --write --no-errors-on-unmatched",
+    "test": "vitest",
+    "type-check": "tsc"
+  },
+  "dependencies": {
+    "@pillage-first/types": "*",
+    "ts-seedrandom": "1.6.0"
+  },
+  "devDependencies": {
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}
