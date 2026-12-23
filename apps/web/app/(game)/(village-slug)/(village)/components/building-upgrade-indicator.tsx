@@ -2,7 +2,6 @@ import {
   type MouseEvent as ReactMouseEvent,
   type TouchEvent as ReactTouchEvent,
   use,
-  useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdUpgrade } from 'react-icons/md';
@@ -58,9 +57,6 @@ const UpgradeButton = ({
   const { t } = useTranslation();
   const { level, buildingId } = buildingField;
 
-  const [shouldShowUpgradeButton, setShouldShowUpgradeButton] =
-    useState<boolean>(false);
-
   const onUpgradeButtonClick = (event: ReactMouseEvent | ReactTouchEvent) => {
     event.stopPropagation();
     event.preventDefault();
@@ -69,24 +65,22 @@ const UpgradeButton = ({
 
   return (
     <button
-      className="hover:scale-125 rounded-full non-selectable cursor-pointer pointer-events-auto transition-transform relative focus:outline-hidden focus:ring-2 focus:ring-black/80 dark:focus:ring-ring"
+      className="group/upgrade hover:scale-125 rounded-full non-selectable cursor-pointer pointer-events-auto transition-transform relative focus:outline-hidden focus:ring-2 focus:ring-black/80 dark:focus:ring-ring"
       type="button"
       aria-label={t('Upgrade {{building}} to level {{level}}', {
         building: t(`BUILDINGS.${buildingId}.NAME`),
         level: nextLevel,
       })}
       onClick={onUpgradeButtonClick}
-      onMouseEnter={() => setShouldShowUpgradeButton(true)}
-      onMouseLeave={() => setShouldShowUpgradeButton(false)}
     >
       <BorderIndicator
         backgroundVariant={backgroundVariant}
         variant={variant}
       >
-        {shouldShowUpgradeButton && (
-          <MdUpgrade className="size-3/4 rounded-full text-muted-foreground" />
-        )}
-        {!shouldShowUpgradeButton && <span>{level}</span>}
+        <span className="transition-[opacity,scale] motion-reduce:transition-none group-hover/upgrade:scale-50 group-hover/upgrade:opacity-0 group-focus-visible/upgrade:scale-50 group-focus-visible/upgrade:opacity-0">
+          {level}
+        </span>
+        <MdUpgrade className="absolute size-3/4 scale-50 rounded-full text-muted-foreground opacity-0 transition-[opacity,scale] motion-reduce:transition-none group-hover/upgrade:scale-100 group-hover/upgrade:opacity-100 group-focus-visible/upgrade:scale-100 group-focus-visible/upgrade:opacity-100" />
       </BorderIndicator>
     </button>
   );
@@ -125,7 +119,6 @@ export const BuildingUpgradeIndicator = ({
 
   const ChildComponent = canUpgrade && isHovered ? UpgradeButton : StaticButton;
 
-  // TODO: Transitions needs to added here, the icon currently just pops in
   return (
     <ChildComponent
       buildingField={buildingField}

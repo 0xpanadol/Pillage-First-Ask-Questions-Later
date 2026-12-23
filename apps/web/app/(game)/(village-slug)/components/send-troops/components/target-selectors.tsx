@@ -1,9 +1,9 @@
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { CoordinateInput } from 'app/(game)/(village-slug)/components/coordinate-input';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
 import { usePlayerVillageListing } from 'app/(game)/(village-slug)/hooks/use-player-village-listing';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
-import { Input } from 'app/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -11,10 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from 'app/components/ui/select';
-import {
-  createTroopFormTargetFromCoordinates,
-  parseOptionalInteger,
-} from '../utils/troop-form';
+import { createTroopFormTargetFromCoordinates } from '../utils/troop-form';
 
 type TargetFormValues = {
   target: {
@@ -110,18 +107,9 @@ export const CoordinateSelector = ({
   const { mapSize } = useServer();
   const target = watch('target');
 
-  const coordinateRadius = mapSize / 2;
-  const minCoordinate = Math.ceil(-coordinateRadius);
-  const maxCoordinate = Math.floor(coordinateRadius);
-  const xValue = target.x ?? '';
-  const yValue = target.y ?? '';
-
-  const clampCoordinate = (coordinate: number | undefined) => {
-    if (coordinate === undefined) {
-      return undefined;
-    }
-
-    return Math.min(Math.max(coordinate, minCoordinate), maxCoordinate);
+  const labels = {
+    x: t('x coordinate'),
+    y: t('y coordinate'),
   };
 
   const updateTarget = (nextTarget: TargetFormValues['target']) => {
@@ -137,53 +125,30 @@ export const CoordinateSelector = ({
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex gap-4">
-        <div className="flex flex-col gap-1 w-20">
+    <div className="flex gap-4">
+      {(['x', 'y'] as const).map((axis) => (
+        <div
+          key={axis}
+          className="flex flex-col gap-1"
+        >
           <label
-            htmlFor="target-x"
+            htmlFor={`target-${axis}`}
             className="text-xs font-medium text-muted-foreground"
           >
-            {t('x coordinate')}
+            {labels[axis]}
           </label>
-          <Input
-            id="target-x"
-            type="number"
+          <CoordinateInput
+            id={`target-${axis}`}
+            className="bg-emerald-50/50 dark:bg-emerald-950/20"
             disabled={disabled}
-            min={minCoordinate}
-            max={maxCoordinate}
-            step={1}
-            value={xValue}
-            onChange={(e) => {
-              const x = clampCoordinate(parseOptionalInteger(e.target.value));
-              updateTarget({ ...target, x });
-            }}
-            className="w-16 h-8 bg-emerald-50/50 dark:bg-emerald-950/20"
+            limit={Math.floor(mapSize / 2)}
+            value={target[axis]}
+            onValueChange={(value) =>
+              updateTarget({ ...target, [axis]: value })
+            }
           />
         </div>
-        <div className="flex flex-col gap-1 w-20">
-          <label
-            htmlFor="target-y"
-            className="text-xs font-medium text-muted-foreground"
-          >
-            {t('y coordinate')}
-          </label>
-          <Input
-            id="target-y"
-            type="number"
-            disabled={disabled}
-            min={minCoordinate}
-            max={maxCoordinate}
-            step={1}
-            value={yValue}
-            onChange={(e) => {
-              const y = clampCoordinate(parseOptionalInteger(e.target.value));
-              updateTarget({ ...target, y });
-            }}
-            className="w-16 h-8 bg-emerald-50/50 dark:bg-emerald-950/20"
-          />
-        </div>
-      </div>
+      ))}
     </div>
   );
 };

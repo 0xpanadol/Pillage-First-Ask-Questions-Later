@@ -91,7 +91,7 @@ export const BuildingStatsUpgradeBenefits = () => {
                       className="inline-flex size-6"
                       type="culturePoints"
                     />
-                    /day
+                    {t('/day')}
                   </span>
                 </TableHeaderCell>
                 {effectsToShow.map((effect) => (

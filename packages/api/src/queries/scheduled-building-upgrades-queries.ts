@@ -119,6 +119,16 @@ export const selectActiveAndScheduledBuildingConstructionCountQuery = `
     );
 `;
 
+export const selectScheduledBuildingUpgradeExistsQuery = `
+  SELECT EXISTS (
+    SELECT 1
+    FROM scheduled_building_upgrades
+    WHERE village_id = $village_id
+      AND building_field_id = $building_field_id
+      AND level = $level
+  ) AS upgrade_exists;
+`;
+
 export const selectScheduledBuildingVirtualLevelQuery = `
   SELECT MAX(level)
   FROM (

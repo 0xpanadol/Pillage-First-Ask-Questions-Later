@@ -29,7 +29,7 @@ import {
   assertBuildingConstructionRequirementsAreMet,
   assessBuildingConstructionRequirements,
   getBuildingLevelChangeCost,
-  isBuildingQueueFull,
+  hasActiveConstruction,
   removeBuildingPlaceholder,
 } from './buildings';
 import { insertScheduledConstructionCancellationReport } from './report';
@@ -366,7 +366,7 @@ export const promoteNextScheduledBuildingUpgrade = (
       }
 
       if (
-        isBuildingQueueFull(
+        hasActiveConstruction(
           database,
           villageId,
           scheduledUpgrade.buildingFieldId,

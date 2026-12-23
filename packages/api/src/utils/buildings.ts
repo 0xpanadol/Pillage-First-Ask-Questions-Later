@@ -6,6 +6,7 @@ import {
   calculatePopulationDifference,
   getBuildingDataForLevel,
   getBuildingDefinition,
+  MAX_BUILDING_QUEUE_LENGTH,
 } from '@pillage-first/game-assets/utils/buildings';
 import {
   type Building,
@@ -36,6 +37,10 @@ import {
   updatePopulationEffectQuery,
 } from '../queries/effect-queries';
 import {
+  selectActiveAndScheduledBuildingConstructionCountQuery,
+  selectScheduledBuildingUpgradeExistsQuery,
+} from '../queries/scheduled-building-upgrades-queries';
+import {
   selectTribeByVillageId,
   selectVillageBuildingLevelQuery,
   selectVillageTileIdQuery,
@@ -53,7 +58,7 @@ import {
 } from './village';
 import { nullableBuildingLevelSchema } from './zod/building-schemas';
 import { apiEffectsJsonSchema } from './zod/effect-schemas';
-import { coercedBooleanSchema } from './zod/primitive-schemas';
+import { coercedBooleanSchema, numberSchema } from './zod/primitive-schemas';
 
 export const getVillageBuildingLevel = (
   database: DbFacade,
@@ -110,7 +115,8 @@ export const validateDowngrade = (database: DbFacade, villageId: number) => {
   return hasOngoingDowngradeEvent ? ['Main building is busy'] : [];
 };
 
-export const isBuildingQueueFull = (
+// Romans build resource fields and village buildings at the same time.
+export const hasActiveConstruction = (
   database: DbFacade,
   villageId: number,
   buildingFieldId: number,
@@ -151,6 +157,51 @@ export const isBuildingQueueFull = (
     },
     schema: coercedBooleanSchema,
   })!;
+};
+
+// Counts ongoing upgrades of both Roman queues together with the scheduled ones.
+export const hasReachedBuildingQueueLimit = (
+  database: DbFacade,
+  villageId: Village['id'],
+): boolean => {
+  const activeAndScheduledCount = database.selectValue({
+    sql: selectActiveAndScheduledBuildingConstructionCountQuery,
+    bind: { $village_id: villageId },
+    schema: numberSchema,
+  })!;
+
+  return activeAndScheduledCount >= MAX_BUILDING_QUEUE_LENGTH;
+};
+
+export const validateBuildingQueue = (
+  database: DbFacade,
+  {
+    villageId,
+    buildingFieldId,
+    level,
+  }: Pick<
+    EventCreationArgs<'buildingConstruction' | 'buildingLevelChange'>,
+    'villageId' | 'buildingFieldId' | 'level'
+  >,
+): string[] => {
+  if (hasActiveConstruction(database, villageId, buildingFieldId)) {
+    return ['Building construction queue is full'];
+  }
+
+  // Scheduled upgrades already have their place in the queue when they start.
+  const isScheduled = database.selectValue({
+    sql: selectScheduledBuildingUpgradeExistsQuery,
+    bind: {
+      $village_id: villageId,
+      $building_field_id: buildingFieldId,
+      $level: level,
+    },
+    schema: coercedBooleanSchema,
+  })!;
+
+  return !isScheduled && hasReachedBuildingQueueLimit(database, villageId)
+    ? ['Building construction queue is full']
+    : [];
 };
 
 export const getBuildingChangeDuration = (

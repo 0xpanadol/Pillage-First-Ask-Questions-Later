@@ -4,7 +4,7 @@ import {
   applyBuildingLevelChange,
   getBuildingChangeDuration,
   getBuildingLevelChangeCost,
-  isBuildingQueueFull,
+  validateBuildingQueue,
   validateDowngrade,
 } from '../../../utils/buildings';
 import { assessBuildingQuestCompletion } from '../../../utils/quests';
@@ -60,15 +60,16 @@ export const buildingLevelChangeResolver =
   defineEventResolver<'buildingLevelChange'>(
     (database, event) => ({
       validate: () => {
-        const { villageId, buildingFieldId, buildingId, level, previousLevel } =
-          event;
+        const { villageId, buildingId, level, previousLevel } = event;
 
         if (previousLevel > level) {
           return validateDowngrade(database, villageId);
         }
 
-        if (isBuildingQueueFull(database, villageId, buildingFieldId)) {
-          return ['Building construction queue is full'];
+        const queueErrors = validateBuildingQueue(database, event);
+
+        if (queueErrors.length > 0) {
+          return queueErrors;
         }
 
         const { maxLevel } = getBuildingDefinition(buildingId);

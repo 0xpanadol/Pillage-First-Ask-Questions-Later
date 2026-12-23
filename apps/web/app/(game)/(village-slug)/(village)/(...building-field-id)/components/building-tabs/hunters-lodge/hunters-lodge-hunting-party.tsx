@@ -38,7 +38,11 @@ import {
 } from 'app/components/ui/table';
 import { formatTime } from 'app/utils/time';
 
-// TODO: These aren't localized
+// t('Small')
+// t('Medium')
+// t('Large')
+// t('Great')
+// t('Grand')
 const huntingPartyTiers = [
   { level: 1, name: 'Small' },
   { level: 2, name: 'Medium' },

@@ -1,16 +1,18 @@
 import { clsx } from 'clsx';
 import { type PropsWithChildren, Suspense, use, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TbShieldCheck } from 'react-icons/tb';
+import { TbShieldCheck, TbWreckingBall } from 'react-icons/tb';
 import { Link } from 'react-router';
 import type { TroopMovementCategory } from '@pillage-first/types/dtos/troop-movement';
 import { Countdown } from 'app/(game)/(village-slug)/components/countdown';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { useRallyPoint } from 'app/(game)/(village-slug)/hooks/current-village/use-rally-point';
 import { useCountdown } from 'app/(game)/(village-slug)/hooks/use-countdown';
 import { useEventsByType } from 'app/(game)/(village-slug)/hooks/use-events-by-type';
 import { useGameLayoutState } from 'app/(game)/(village-slug)/hooks/use-game-layout-state';
 import { useGameplaySettings } from 'app/(game)/(village-slug)/hooks/use-gameplay-settings';
 import { useVillageTroopMovementStats } from 'app/(game)/(village-slug)/hooks/use-village-troop-movement-stats';
+import { CurrentVillageBuildingQueueContext } from 'app/(game)/(village-slug)/providers/current-village-building-queue-context';
 import { GameLayoutContext } from 'app/(game)/(village-slug)/providers/game-layout-context';
 import { Icon } from 'app/components/icon';
 import { Separator } from 'app/components/ui/separator';
@@ -167,20 +169,57 @@ const GatherersHutGatheringTripMovement = () => {
   );
 };
 
-const TroopMovementsContent = () => {
+const BuildingDemolition = () => {
+  const { t } = useTranslation();
   const { currentVillage } = useCurrentVillage();
+  const {
+    // Only one building can be demolished at a time
+    buildingDowngradeEvents: [demolition],
+  } = use(CurrentVillageBuildingQueueContext);
+
+  if (!demolition) {
+    return null;
+  }
+
+  const mainBuilding = currentVillage.buildingFields.find(
+    ({ buildingId }) => buildingId === 'MAIN_BUILDING',
+  );
+  const label = t('Demolishing {{building}} to level {{level}}', {
+    building: t(`BUILDINGS.${demolition.buildingId}.NAME`),
+    level: demolition.level,
+  });
+
+  return (
+    <SidebarBadge
+      href={
+        mainBuilding
+          ? `village/${mainBuilding.id}?tab=village-management&main-building-village-management-tab=demolish-buildings`
+          : undefined
+      }
+    >
+      <span
+        className="inline-flex gap-2 min-w-16"
+        data-tooltip-id="general-tooltip"
+        data-tooltip-content={label}
+      >
+        <TbWreckingBall
+          aria-label={label}
+          className="size-4 lg:size-6 text-orange-600"
+          role="img"
+        />
+        <Countdown endsAt={demolition.startsAt + demolition.duration} />
+      </span>
+    </SidebarBadge>
+  );
+};
+
+const TroopMovementsContent = () => {
   const stats = useVillageTroopMovementStats();
   const { areMobileDetailsVisible } = use(GameLayoutContext);
-
-  const rallyPoint = useMemo(() => {
-    return currentVillage.buildingFields.find((field) => field.id === 39);
-  }, [currentVillage.buildingFields]);
-
-  const rallyPointLink = useMemo(() => {
-    return rallyPoint && rallyPoint.level >= 1
-      ? 'village/39?tab=troop-movements'
-      : undefined;
-  }, [rallyPoint]);
+  const rallyPoint = useRallyPoint();
+  const rallyPointLink = rallyPoint
+    ? `village/${rallyPoint.id}?tab=troop-movements`
+    : undefined;
 
   const findNewVillage = stats.get('findNewVillage');
   const adventure = stats.get('adventure');
@@ -197,6 +236,7 @@ const TroopMovementsContent = () => {
       )}
     >
       <BeginnersProtection />
+      <BuildingDemolition />
       {findNewVillage && (
         <TroopMovement
           {...findNewVillage}

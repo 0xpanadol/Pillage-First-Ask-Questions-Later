@@ -2,7 +2,7 @@ import type { GameEvent } from '@pillage-first/types/models/game-event';
 import {
   assessBuildingConstructionRequirements,
   createBuildingPlaceholder,
-  isBuildingQueueFull,
+  validateBuildingQueue,
 } from '../../../utils/buildings';
 import { getVillageTileId } from '../../../utils/village';
 import { coercedBooleanSchema } from '../../../utils/zod/primitive-schemas';
@@ -43,9 +43,10 @@ export const buildingConstructionResolver =
     (database, event) => ({
       validate: () => {
         const { villageId, buildingFieldId, buildingId } = event;
+        const queueErrors = validateBuildingQueue(database, event);
 
-        if (isBuildingQueueFull(database, villageId, buildingFieldId)) {
-          return ['Building construction queue is full'];
+        if (queueErrors.length > 0) {
+          return queueErrors;
         }
 
         const isBuildingFieldOccupied = database.selectValue({

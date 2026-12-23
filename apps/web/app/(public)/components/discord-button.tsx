@@ -1,7 +1,8 @@
+import { clsx } from 'clsx';
 import type { PropsWithChildren } from 'react';
 import { FaDiscord, FaUsers } from 'react-icons/fa6';
 import { useDiscordMembers } from 'app/(public)/hooks/use-discord-members';
-import { Button } from 'app/components/ui/button';
+import { buttonVariants } from 'app/components/ui/cvas/button-cva';
 
 type DiscordButtonProps = {
   showMemberCount?: boolean;
@@ -18,23 +19,18 @@ export const DiscordButton = ({
       rel="noopener noreferrer"
       target="_blank"
       href="https://discord.gg/Ep7NKVXUZA"
-      className="inline-flex w-fit"
+      className={clsx(buttonVariants({ variant: 'discord' }), 'w-fit')}
     >
-      <Button
-        className="inline-flex items-center gap-2"
-        variant="discord"
-      >
-        <FaDiscord className="size-6" />
-        <span className="inline-flex items-center gap-2">
-          <span>{children ?? 'Join the community'}</span>
-          {showMemberCount && discordData?.memberCount !== undefined && (
-            <span className="inline-flex items-center gap-1 ml-1 text-xs">
-              <FaUsers className="size-4" />
-              {discordData.memberCount}
-            </span>
-          )}
-        </span>
-      </Button>
+      <FaDiscord className="size-6" />
+      <span className="inline-flex items-center gap-2">
+        <span>{children ?? 'Join the community'}</span>
+        {showMemberCount && discordData?.memberCount !== undefined && (
+          <span className="inline-flex items-center gap-1 ml-1 text-xs">
+            <FaUsers className="size-4" />
+            {discordData.memberCount}
+          </span>
+        )}
+      </span>
     </a>
   );
 };

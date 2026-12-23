@@ -1,3 +1,19 @@
+## Version 0.4.112
+
+#### Dec 23, 2026
+
+- [Feature] Your hero now has a place in the desktop header: health, experience, silver and unspent attribute points are
+  visible at a glance.
+- [Feature] Ongoing demolitions now show a timer on the left side of the screen, right next to your troop movements.
+- [UIUXImprovement] Coordinates now come with a button for changing the sign on phones and tablets, because the number
+  keyboards of some of them have no minus.
+- [UIUXImprovement] The menus of the public pages can now be used with a keyboard.
+- [UIUXImprovement] The upgrade icon of buildings now fades in instead of just popping up, and shows up for keyboard
+  users as well.
+- [UIUXImprovement] Percentages in the mobile header are now readable in light mode.
+- [BugFix] The construction queue of Romans can no longer grow past 5 constructions.
+- [BugFix] The oasis animal finder now starts from your current village if no other coordinates are given.
+
 ## Version 0.4.111
 
 #### Dec 23, 2026

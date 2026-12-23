@@ -4,6 +4,7 @@ import {
   getTestVillage,
   prepareTestDatabase,
   setTestDeveloperSetting,
+  setTestPlayerTribe,
 } from '@pillage-first/api/testing';
 import { getBuildingDefinition } from '@pillage-first/game-assets/utils/buildings';
 import {
@@ -171,6 +172,82 @@ describe('creation validation', () => {
         }),
       ).validate(Date.now()),
     ).toStrictEqual(['Building construction queue is full']);
+  });
+
+  test('isBuildingEvent - Romans share a single queue limit between resource fields and village buildings', async () => {
+    using database = await prepareTestDatabase();
+    const { id: villageId } = getTestVillage(database);
+    setTestPlayerTribe(database, 'romans');
+
+    insertEvents(database, [
+      createBuildingLevelChangeEventMock({
+        villageId,
+        buildingFieldId: 38,
+        buildingId: 'MAIN_BUILDING',
+        previousLevel: 1,
+        level: 2,
+      }),
+    ]);
+
+    for (const level of [3, 4, 5]) {
+      insertScheduledBuildingUpgrade(database, {
+        villageId,
+        buildingId: 'MAIN_BUILDING',
+        buildingFieldId: 38,
+        level,
+      });
+    }
+
+    const validateResourceFieldUpgrade = () =>
+      getCreationRules(
+        database,
+        createBuildingLevelChangeEventMock({
+          villageId,
+          buildingFieldId: 1,
+          previousLevel: 0,
+          level: 1,
+        }),
+      ).validate(Date.now());
+
+    expect(validateResourceFieldUpgrade()).toStrictEqual([]);
+
+    insertScheduledBuildingUpgrade(database, {
+      villageId,
+      buildingId: 'MAIN_BUILDING',
+      buildingFieldId: 38,
+      level: 6,
+    });
+
+    expect(validateResourceFieldUpgrade()).toStrictEqual([
+      'Building construction queue is full',
+    ]);
+  });
+
+  test('isBuildingEvent - scheduled upgrades can always start in a full queue', async () => {
+    using database = await prepareTestDatabase();
+    const { id: villageId } = getTestVillage(database);
+
+    for (const level of [2, 3, 4, 5, 6]) {
+      insertScheduledBuildingUpgrade(database, {
+        villageId,
+        buildingId: 'MAIN_BUILDING',
+        buildingFieldId: 38,
+        level,
+      });
+    }
+
+    expect(
+      getCreationRules(
+        database,
+        createBuildingLevelChangeEventMock({
+          villageId,
+          buildingFieldId: 38,
+          buildingId: 'MAIN_BUILDING',
+          previousLevel: 1,
+          level: 2,
+        }),
+      ).validate(Date.now()),
+    ).toStrictEqual([]);
   });
 
   test('isBuildingEvent - returns no errors if only downgrade event is in queue', async () => {

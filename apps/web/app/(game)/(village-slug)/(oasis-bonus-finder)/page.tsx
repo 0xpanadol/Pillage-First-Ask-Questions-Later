@@ -21,8 +21,9 @@ import {
   Section,
   SectionContent,
 } from 'app/(game)/(village-slug)/components/building-layout';
+import { OriginFields } from 'app/(game)/(village-slug)/components/origin-fields';
 import { Resources } from 'app/(game)/(village-slug)/components/resources';
-import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { useOriginSearchParams } from 'app/(game)/(village-slug)/hooks/routes/use-origin-search-params';
 import { usePagination } from 'app/(game)/(village-slug)/hooks/use-pagination';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
 import { InformationPopover } from 'app/(game)/components/information-popover';
@@ -42,7 +43,6 @@ import {
   FormLabel,
   FormMessage,
 } from 'app/components/ui/form';
-import { Input } from 'app/components/ui/input';
 import { Pagination } from 'app/components/ui/pagination';
 import {
   Select,
@@ -199,7 +199,6 @@ const OasisBonusFinderPage = ({ params }: Route.ComponentProps) => {
   const { t } = useTranslation();
   const oasisBonusItems = useOasisBonusItems();
   const { apiClient } = use(ApiContext);
-  const { currentVillage } = useCurrentVillage();
   const { mapSize } = useServer();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -220,12 +219,7 @@ const OasisBonusFinderPage = ({ params }: Route.ComponentProps) => {
 
   const title = `${t('Oasis bonus finder')} | Pillage First! - ${serverSlug} - ${villageSlug}`;
 
-  const { coordinates } = currentVillage;
-
-  const searchParamX = Number.parseInt(searchParams.get('x') ?? '', 10);
-  const searchParamY = Number.parseInt(searchParams.get('y') ?? '', 10);
-  const x = Number.isNaN(searchParamX) ? coordinates.x : searchParamX;
-  const y = Number.isNaN(searchParamY) ? coordinates.y : searchParamY;
+  const { x, y } = useOriginSearchParams();
   const resourceFieldComposition = (searchParams.get('rfc') ??
     'any-cropper') as (typeof RFCFieldValues)[number];
   const firstOasisBonus = (searchParams.get('first-bonus') ??
@@ -325,66 +319,7 @@ const OasisBonusFinderPage = ({ params }: Route.ComponentProps) => {
               className="flex gap-4 flex-col"
             >
               <div className="flex flex-col md:flex-row gap-4">
-                <div className="flex gap-4 items-end">
-                  <FormField
-                    name="origin.x"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-col gap-2">
-                        <FormLabel>{t('Start position (x)')}</FormLabel>
-                        <FormControl>
-                          <Input
-                            className="max-w-20"
-                            type="number"
-                            min={-halfSize}
-                            max={halfSize}
-                            {...form.register('origin.x', {
-                              valueAsNumber: true,
-                            })}
-                            onChange={(event) => {
-                              field.onChange(event);
-                              setSearchParams(
-                                (prev) => {
-                                  prev.set('x', event.target.value);
-                                  return prev;
-                                },
-                                { replace: true },
-                              );
-                            }}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    name="origin.y"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-col gap-2">
-                        <FormLabel>{t('Start position (y)')}</FormLabel>
-                        <FormControl>
-                          <Input
-                            {...form.register('origin.y', {
-                              valueAsNumber: true,
-                            })}
-                            onChange={(event) => {
-                              field.onChange(event);
-                              setSearchParams(
-                                (prev) => {
-                                  prev.set('y', event.target.value);
-                                  return prev;
-                                },
-                                { replace: true },
-                              );
-                            }}
-                            className="max-w-20"
-                            type="number"
-                            min={-halfSize}
-                            max={halfSize}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                <OriginFields />
                 <FormField
                   control={form.control}
                   name="resourceFieldComposition"
