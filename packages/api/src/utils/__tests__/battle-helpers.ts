@@ -47,8 +47,12 @@ export const setupVillages = (database: DbFacade) => {
   });
 
   removeTestTroops(database, player.tileId);
+  // Without a Rally Point, troops wouldn't be able to leave the village.
   database.exec({
-    sql: 'DELETE FROM building_fields WHERE village_id = $village_id AND field_id > 18;',
+    sql: `
+      DELETE FROM building_fields
+      WHERE village_id = $village_id AND field_id > 18 AND field_id <> 39;
+    `,
     bind: { $village_id: player.id },
   });
 

@@ -252,6 +252,8 @@ Walls are torn down by rams only. Crannies and Trappers are too well hidden to b
 
 A building of level L drops to level N once the power that is left for it reaches (L · (L + 1) + 1 - N · (N + 1)) / 8. Two targets share the power equally, and a Stonemason makes buildings sturdier. Resource fields, the Rally Point and the wall stay in place at level 0, any other building leaves an empty site.
 
+Troops, settlers and heroes can't leave a village whose Rally Point is at level 0. This goes for villages of NPC players as well, so they neither attack nor send reinforcements until they've rebuilt it. Movements that are already underway aren't affected.
+
 Constructions go on from the level that is left, so a level 11 upgrade of a building that drops from level 10 to 7 finishes at level 8. If the building is gone, its constructions are lost with it.
 
 ## Traps

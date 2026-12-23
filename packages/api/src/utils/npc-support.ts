@@ -57,7 +57,9 @@ export const sendNpcReinforcements = (
 
   for (let i = 0; i < NPC_MAX_ALLIES_PER_ATTACK; i += 1) {
     const ally = pickAlly(
-      neighbours.filter(({ id }) => !askedVillageIds.has(id)),
+      neighbours.filter(({ id, hasRallyPoint }) => {
+        return hasRallyPoint && !askedVillageIds.has(id);
+      }),
     );
 
     if (!ally) {

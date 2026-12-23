@@ -55,7 +55,7 @@ describe('creation validation', () => {
   test('troopMovementAdventure - accepts the movement if adventure points are available', async () => {
     using database = await prepareTestDatabase();
 
-    const { id: villageId, tileId: targetTileId } = getTestVillage(database);
+    const { id: villageId, tileId } = getTestVillage(database);
 
     database.exec({
       sql: `
@@ -73,7 +73,11 @@ describe('creation validation', () => {
     expect(
       getCreationRules(
         database,
-        createTroopMovementAdventureEventMock({ villageId, targetTileId }),
+        createTroopMovementAdventureEventMock({
+          villageId,
+          originTileId: tileId,
+          targetTileId: tileId,
+        }),
       ).validate(Date.now()),
     ).toStrictEqual([]);
   });

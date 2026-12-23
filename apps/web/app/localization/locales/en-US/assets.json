@@ -641,7 +641,7 @@
     "RALLY_POINT": {
       "NAME": "Rally Point",
       "NAME_other": "Rally Points",
-      "DESCRIPTION": "Your village's troops gather here. From here, you can send them out to conquer, raid or reinforce other villages. If there aren't more attacking units than the level of the Rally Point, you can see which types of units are attacking."
+      "DESCRIPTION": "Your village's troops gather here. From here, you can send them out to conquer, raid or reinforce other villages. Without it, nobody can leave the village. If there aren't more attacking units than the level of the Rally Point, you can see which types of units are attacking."
     },
     "STABLE": {
       "NAME": "Stable",

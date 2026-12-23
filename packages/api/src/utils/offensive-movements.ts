@@ -19,6 +19,7 @@ import type { OffensiveMovement, OffensiveMovementType } from './combat';
 import { isPlayerLeftAloneAt } from './gameplay-settings';
 import { resolveScouting } from './scouting';
 import { getCatapultTargetErrors } from './siege';
+import { getTroopDepartureErrors } from './troop-departure';
 import {
   getFriendlyMovementTarget,
   getMovementDuration,
@@ -26,7 +27,7 @@ import {
   turnBackTroops,
 } from './troop-movements';
 import { dispatchTroops } from './troops';
-import { getVillagePlayerId, getVillageTileId } from './village';
+import { getVillagePlayerId } from './village';
 import { battleTargetRowSchema } from './zod/battle-schemas';
 import { coercedBooleanSchema } from './zod/primitive-schemas';
 
@@ -35,14 +36,9 @@ export const createOffensiveMovementRules = (
   event: EventCreationArgs<OffensiveMovementType>,
 ) => ({
   validate: () => {
-    const { villageId, originTileId, targetTileId, troops, scoutingTarget } =
-      event;
+    const { targetTileId, troops, scoutingTarget } = event;
 
-    const errors: string[] = [];
-
-    if (getVillageTileId(database, villageId) !== originTileId) {
-      errors.push('Troops can only be sent from their own village');
-    }
+    const errors = getTroopDepartureErrors(database, event);
 
     const tileExists = database.selectValue({
       sql: selectMovementTargetExistsQuery,

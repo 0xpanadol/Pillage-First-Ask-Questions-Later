@@ -8,6 +8,7 @@ import {
   SectionContent,
 } from 'app/(game)/(village-slug)/components/building-layout';
 import { OasisOccupationModal } from 'app/(game)/(village-slug)/components/send-troops/oasis-occupation-modal';
+import { useRallyPoint } from 'app/(game)/(village-slug)/hooks/current-village/use-rally-point';
 import { useTabParam } from 'app/(game)/(village-slug)/hooks/routes/use-tab-param';
 import {
   type OasisOccupationObstacle,
@@ -150,6 +151,11 @@ const OccupiableOasisSlotActions = ({
   onOccupy,
 }: OccupiableOasisSlotActionsProps) => {
   const { t } = useTranslation();
+  const rallyPoint = useRallyPoint();
+
+  if (obstacle === null && !rallyPoint) {
+    return <Text>{t('No Rally Point')}</Text>;
+  }
 
   if (obstacle === null) {
     return (

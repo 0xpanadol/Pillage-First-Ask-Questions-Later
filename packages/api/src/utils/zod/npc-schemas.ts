@@ -3,7 +3,7 @@ import { coordinatesSchema } from '@pillage-first/types/models/coordinates';
 import { mapSizeSchema } from '@pillage-first/types/models/server';
 import { tribeSchema } from '@pillage-first/types/models/tribe';
 import { villageSchema } from '@pillage-first/types/models/village';
-import { numberSchema } from './primitive-schemas';
+import { coercedBooleanSchema, numberSchema } from './primitive-schemas';
 import { troopAmountsJsonSchema } from './troop-schemas';
 
 export const playerVillageRowSchema = z.strictObject({
@@ -23,6 +23,7 @@ export const factionReputationRowSchema = z.strictObject({
 export const npcNeighbourRowSchema = z.strictObject({
   ...playerVillageRowSchema.shape,
   ...factionReputationRowSchema.shape,
+  hasRallyPoint: coercedBooleanSchema,
 });
 
 export const npcVillageRowSchema = z.strictObject({

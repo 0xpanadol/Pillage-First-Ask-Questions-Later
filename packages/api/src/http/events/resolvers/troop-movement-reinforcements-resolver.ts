@@ -1,5 +1,6 @@
 import type { GameEvent } from '@pillage-first/types/models/game-event';
 import { insertMovementReport } from '../../../utils/report';
+import { getTroopDepartureErrors } from '../../../utils/troop-departure';
 import {
   getFriendlyMovementTarget,
   getMovementDuration,
@@ -61,7 +62,7 @@ export const reinforcementMovementResolver =
   defineEventResolver<'troopMovementReinforcements'>(
     (database, event) => ({
       validate: () => {
-        const errors: string[] = [];
+        const errors = getTroopDepartureErrors(database, event);
 
         const targetVillageInfo = getFriendlyMovementTarget(database, event);
 

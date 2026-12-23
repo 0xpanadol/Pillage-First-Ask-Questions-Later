@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { prepareTestDatabase } from '@pillage-first/api/testing';
+import {
+  prepareTestDatabase,
+  setTestBuildingLevel,
+} from '@pillage-first/api/testing';
 import { resolveEvent } from '../../http/events/resolve-event';
 import { createEvents } from '../create-event';
 import { getPlayerVillages } from '../npc-neighbours';
@@ -170,6 +173,13 @@ describe(launchNpcOffensives, () => {
         { enemy }: ReturnType<typeof setupNeighbours>,
       ) =>
         setHomeTroops(database, enemy.tileId, { PHALANX: 100, SWORDSMAN: 8 }),
+    },
+    {
+      reason: 'the attacker lost their rally point',
+      prepare: (
+        database: Database,
+        { enemy }: ReturnType<typeof setupNeighbours>,
+      ) => setTestBuildingLevel(database, enemy.id, 'RALLY_POINT', 0, 39),
     },
   ])('leaves the player alone when $reason', async ({ prepare }) => {
     using database = await prepareTestDatabase();

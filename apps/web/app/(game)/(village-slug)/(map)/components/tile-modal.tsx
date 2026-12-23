@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { Suspense, use, useEffect } from 'react';
+import { type PropsWithChildren, Suspense, use, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -39,6 +39,7 @@ import { Countdown } from 'app/(game)/(village-slug)/components/countdown';
 import { ReputationBadge } from 'app/(game)/(village-slug)/components/reputation-badge';
 import { Resources } from 'app/(game)/(village-slug)/components/resources';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { useRallyPoint } from 'app/(game)/(village-slug)/hooks/current-village/use-rally-point';
 import { useGameNavigation } from 'app/(game)/(village-slug)/hooks/routes/use-game-navigation';
 import { useFarmLists } from 'app/(game)/(village-slug)/hooks/use-farm-lists';
 import {
@@ -439,12 +440,8 @@ const OasisTileModalAnimals = ({ tile }: OasisTileModalAnimalsProps) => {
 
 const OpenOasisInSimulatorAction = ({ tile }: OasisTileModalAnimalsProps) => {
   const { t } = useTranslation();
-  const { currentVillage } = useCurrentVillage();
   const { tileTroops } = useTileTroops(tile.id);
-
-  const rallyPoint = currentVillage.buildingFields.find(
-    ({ buildingId, level }) => buildingId === 'RALLY_POINT' && level > 0,
-  );
+  const rallyPoint = useRallyPoint();
 
   if (!rallyPoint) {
     return (
@@ -462,6 +459,21 @@ const OpenOasisInSimulatorAction = ({ tile }: OasisTileModalAnimalsProps) => {
       {t('Open in simulator')}
     </Link>
   );
+};
+
+const TroopActions = ({ children }: PropsWithChildren) => {
+  const { t } = useTranslation();
+  const rallyPoint = useRallyPoint();
+
+  if (!rallyPoint) {
+    return (
+      <Text className="text-gray-500">
+        {t('You need a Rally Point before you can send troops')}
+      </Text>
+    );
+  }
+
+  return children;
 };
 
 type OccupyOasisActionProps = {
@@ -592,34 +604,36 @@ const OasisTileModal = ({
       <div className="flex flex-col items-start gap-2">
         <Text as="h3">{t('Actions')}</Text>
         {isOwnedByPlayer && (
-          <Button
-            variant="textLink"
-            onClick={() => onReinforceVillage(tile)}
-          >
-            {t('Reinforce oasis')}
-          </Button>
+          <TroopActions>
+            <Button
+              variant="textLink"
+              onClick={() => onReinforceVillage(tile)}
+            >
+              {t('Reinforce oasis')}
+            </Button>
+          </TroopActions>
         )}
         {isOccupiable && !isOwnedByPlayer && (
-          <Button
-            variant="textLink"
-            onClick={() => onAttackOrRaid(tile)}
-          >
-            {t('Attack or raid')}
-          </Button>
+          <TroopActions>
+            <Button
+              variant="textLink"
+              onClick={() => onAttackOrRaid(tile)}
+            >
+              {t('Attack or raid')}
+            </Button>
+            <Suspense fallback={<Skeleton className="h-5 w-32" />}>
+              <OccupyOasisAction
+                tile={tile}
+                onOccupyOasis={onOccupyOasis}
+              />
+            </Suspense>
+          </TroopActions>
         )}
         {isOccupiable && !isOwnedByPlayer && (
           <Suspense fallback={<Skeleton className="h-5 w-32" />}>
             <FarmListAction
               tile={tile}
               onAddToFarmList={onAddToFarmList}
-            />
-          </Suspense>
-        )}
-        {isOccupiable && !isOwnedByPlayer && (
-          <Suspense fallback={<Skeleton className="h-5 w-32" />}>
-            <OccupyOasisAction
-              tile={tile}
-              onOccupyOasis={onOccupyOasis}
             />
           </Suspense>
         )}
@@ -658,22 +672,6 @@ const FoundNewVillageAction = ({
     return (
       <Text className="text-gray-500">
         {t('Settlers are already on route to this location')}
-      </Text>
-    );
-  }
-
-  const hasRallyPoint = currentVillage.buildingFields.some(
-    ({ buildingId, level }) => {
-      return buildingId === 'RALLY_POINT' && level > 0;
-    },
-  );
-
-  if (!hasRallyPoint) {
-    return (
-      <Text className="text-gray-500">
-        {t(
-          'You need a Rally Point of level 1 or higher before you can found a new village',
-        )}
       </Text>
     );
   }
@@ -730,10 +728,12 @@ const OccupiableTileModal = ({
       </DialogHeader>
       <div className="flex flex-col gap-2">
         <Text as="h3">{t('Actions')}</Text>
-        <FoundNewVillageAction
-          tile={tile}
-          onFoundNewVillage={onFoundNewVillage}
-        />
+        <TroopActions>
+          <FoundNewVillageAction
+            tile={tile}
+            onFoundNewVillage={onFoundNewVillage}
+          />
+        </TroopActions>
       </div>
     </>
   );
@@ -807,12 +807,14 @@ const OccupiedOccupiableTileModal = ({
       <div className="flex flex-col gap-2">
         <Text as="h3">{t('Actions')}</Text>
         {!isOwnedByPlayer && (
-          <Button
-            variant="textLink"
-            onClick={() => onAttackOrRaid(tile)}
-          >
-            {t('Attack or raid')}
-          </Button>
+          <TroopActions>
+            <Button
+              variant="textLink"
+              onClick={() => onAttackOrRaid(tile)}
+            >
+              {t('Attack or raid')}
+            </Button>
+          </TroopActions>
         )}
         {!isOwnedByPlayer && (
           <Suspense fallback={<Skeleton className="h-5 w-32" />}>
@@ -830,12 +832,14 @@ const OccupiedOccupiableTileModal = ({
           </Text>
         )}
         {isOwnedByPlayer && tile.id !== currentVillage.tileId && (
-          <Button
-            variant="textLink"
-            onClick={() => onReinforceVillage(tile)}
-          >
-            {t('Reinforce village')}
-          </Button>
+          <TroopActions>
+            <Button
+              variant="textLink"
+              onClick={() => onReinforceVillage(tile)}
+            >
+              {t('Reinforce village')}
+            </Button>
+          </TroopActions>
         )}
         {tile.id !== currentVillage.tileId && (
           <SendResourcesAction

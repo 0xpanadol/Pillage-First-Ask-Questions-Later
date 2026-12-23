@@ -16,6 +16,7 @@ import {
   SectionContent,
 } from 'app/(game)/(village-slug)/components/building-layout';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
+import { useRallyPoint } from 'app/(game)/(village-slug)/hooks/current-village/use-rally-point';
 import { usePagination } from 'app/(game)/(village-slug)/hooks/use-pagination';
 import { useServer } from 'app/(game)/(village-slug)/hooks/use-server';
 import { buildOasisSimulatorUrl } from 'app/(game)/(village-slug)/utils/combat-simulator-params';
@@ -82,9 +83,7 @@ const OasisAnimalFinderPage = ({ params }: Route.ComponentProps) => {
   });
 
   const { coordinates } = currentVillage;
-  const rallyPoint = currentVillage.buildingFields.find(
-    ({ buildingId, level }) => buildingId === 'RALLY_POINT' && level > 0,
-  );
+  const rallyPoint = useRallyPoint();
 
   const x = Number.parseInt(searchParams.get('x')!, 10) ?? coordinates.x;
   const y = Number.parseInt(searchParams.get('y')!, 10) ?? coordinates.y;

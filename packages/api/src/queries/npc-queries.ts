@@ -36,7 +36,17 @@ export const selectNpcNeighboursQuery = `
     t.x,
     t.y,
     fr.reputation,
-    ${villagePopulation} AS population
+    ${villagePopulation} AS population,
+    EXISTS (
+      SELECT 1
+      FROM
+        building_fields bf
+          JOIN building_ids bi ON bi.id = bf.building_id
+      WHERE
+        bf.village_id = v.id
+        AND bi.building = 'RALLY_POINT'
+        AND bf.level > 0
+    ) AS hasRallyPoint
   FROM
     villages v
       CROSS JOIN tiles t ON t.id = v.tile_id

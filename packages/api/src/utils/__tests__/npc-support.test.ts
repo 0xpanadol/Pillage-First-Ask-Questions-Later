@@ -100,6 +100,16 @@ describe(sendNpcReinforcements, () => {
     ]);
   });
 
+  test('is out of the question without a rally point', async () => {
+    using database = await prepareTestDatabase();
+    const { ally } = setupNeighbours(database);
+
+    setTestBuildingLevel(database, ally.id, 'RALLY_POINT', 0, 39);
+    askForHelp(database, DAY, 0);
+
+    expect(getEvents(database, 'troopMovementReinforcements')).toHaveLength(0);
+  });
+
   test('is up to chance', async () => {
     using database = await prepareTestDatabase();
     setupNeighbours(database);

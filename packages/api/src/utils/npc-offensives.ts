@@ -108,7 +108,7 @@ const launchNpcOffensive = (
   startsAt: number,
 ): boolean => {
   const attacker = randomWeightedArrayElement(
-    attackers,
+    attackers.filter(({ hasRallyPoint }) => hasRallyPoint),
     ({ reputationLevel, distance }) => {
       return npcEnemyBehaviours.get(reputationLevel)!.weight / distance;
     },

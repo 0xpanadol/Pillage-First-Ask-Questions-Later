@@ -1,3 +1,12 @@
+## Version 0.4.111
+
+#### Dec 23, 2026
+
+- [Feature] Troops and heroes can now only leave a village while its Rally Point stands. This goes for everyone: destroy
+  the Rally Point of an enemy with your catapults, and they can't attack or help anyone until it's rebuilt. Troops that
+  are already on their way aren't affected.
+- [UIUXImprovement] The map, your hero's adventures and the Hero's Mansion now tell you if a Rally Point is missing.
+
 ## Version 0.4.110
 
 #### Dec 23, 2026

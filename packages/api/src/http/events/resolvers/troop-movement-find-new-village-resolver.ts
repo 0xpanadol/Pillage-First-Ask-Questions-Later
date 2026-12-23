@@ -16,6 +16,7 @@ import {
 } from '../../../utils/culture-points';
 import { insertVillageFoundedReport } from '../../../utils/report';
 import { updateResourceSiteResourcesAt } from '../../../utils/resource-site';
+import { getTroopDepartureErrors } from '../../../utils/troop-departure';
 import {
   getMovementDuration,
   getTravelDuration,
@@ -105,7 +106,11 @@ export const findNewVillageMovementResolver =
           schema: coercedBooleanSchema,
         });
 
-        const errors = tileExists ? [] : ['Target tile does not exist'];
+        const errors = getTroopDepartureErrors(database, event);
+
+        if (!tileExists) {
+          errors.push('Target tile does not exist');
+        }
 
         const isUnoccupied = database.selectValue({
           sql: selectFoundingTileIsUnoccupiedQuery,

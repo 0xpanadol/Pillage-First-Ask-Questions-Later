@@ -27,6 +27,7 @@ import {
 } from '../../../utils/hero';
 import { assessAdventureCountQuestCompletion } from '../../../utils/quests';
 import { insertAdventureReport } from '../../../utils/report';
+import { getTroopDepartureErrors } from '../../../utils/troop-departure';
 import { getMovementDuration } from '../../../utils/troop-movements';
 import { dispatchTroops } from '../../../utils/troops';
 import { getVillagePlayerId } from '../../../utils/village';
@@ -137,7 +138,7 @@ export const adventureMovementResolver =
           getVillagePlayerId(database, event.villageId),
         );
 
-        const errors: string[] = [];
+        const errors = getTroopDepartureErrors(database, event);
 
         if (adventurePoints === 0) {
           errors.push('No adventure points available');
