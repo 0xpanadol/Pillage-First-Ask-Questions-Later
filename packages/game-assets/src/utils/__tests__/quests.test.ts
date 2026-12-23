@@ -2,12 +2,25 @@ import { describe, expect, test } from 'vitest';
 import type { Quest } from '@pillage-first/types/models/quest';
 import { resourceFieldCompositionSchema } from '@pillage-first/types/models/resource-field-composition';
 import { PLAYABLE_TRIBES } from '@pillage-first/types/models/tribe';
+import { isHeroItemQuestReward } from '@pillage-first/utils/guards/quest';
+import { heroItemRewardsByQuestGroup } from '../../quest-rewards';
 import {
   createQueuedTroopCountByIdQuests,
   globalQuests,
   newVillageQuestsFactory,
 } from '../../quests';
+import { getItemByName } from '../items';
 import { getQuestRequirements, getQuestRewards } from '../quests';
+
+const allQuests = [
+  ...globalQuests,
+  ...PLAYABLE_TRIBES.flatMap((tribe) => [
+    ...createQueuedTroopCountByIdQuests(tribe),
+    ...resourceFieldCompositionSchema.options.flatMap((composition) =>
+      newVillageQuestsFactory(1, tribe, composition),
+    ),
+  ]),
+];
 
 describe('quest utils', () => {
   describe(getQuestRequirements, () => {
@@ -113,9 +126,10 @@ describe('quest utils', () => {
       'killCount-1000000',
       'unitKillCount-LEGIONNAIRE-100000',
     ])('largest milestone %s grants 10,000 resources', (questId) => {
-      expect(getQuestRewards(questId)).toStrictEqual([
-        { type: 'resources', amount: 10_000 },
-      ]);
+      expect(getQuestRewards(questId)).toContainEqual({
+        type: 'resources',
+        amount: 10_000,
+      });
     });
 
     test('large milestones keep increasing with diminishing returns', () => {
@@ -133,17 +147,7 @@ describe('quest utils', () => {
     });
 
     test('all generated resource rewards are positive integers capped at 10,000', () => {
-      const quests = [
-        ...globalQuests,
-        ...PLAYABLE_TRIBES.flatMap((tribe) => [
-          ...createQueuedTroopCountByIdQuests(tribe),
-          ...resourceFieldCompositionSchema.options.flatMap((composition) =>
-            newVillageQuestsFactory(1, tribe, composition),
-          ),
-        ]),
-      ];
-
-      for (const { id } of quests) {
+      for (const { id } of allQuests) {
         for (const reward of getQuestRewards(id)) {
           if (reward.type === 'resources') {
             expect(reward.amount, id).toBeGreaterThan(0);
@@ -184,39 +188,87 @@ describe('quest utils', () => {
       });
     });
 
+    test('milestones add hero items to the regular reward', () => {
+      expect(getQuestRewards('adventureCount-50')).toStrictEqual([
+        { type: 'hero-exp', amount: 500 },
+        { type: 'hero-item', itemName: 'ADVENTURE_MAP', amount: 3 },
+      ]);
+      expect(getQuestRewards('oneOf-HEROS_MANSION-10')).toContainEqual({
+        type: 'hero-item',
+        itemName: 'BOOK_OF_WISDOM',
+        amount: 1,
+      });
+    });
+
+    test('quests with a similar ID keep their own rewards', () => {
+      const questIds = [
+        'unitKillCount-LEGIONNAIRE-10',
+        'queuedTroopCount-10',
+        'oneOf-MAIN_BUILDING-10',
+      ] as const satisfies Quest['id'][];
+
+      for (const questId of questIds) {
+        expect(getQuestRewards(questId)).toHaveLength(1);
+      }
+    });
+
+    test('every hero item reward belongs to a quest and exists', () => {
+      const rewardedQuests = allQuests.filter(({ id }) => {
+        return getQuestRewards(id).some(isHeroItemQuestReward);
+      });
+
+      for (const [
+        questGroup,
+        rewardByMilestone,
+      ] of heroItemRewardsByQuestGroup) {
+        for (const [milestone, [itemName, amount]] of rewardByMilestone) {
+          expect(
+            rewardedQuests.some(({ id }) => {
+              return (
+                id.startsWith(`${questGroup}-`) && id.endsWith(`-${milestone}`)
+              );
+            }),
+            `${questGroup}-${milestone}`,
+          ).toBe(true);
+          expect(getItemByName(itemName), itemName).toBeDefined();
+          expect(Number.isInteger(amount) && amount > 0).toBe(true);
+        }
+      }
+    });
+
     test('captureAnimalCountById rewards produce hero-exp = count * 10', () => {
-      const rewards = getQuestRewards('captureAnimalCountById-RAT-5');
+      const rewards = getQuestRewards('captureAnimalCountById-RAT-4');
 
       expect(rewards).toHaveLength(1);
       expect(rewards[0]).toStrictEqual({
         type: 'hero-exp',
-        amount: 5 * 10,
+        amount: 4 * 10,
       });
     });
 
     test('captureAnimalKindCount rewards produce hero-exp = count * 10', () => {
-      const rewards = getQuestRewards('captureAnimalKindCount-10');
+      const rewards = getQuestRewards('captureAnimalKindCount-9');
 
       expect(rewards).toHaveLength(1);
       expect(rewards[0]).toStrictEqual({
         type: 'hero-exp',
-        amount: 10 * 10,
+        amount: 9 * 10,
       });
     });
 
     test('gatheredResourceCount rewards produce scaled hero-exp', () => {
-      const rewards = getQuestRewards('gatheredResourceCount-500');
+      const rewards = getQuestRewards('gatheredResourceCount-600');
 
       expect(rewards).toHaveLength(1);
       expect(rewards[0]).toStrictEqual({
         type: 'hero-exp',
-        amount: 5,
+        amount: 6,
       });
     });
 
     test('kill count rewards use the correct resource multipliers', () => {
-      expect(getQuestRewards('killCount-10')).toStrictEqual([
-        { type: 'resources', amount: 100 },
+      expect(getQuestRewards('killCount-20')).toStrictEqual([
+        { type: 'resources', amount: 200 },
       ]);
       expect(getQuestRewards('unitKillCount-LEGIONNAIRE-10')).toStrictEqual([
         { type: 'resources', amount: 1000 },

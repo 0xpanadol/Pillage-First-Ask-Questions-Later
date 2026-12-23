@@ -1,4 +1,6 @@
+import { getItemByName } from '@pillage-first/game-assets/utils/items';
 import type { Building } from '@pillage-first/types/models/building';
+import type { QuestReward } from '@pillage-first/types/models/quest';
 import type { NatureUnitId, Unit } from '@pillage-first/types/models/unit';
 import type { DbFacade } from '@pillage-first/utils/facades/database';
 import {
@@ -10,6 +12,53 @@ import {
   completeQueuedTroopQuestsQuery,
   questCatchableAnimalIds,
 } from '../queries/quest-queries';
+import { addPlayerCulturePoints } from './culture-points';
+import {
+  addHeroExperience,
+  addHeroInventoryItem,
+  getHeroIdByPlayerId,
+} from './hero';
+import { addResourceSiteResourcesAt } from './resource-site';
+import { getVillageTileId } from './village';
+
+export const grantQuestReward = (
+  database: DbFacade,
+  reward: QuestReward,
+  villageId: number,
+  playerId: number,
+  timestamp: number,
+): void => {
+  const { type, amount } = reward;
+
+  switch (type) {
+    case 'resources': {
+      addResourceSiteResourcesAt(
+        database,
+        getVillageTileId(database, villageId),
+        timestamp,
+        [amount, amount, amount, amount],
+      );
+      break;
+    }
+    case 'culture-points': {
+      addPlayerCulturePoints(database, amount, timestamp, playerId);
+      break;
+    }
+    case 'hero-exp': {
+      addHeroExperience(database, amount, playerId);
+      break;
+    }
+    case 'hero-item': {
+      addHeroInventoryItem(
+        database,
+        getHeroIdByPlayerId(database, playerId),
+        getItemByName(reward.itemName).id,
+        amount,
+      );
+      break;
+    }
+  }
+};
 
 // Call in the same transaction after crediting enemy casualties to the player.
 export const assessBattleQuestCompletion = (

@@ -1,3 +1,11 @@
+## Version 0.4.104
+
+#### Dec 23, 2026
+
+- [Feature] Quests now also reward you with hero items. Adventures, victories, celebrations, captured animals, gathered
+  resources and a large Hero's Mansion get you anything from potions and silver to rare equipment.
+- [BugFix] Your culture points are now up to date right after you collect a quest that rewards you with them.
+
 ## Version 0.4.103
 
 #### Dec 23, 2026

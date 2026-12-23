@@ -1,10 +1,12 @@
 import type { Building } from '@pillage-first/types/models/building';
 import type {
+  HeroItemQuestReward,
   Quest,
   QuestRequirement,
   QuestReward,
 } from '@pillage-first/types/models/quest';
 import type { NatureUnitId } from '@pillage-first/types/models/unit';
+import { heroItemRewardsByQuestGroup } from '../quest-rewards';
 
 const MAX_RESOURCE_REWARD = 10_000;
 
@@ -50,7 +52,7 @@ const buildingIdToResourceRewardMap = new Map<Building['id'], number>([
   ['NATURE_WALL', 150],
 ]);
 
-export const getQuestRewards = (questId: Quest['id']): QuestReward[] => {
+const getQuestBaseRewards = (questId: Quest['id']): QuestReward[] => {
   if (questId.startsWith('celebrationCount-')) {
     const count = Number(questId.split('-')[1]);
     return [
@@ -187,6 +189,28 @@ export const getQuestRewards = (questId: Quest['id']): QuestReward[] => {
       amount: Math.min(MAX_RESOURCE_REWARD, amount),
     },
   ];
+};
+
+const getQuestHeroItemRewards = (
+  questId: Quest['id'],
+): HeroItemQuestReward[] => {
+  const milestone = Number(questId.split('-').at(-1));
+
+  for (const [questGroup, rewardByMilestone] of heroItemRewardsByQuestGroup) {
+    const reward = rewardByMilestone.get(milestone);
+
+    if (reward && questId.startsWith(`${questGroup}-`)) {
+      const [itemName, amount] = reward;
+
+      return [{ type: 'hero-item', itemName, amount }];
+    }
+  }
+
+  return [];
+};
+
+export const getQuestRewards = (questId: Quest['id']): QuestReward[] => {
+  return [...getQuestBaseRewards(questId), ...getQuestHeroItemRewards(questId)];
 };
 
 export const getQuestRequirements = (

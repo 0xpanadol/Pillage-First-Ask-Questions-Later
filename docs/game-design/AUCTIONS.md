@@ -11,8 +11,8 @@ covers implementation details, notes important files, and caveats.
 
 Player's hero unit may be equipped with items. These items may enable special effects, increase hero's
 strength or speed, or restore its health. Items may be acquired by looting them from defeated villages,
-finding them on adventures, or by
-trading them on the auction house. In order to buy an item, you require **Silver**, a currency used exclusively used for
+finding them on adventures, completing quests
+([quest-rewards.ts](../../packages/game-assets/src/quest-rewards.ts)), or by trading them on the auction house. In order to buy an item, you require **Silver**, a currency used exclusively used for
 trading in the auction house. Silver, similar to other items, may be acquired by looting villages, finding it on
 adventures, or by selling existing items.
 

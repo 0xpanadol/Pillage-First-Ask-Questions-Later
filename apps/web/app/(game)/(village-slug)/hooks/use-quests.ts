@@ -4,8 +4,10 @@ import type { Quest } from '@pillage-first/types/models/quest';
 import { useCurrentVillage } from 'app/(game)/(village-slug)/hooks/current-village/use-current-village';
 import {
   collectableQuestCountCacheKey,
+  culturePointsCacheKey,
   currentVillageCacheKey,
   heroCacheKey,
+  heroInventoryCacheKey,
   questsCacheKey,
 } from 'app/(game)/constants/query-keys';
 import { ApiContext } from 'app/(game)/providers/api-context';
@@ -46,7 +48,9 @@ export const useQuests = () => {
         [questsCacheKey],
         [collectableQuestCountCacheKey],
         [currentVillageCacheKey],
+        [culturePointsCacheKey],
         [heroCacheKey],
+        [heroInventoryCacheKey],
       ]);
     },
   });

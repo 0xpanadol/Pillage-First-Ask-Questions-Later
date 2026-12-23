@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { use, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck } from 'react-icons/lu';
+import { getItemByName } from '@pillage-first/game-assets/utils/items';
 import { getQuestRewards } from '@pillage-first/game-assets/utils/quests';
 import type {
   Quest,
@@ -10,9 +11,15 @@ import type {
 import { formatNumber } from '@pillage-first/utils/format';
 import {
   isHeroExperienceQuestReward,
+  isHeroItemQuestReward,
   isQuestCollectable,
   isResourceQuestReward,
 } from '@pillage-first/utils/guards/quest';
+import { HeroItemIcon } from 'app/(game)/(village-slug)/(hero)/components/hero-item-icon';
+import {
+  ItemTooltip,
+  itemRarityClassNames,
+} from 'app/(game)/(village-slug)/(hero)/components/item-tooltip';
 import {
   getQuestTexts,
   groupQuestsById,
@@ -69,21 +76,39 @@ type QuestRewardProps = {
 };
 
 const QuestReward = ({ reward }: QuestRewardProps) => {
+  const { t } = useTranslation();
+
   if (isResourceQuestReward(reward)) {
     const { amount } = reward;
     return <Resources resources={[amount, amount, amount, amount]} />;
   }
 
   if (isHeroExperienceQuestReward(reward)) {
-    return <span>{reward.amount} XP</span>;
+    return <span>{formatNumber(reward.amount)} XP</span>;
   }
 
-  // TODO: Add hero items reward
-  if (reward.type === 'culture-points') {
-    return <span>{reward.amount} CP</span>;
+  if (isHeroItemQuestReward(reward)) {
+    const { itemName, amount } = reward;
+    const item = getItemByName(itemName);
+
+    return (
+      <ItemTooltip item={item}>
+        <span className="flex items-center gap-1">
+          <HeroItemIcon
+            item={item}
+            className={clsx(
+              'size-5 shrink-0',
+              itemRarityClassNames[item.rarity],
+            )}
+          />
+          {formatNumber(amount)}x{' '}
+          {t(`ITEMS.${itemName}.NAME`, { count: amount })}
+        </span>
+      </ItemTooltip>
+    );
   }
 
-  return null;
+  return <span>{formatNumber(reward.amount)} CP</span>;
 };
 
 type QuestProgressMeterProps = {

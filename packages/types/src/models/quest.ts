@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { type Building, buildingIdSchema } from './building';
+import type { HeroItem } from './hero-item';
 import { type NatureUnitId, natureUnitIdSchema, unitIdSchema } from './unit';
 
 export type ResourceQuestReward = {
@@ -14,6 +15,7 @@ export type HeroExperienceQuestReward = {
 
 export type HeroItemQuestReward = {
   type: 'hero-item';
+  itemName: HeroItem['name'];
   amount: number;
 };
 

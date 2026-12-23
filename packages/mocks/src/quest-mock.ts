@@ -18,6 +18,7 @@ export const heroExperienceQuestRewardMock: HeroExperienceQuestReward = {
 
 export const heroItemQuestRewardMock: HeroItemQuestReward = {
   type: 'hero-item',
+  itemName: 'HEALING_POTION',
   amount: 1,
 };
 

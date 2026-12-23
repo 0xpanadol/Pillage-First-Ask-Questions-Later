@@ -41,7 +41,7 @@ const QuestsPage = ({ params }: Route.ComponentProps) => {
       >
         <Text>
           {t(
-            'This is a categorized overview of available quests. Quests are divided into village-specific and global tasks, each with multiple levels to complete. Rewards vary from resources, hero experience, troops and hero items. Reward is added immediately on collection.',
+            'This is a categorized overview of available quests. Quests are divided into village-specific and global tasks, each with multiple levels to complete. Rewards vary from resources, culture points and hero experience to hero items, which you can find in the inventory of your hero. Reward is added immediately on collection.',
           )}
         </Text>
       </InformationPopover>

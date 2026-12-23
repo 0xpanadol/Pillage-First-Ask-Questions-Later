@@ -6,19 +6,12 @@ import {
   questSchema,
 } from '@pillage-first/types/models/quest';
 import {
-  isHeroExperienceQuestReward,
-  isResourceQuestReward,
-} from '@pillage-first/utils/guards/quest';
-import {
   collectQuestQuery,
   questCatchableAnimalIds,
   selectCollectableQuestCountQuery,
   selectVillageQuestsQuery,
 } from '../../queries/quest-queries';
-import { addPlayerCulturePoints } from '../../utils/culture-points';
-import { addHeroExperience } from '../../utils/hero';
-import { addResourceSiteResourcesAt } from '../../utils/resource-site';
-import { getVillageTileId } from '../../utils/village';
+import { grantQuestReward } from '../../utils/quests';
 import { numberSchema } from '../../utils/zod/primitive-schemas';
 import { createController } from '../controller';
 import { mapQuestRowToDto } from './mappers/quest-mapper';
@@ -93,11 +86,13 @@ export const collectQuest = createController(
     path: { questId },
     body: { villageId },
   }) => {
+    const collectedAt = Date.now();
+
     database.transaction(() => {
       const collectedQuestId = database.selectValue({
         sql: collectQuestQuery,
         bind: {
-          $collected_at: Date.now(),
+          $collected_at: collectedAt,
           $quest_id: questId,
           $village_id: villageId,
           $player_id: playerId,
@@ -109,29 +104,8 @@ export const collectQuest = createController(
         throw new Error('Quest is unavailable or already collected');
       }
 
-      const questRewards = getQuestRewards(questId);
-
-      for (const reward of questRewards) {
-        if (reward.type === 'culture-points') {
-          addPlayerCulturePoints(database, reward.amount, Date.now(), playerId);
-          continue;
-        }
-
-        if (isResourceQuestReward(reward)) {
-          const { amount } = reward;
-
-          addResourceSiteResourcesAt(
-            database,
-            getVillageTileId(database, villageId),
-            Date.now(),
-            [amount, amount, amount, amount],
-          );
-          continue;
-        }
-
-        if (isHeroExperienceQuestReward(reward)) {
-          addHeroExperience(database, reward.amount, playerId);
-        }
+      for (const reward of getQuestRewards(questId)) {
+        grantQuestReward(database, reward, villageId, playerId, collectedAt);
       }
     });
   },
